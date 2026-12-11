@@ -9,7 +9,8 @@
  *   reset button, once       -> the daily photo now (after a 5 s window for a second press)
  *   reset button, twice      -> setup mode
  *   edge button (D5)         -> a tap: one extra photo (capped); held 5 s: setup mode
- * Not built yet: Task 8's shake wake (HAS_MPU must stay 0). */
+ *   shake (MPU6050 on D9)    -> one extra photo if the shake was deliberate (same cap)
+ * HAS_EDGE_BUTTON and HAS_MPU in settings.h say which of the last two are fitted. */
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
@@ -22,17 +23,15 @@
 #include "epd.h"
 #include "logic.h"
 #include "net.h"
+#include "mpu6050.h"
 #include "settings.h"
 #include "setup_portal.h"
 #include "setup_screen.h"
-
-#if HAS_MPU
-#error "Task 8 (shake wake) is not written yet: keep HAS_MPU 0 in settings.h"
-#endif
+#include "shake.h"
 
 /* RTC memory survives deep sleep (not a reset button press, which starts them at 0). */
 RTC_DATA_ATTR static uint64_t next_daily_deadline_us = 0;
-RTC_DATA_ATTR static int shakes_today = 0;          /* extra photos today (button, later shake) */
+RTC_DATA_ATTR static int shakes_today = 0;          /* extra photos today (button and shake) */
 RTC_DATA_ATTR static uint64_t last_shake_us = 0;
 
 static const uint64_t US = 1000000ULL;
@@ -140,6 +139,35 @@ static void run_manual_setup(void)
     }
 }
 
+/* An extra photo (edge button or shake) if the day's cap and the gap allow one.
+ * Ruling: an extra photo that fails is not a failed daily wake (wake_fail unchanged). */
+static bool extra_photo_allowed(void)
+{
+    uint64_t since = last_shake_us ? (now_us() - last_shake_us) / US : UINT32_MAX;
+    uint32_t since_s = since > UINT32_MAX ? UINT32_MAX : (uint32_t)since;
+    if (shake_allowed(shakes_today, since_s, EXTRA_PHOTO_CAP, EXTRA_PHOTO_GAP_S)) return true;
+    Serial.printf("[magnet] extra photo not allowed (%d today)\n", shakes_today);
+    return false;
+}
+
+static void extra_photo(void)
+{
+    uint64_t now = now_us();
+    fetch_and_draw(battery_read_mv());
+    shakes_today++;
+    last_shake_us = now;
+}
+
+#if HAS_MPU
+/* A D9 wake: check the cap first (no sampling, Wi-Fi or panel when it is used up), then
+ * sample 1.5 s and fetch only for a deliberate shake. go_to_sleep re-arms the MPU. */
+static void handle_shake(void)
+{
+    if (!extra_photo_allowed()) return;
+    if (shake_detect()) extra_photo();
+}
+#endif
+
 static void handle_button(void)
 {
     rtc_gpio_deinit((gpio_num_t)PIN_BUTTON);
@@ -154,20 +182,37 @@ static void handle_button(void)
     if (action == BUTTON_SETUP) {
         run_manual_setup();
     } else if (action == BUTTON_NEXT_PHOTO) {
-        uint64_t now = now_us();
-        uint64_t since = last_shake_us ? (now - last_shake_us) / US : UINT32_MAX;
-        uint32_t since_s = since > UINT32_MAX ? UINT32_MAX : (uint32_t)since;
-        if (shake_allowed(shakes_today, since_s, EXTRA_PHOTO_CAP, EXTRA_PHOTO_GAP_S)) {
-            /* Ruling: an extra photo that fails is not a failed daily wake (wake_fail unchanged). */
-            fetch_and_draw(battery_read_mv());
-            shakes_today++;
-            last_shake_us = now;
-        } else {
-            Serial.printf("[magnet] extra photo not allowed (%d today)\n", shakes_today);
-        }
+        if (extra_photo_allowed()) extra_photo();
     }
     /* BUTTON_STUCK: nothing; go_to_sleep leaves D5 unarmed while it stays down. */
 }
+
+#if HAS_MPU
+/* Ready the MPU6050 to wake us on motion. True if D9 may be armed.
+ * Ruling: once the day's extra photos are used up, the MPU sleeps and D9 is not armed until
+ * the next daily wake (resets shakes_today): no motion wakes that could not show a photo,
+ * and a few uA saved — cost if wrong: none, a shake could do nothing then anyway.
+ * Ruling: if INT still reads low after setup (motion going on, or a fault), retry for about
+ * a second, then leave D9 unarmed rather than risk a wake loop — cost if wrong: shake does
+ * nothing until the next daily wake or button press. */
+static bool arm_mpu(void)
+{
+    if (shakes_today >= EXTRA_PHOTO_CAP) {
+        mpu6050_sleep();
+        Serial.println("[magnet] extra photos used up today: shake off until the daily wake");
+        return false;
+    }
+    if (!mpu6050_init_motion_wake()) return false;
+    pinMode(PIN_MPU_INT, INPUT);
+    for (int i = 0; i < 10; i++) {
+        delay(100);
+        if (digitalRead(PIN_MPU_INT) == HIGH) return true;
+        mpu6050_clear_interrupt();
+    }
+    Serial.println("[magnet] MPU interrupt stuck low: shake not armed");
+    return false;
+}
+#endif
 
 static void go_to_sleep(void)
 {
@@ -184,7 +229,11 @@ static void go_to_sleep(void)
     delay(2);
     button_low = digitalRead(PIN_BUTTON) == LOW;
 #endif
-    uint8_t pins = wake_pins(HAS_EDGE_BUTTON, button_low, HAS_MPU);
+    bool mpu_armed = false;
+#if HAS_MPU
+    mpu_armed = arm_mpu();
+#endif
+    uint8_t pins = wake_pins(HAS_EDGE_BUTTON, button_low, mpu_armed);
     uint64_t mask = 0;
     if (pins & WAKE_PIN_D5) {
         mask |= 1ULL << PIN_BUTTON;
@@ -195,7 +244,11 @@ static void go_to_sleep(void)
         pinMode(PIN_BUTTON, INPUT);          /* stuck button: no pull-up current through it */
         rtc_gpio_pullup_dis((gpio_num_t)PIN_BUTTON);
     }
-    if (pins & WAKE_PIN_D9) mask |= 1ULL << PIN_MPU_INT;
+    if (pins & WAKE_PIN_D9) {
+        mask |= 1ULL << PIN_MPU_INT;
+        rtc_gpio_pullup_dis((gpio_num_t)PIN_MPU_INT);      /* the MPU drives INT push-pull */
+        rtc_gpio_pulldown_dis((gpio_num_t)PIN_MPU_INT);
+    }
     if (mask) esp_sleep_enable_ext1_wakeup_io(mask, ESP_EXT1_WAKEUP_ANY_LOW);
 
     Serial.printf("[magnet] sleeping %lu s, wake pins 0x%x\n", (unsigned long)secs, pins);
@@ -224,6 +277,9 @@ void setup()
     if (causes & (1UL << ESP_SLEEP_WAKEUP_EXT1)) {
         uint64_t woke = esp_sleep_get_ext1_wakeup_status();
         if (HAS_EDGE_BUTTON && (woke & (1ULL << PIN_BUTTON))) handle_button();
+#if HAS_MPU
+        else if (woke & (1ULL << PIN_MPU_INT)) handle_shake();
+#endif
         go_to_sleep();
     }
 

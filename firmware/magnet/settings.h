@@ -69,6 +69,8 @@
 #define PIN_BATTERY  D0
 #define PIN_BUTTON   D5
 #define PIN_MPU_INT  D9
+#define PIN_MPU_SDA  D6   /* GPIO43, also UART0 TX: the ROM boot log toggles it (Task 8 Step 3) */
+#define PIN_MPU_SCL  D7   /* GPIO44, UART0 RX */
 
 /* Panel SPI clock. Good Display's sample uses 2 MHz; Task 1 Step 5 tries 10 MHz. */
 #ifndef EPD_SPI_HZ
@@ -108,4 +110,38 @@
 /* Battery sense (Task 6): 2 x 1 MOhm divider, so the pin sees half the battery. */
 #ifndef BATTERY_DIVIDER
 #define BATTERY_DIVIDER 2
+#endif
+
+/* ---- Shake wake (Task 8). All to be tuned in Task 8 Steps 5 and 7. ---- */
+
+/* MPU6050 I2C address: 0x68 with AD0 low (GY-521 default), 0x69 with AD0 high. */
+#ifndef MPU_I2C_ADDR
+#define MPU_I2C_ADDR 0x68
+#endif
+
+/* Motion that wakes the ESP32: MOT_THR register counts (2 mg each by the register map,
+ * unconfirmed), against the resting reading. 200 = about 0.4 g: above opening the door
+ * gently, below a shake. Too low wakes the ESP32 (about 1.5 s awake) on every door opening. */
+#ifndef MPU_MOTION_THR
+#define MPU_MOTION_THR 200
+#endif
+
+/* How often the MPU6050 checks for motion while the magnet sleeps (LP_WAKE_CTRL):
+ * 0 = 1.25 Hz, 1 = 5 Hz, 2 = 20 Hz, 3 = 40 Hz. The datasheet gives about 10, 20, 70 and
+ * 140 uA (chip only, not the breakout's regulator and LED). A shake lasts about a second,
+ * so 5 Hz sees it. */
+#ifndef MPU_LP_WAKE_CTRL
+#define MPU_LP_WAKE_CTRL 1
+#endif
+
+/* After a motion wake: SHAKE_SAMPLES readings at 100 Hz, deliberate when at least
+ * SHAKE_MIN_PEAKS rise past SHAKE_THRESHOLD_MG (plan defaults). */
+#ifndef SHAKE_SAMPLES
+#define SHAKE_SAMPLES 150
+#endif
+#ifndef SHAKE_THRESHOLD_MG
+#define SHAKE_THRESHOLD_MG 1500
+#endif
+#ifndef SHAKE_MIN_PEAKS
+#define SHAKE_MIN_PEAKS 4
 #endif
