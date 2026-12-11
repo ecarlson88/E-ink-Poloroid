@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .venv/
 firmware/magnet/secrets.h
+firmware/rssi/secrets.h
 .env
 data/
 *.bak
