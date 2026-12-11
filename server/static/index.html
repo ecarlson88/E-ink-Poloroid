@@ -52,7 +52,9 @@
   .card.is-next { outline: 2px solid var(--accent); outline-offset: 2px; }
   .photo { display: block; width: 100%; padding: 0; border: none; background: #DDE1E6; aspect-ratio: 3 / 4; position: relative; overflow: hidden; }
   .photo img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: auto; }
-  .photo.panel img { image-rendering: pixelated; }
+  /* Magnet preview: smooth when shrunk (sharp pixels would drop dither dots and look harsh),
+     sharp only at full size or larger, where each frame pixel gets a screen pixel. */
+  .photo.panel img.sharp { image-rendering: pixelated; }
   .pill { position: absolute; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; color: #FFF; pointer-events: none; }
   .pill.view { left: 8px; bottom: 8px; background: rgba(21,23,26,.85); }
   .pill.tag { left: 8px; top: 8px; }
@@ -365,6 +367,12 @@ async function addMagnet() {
   await showCode(m.name, m.pair_code, false);
 }
 
+// Pixel-sharp only when the preview gets at least one screen pixel per frame pixel.
+function fitSharp(img) {
+  if (img.naturalWidth) img.classList.toggle("sharp", img.clientWidth * devicePixelRatio >= img.naturalWidth);
+}
+addEventListener("resize", () => document.querySelectorAll(".photo.panel img").forEach(fitSharp));
+
 function card(p) {
   const m = magnet();
   const onIt = m ? m.photo_ids.includes(p.id) : false;
@@ -373,6 +381,7 @@ function card(p) {
   const panel = panelView.has(p.id);
   const v = p.crop ? [p.crop.x, p.crop.y, p.crop.w].map((n) => n.toFixed(4)).join("") : "0";   // new crop, new image
   const img = el("img", { alt: "", loading: "lazy", src: `/api/photos/${p.id}/image?view=${panel ? "panel" : "photo"}&v=${v}` });
+  if (panel) img.onload = () => fitSharp(img);
   const photo = el("button", {
     type: "button", className: "photo" + (panel ? " panel" : ""),
     ariaLabel: panel ? "Show the original photo" : "Show how the magnet will draw it",
