@@ -1,16 +1,18 @@
-"""DRAFT for Erik's review: the acrylic-front case re-laid around the real DESPI-E01 adapter.
+"""The acrylic-front case re-laid around the real DESPI-E01 adapter (2D layout of the 3D model).
 
 The adapter (20.5 x 35 x 1.6 board, 5.3 thick at its 5 x 5 inductor; header removed) lies flat
 along the bottom, parts facing the front, connector toward the XIAO. Its inductor sits wholly
 below the panel's bottom edge, in the chin, where there is no panel in front of it; the board
 sits in a shallow pocket in the back wall. So the case stays 7.15 thick. The ribbon folds back
 behind the panel and curls round into the connector, in the gap between the adapter and the
-XIAO (Erik's test fit). The cavity is wider at the sides (Erik: balance and wiring room). The
-battery is at the top and Seeed's stock antenna behind the middle, on foam.
+XIAO (Erik's test fit). The case is 1.5 wider each side (Erik: a wider acrylic sheet, for
+balance and wiring room; the cavity is wider only in the chin) and the chin 1.5 taller (Erik).
+The picture is unchanged. The battery is at the top and Seeed's stock antenna behind the middle, on foam.
+The chin strip stops the panel's bottom edge left of the cable fold, and has a hole for the inductor.
 
 No edge button (Erik): setup is the reset double press through the rear pinhole, which sits
-over the XIAO's reset button (mounting A, as before). The 3D model (solidcraft) is unchanged
-until Erik approves this layout.
+over the XIAO's reset button (mounting A, as before). The 3D model (solidcraft/build_case.py
+acrylic) follows this layout; its checks are in solidcraft/check_acrylic_stack.py.
 
     python3 case/layout_acrylic_chin.py     -> case/layout_acrylic_chin.png
 
@@ -49,7 +51,9 @@ CHIN_WALL, CORNER_R = 1.0, 0.8
 MAG_D, MAG_T = 8.0, 0.6
 XIAO_GAP = 0.65
 T = 7.15
-SIDE_EXTRA = 1.5                             # PROPOSAL: extra cavity width each side (Erik: "a bit")
+SIDE_EXTRA = 1.5                             # extra width each side (Erik): wider sheet, wider chin cavity
+CHIN_EXTRA = 1.5                             # chin made taller (Erik)
+USB_LEN = 7.3                                # USB-C receptacle incl. overhang
 IND_FRONT_CLEAR = 0.2                        # inductor to the back of the sheet's mask
 PIC_RATIO = 4 / 3
 
@@ -67,7 +71,7 @@ panel_x = WALL + CLEAR + SIDE_EXTRA
 ad = (WALL + CLEAR, CHIN_WALL + CLEAR, AD_W, AD_H)
 ind = (ad[0] + IND_FROM_END, ad[1] + IND_FROM_EDGE, IND, IND)
 conn = (ad[0] + AD_W - CONN_W, ad[1] + 1.0, CONN_W, AD_H - 2.0)
-panel_y = ind[1] + IND + CLEAR               # the inductor must clear the panel's bottom edge
+panel_y = max(USB_LEN + CLEAR, CHIN_WALL + FOLD + CLEAR) + CHIN_EXTRA   # 7.6 before, + CHIN_EXTRA
 CASE_H = panel_y + PANEL_H + CLEAR + WALL
 inner_top = CASE_H - WALL
 
@@ -90,12 +94,15 @@ win_top = panel_y + PANEL_H - AA_TOP - MASK
 win = (panel_x + AA_LEFT + MASK, win_top - win_h, win_w, win_h)
 
 # Chin strip under the sheet's bottom border (separate part, as now), cut round the inductor
-ledge_top = panel_y - FOLD - CLEAR
-notch = (ind[0] - CLEAR, ind[1] - CLEAR, IND + 2 * CLEAR, ledge_top - ind[1] + CLEAR)
+ledge_top = panel_y - FOLD - CLEAR           # under the cable fold and the XIAO
+stop_y = panel_y - CLEAR                     # left of the fold: stops the panel's bottom edge
+stop_end = fold[0] - CLEAR
+notch = (ind[0] - CLEAR, ind[1] - CLEAR, IND + 2 * CLEAR, IND + 2 * CLEAR)   # hole for the inductor
 
 # Magnet discs: six, flush in the back wall, clear of the board pocket, the XIAO and the antenna
-inset = WALL + 1.0 + MAG_D / 2
-low_y = max(ad[1] + AD_H, xiao[1] + XIAO_L) + CLEAR + 1.0 + MAG_D / 2
+inset = WALL + SIDE_EXTRA + 1.0 + MAG_D / 2
+chin_box_top = max(ad[1] + AD_H, xiao[1] + XIAO_L) + CLEAR   # top of the wider chin cavity
+low_y = chin_box_top + 1.0 + MAG_D / 2
 top_y = CASE_H - 9.0
 discs = [(x, y) for y in (low_y, (low_y + top_y) / 2, top_y) for x in (inset, CASE_W - inset)]
 
@@ -107,6 +114,8 @@ def overlap(a, b, m=0.0):
 # Checks
 assert 0 < POCKET < BACK_WALL - 0.4, f"board pocket {POCKET:.2f} leaves under 0.4 of back wall"
 assert ind[1] + IND + CLEAR <= panel_y + 1e-9, "inductor under the panel"
+assert notch[1] + notch[3] <= stop_y and notch[0] + notch[2] <= stop_end, "inductor hole outside the strip's high part"
+assert ad[1] + AD_H <= chin_box_top and ad[0] >= WALL, "adapter outside the chin cavity"
 assert z_board_front - CONN_T >= z_panel_back + 0.5, "connector too close to the panel's back"
 assert not overlap(ad, xiao, CLEAR), "adapter hits the XIAO"
 assert z_ant_front >= z_panel_back + 0.5, "antenna on foam too close to the panel"
@@ -134,7 +143,11 @@ def box(a, r, label=None, color=INK, ls="-", fill=None, fs=7, alpha=1.0, hatch=N
 
 ax = axs[0]
 ax.add_patch(FancyBboxPatch((0, 0), CASE_W, CASE_H, boxstyle=f"round,pad=0,rounding_size={CORNER_R}", fc="#FBFAF7", ec=INK, lw=2))
-box(ax, (WALL, CHIN_WALL, CASE_W - 2 * WALL, inner_top - CHIN_WALL), None, color=MUTED, ls=":")
+from matplotlib.patches import Polygon
+ax.add_patch(Polygon([(WALL, CHIN_WALL), (CASE_W - WALL, CHIN_WALL), (CASE_W - WALL, chin_box_top),
+                      (CASE_W - WALL - SIDE_EXTRA, chin_box_top), (CASE_W - WALL - SIDE_EXTRA, inner_top),
+                      (WALL + SIDE_EXTRA, inner_top), (WALL + SIDE_EXTRA, chin_box_top), (WALL, chin_box_top)],
+                     fill=False, ec=MUTED, ls=":", lw=1.1))
 box(ax, win, None, fill="#5E8C9A", alpha=0.18)
 ax.text(win[0] + win[2] / 2, win[1] + win[3] - 3, f"picture {win_w:.1f} x {win_h:.1f} (3:4)", ha="center", va="top", fontsize=9, color=INK)
 box(ax, (panel_x, panel_y, PANEL_W, PANEL_H), color=MUTED, ls="--")
@@ -142,10 +155,11 @@ box(ax, batt, f"battery {BATT_W:g} x {BATT_H:g}", color=RED, ls="--")
 box(ax, ant, f"stock antenna {ANT_W:g} x {ANT_H:g}\non {FOAM_T:g} mm foam", color=PURPLE, ls="--")
 box(ax, ad, None, color=BLUE, fill="#DCE4F6", alpha=0.8)
 ax.text(ad[0] + 22, ad[1] + 15, "adapter 35 x 20.5\nparts face the front\n(board in a back-wall pocket)", ha="center", fontsize=7, color=BLUE)
-box(ax, (WALL - 0.4, CHIN_WALL - 0.4, usb[0] - CLEAR - (WALL - 0.4), ledge_top - (CHIN_WALL - 0.4)), None,
-    color=PURPLE, ls=":", fill="#EADCF3", alpha=0.35)
+sx0, sy0 = WALL - 0.4, CHIN_WALL - 0.4
+ax.add_patch(Polygon([(sx0, sy0), (usb[0] - CLEAR, sy0), (usb[0] - CLEAR, ledge_top), (stop_end, ledge_top),
+                      (stop_end, stop_y), (sx0, stop_y)], fc="#EADCF3", ec=PURPLE, ls=":", alpha=0.35))
 box(ax, notch, None, color=PURPLE, fill="white")
-ax.text(WALL + 0.5, CHIN_WALL + 0.3, "chin strip (cut round the inductor)", fontsize=6, color=PURPLE)
+ax.text(WALL + 0.5, CHIN_WALL + 0.3, "chin strip (stops the panel; hole for the inductor)", fontsize=6, color=PURPLE)
 box(ax, ind, "L", color="white", fill="#3A3F46", fs=8)
 ax.annotate(f"inductor 5 x 5, in the chin\n({IND_FROM_END:g} from the header end)", (ind[0] + IND / 2, ind[1]),
             (ind[0] - 4, -9), fontsize=7, color=INK, arrowprops=dict(arrowstyle="-", color=INK, lw=0.7))
@@ -186,7 +200,7 @@ a.text(T / 2, -3, f"{T:.2f}", ha="center", va="top", fontsize=10)
 a.set_xlim(-6, T + 6); a.set_ylim(-6, H + 2); a.set_aspect("equal"); a.axis("off")
 a.set_title("Section through the inductor\n(front left, bottom of the case)", fontsize=10)
 
-fig.suptitle(f"DRAFT acrylic case, adapter in the chin: {CASE_W:.1f} x {CASE_H:.1f} x {T:.2f} mm "
+fig.suptitle(f"Acrylic case, adapter in the chin: {CASE_W:.1f} x {CASE_H:.1f} x {T:.2f} mm "
              f"(today: 62.9 x 95.7 x 7.15)", fontsize=12)
 fig.tight_layout(rect=[0, 0, 1, 0.96])
 out = Path(__file__).with_name("layout_acrylic_chin.png")

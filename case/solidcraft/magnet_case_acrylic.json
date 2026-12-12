@@ -58,33 +58,17 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "FpcLen",
-   "expression": "20 mm",
-   "comment": "panel cable length beyond the panel edge"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "AdapterW",
-   "expression": "20.647 mm",
-   "comment": "DESPI-E01 width"
+   "expression": "20.5 mm",
+   "comment": "DESPI-E01 board width (Erik measured)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "AdapterH",
-   "expression": "35.185 mm",
-   "comment": "DESPI-E01 length"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
-   "name": "AdapterT",
-   "expression": "3 mm",
-   "comment": "adapter thickness with the header removed (guess: measure)"
+   "expression": "35 mm",
+   "comment": "DESPI-E01 board length, header removed (Erik measured)"
   }
  },
  {
@@ -236,7 +220,7 @@
   "params": {
    "name": "ChinWall",
    "expression": "1 mm",
-   "comment": "bottom wall: 1.0 so the slim antenna clears the cable fold (ledger); the chin ledge carries the sheet there"
+   "comment": "bottom wall; the chin strip carries the sheet there"
   }
  },
  {
@@ -261,6 +245,22 @@
    "name": "SheetLip",
    "expression": "0.8 mm",
    "comment": "lip round the sheet, flush with its face (Erik); keep SheetLip + SheetGap below ChinWall, or the bottom lip runs past the bottom wall"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "SideExtra",
+   "expression": "1.5 mm",
+   "comment": "extra width each side (Erik): a wider sheet; thicker walls round the panel, a wider cavity in the chin"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChinExtra",
+   "expression": "1.5 mm",
+   "comment": "chin made taller (Erik); must leave the inductor below the panel (checked)"
   }
  },
  {
@@ -331,22 +331,6 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "RibT",
-   "expression": "1.2 mm",
-   "comment": "cross rib thickness (under the panel's bottom edge)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
-   "name": "RibGap",
-   "expression": "30 mm",
-   "comment": "centre gap in the cross ribs for the panel cable and wires"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "BackR",
    "expression": "0.8 mm",
    "comment": "fillet on the back face's outer edge (keep it no larger than CornerR)"
@@ -364,7 +348,7 @@
   "command": "parameters.add",
   "params": {
    "name": "CaseW",
-   "expression": "PanelW + 2 * (Clear + Wall)",
+   "expression": "PanelW + 2 * (Clear + SideExtra + Wall)",
    "comment": "overall width (no frame: the mask covers the panel border)"
   }
  },
@@ -372,8 +356,8 @@
   "command": "parameters.add",
   "params": {
    "name": "PanelY",
-   "expression": "max(UsbLen + Clear, ChinWall + Fold + Clear)",
-   "comment": "panel bottom edge: just above the USB-C body"
+   "expression": "max(UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra",
+   "comment": "panel bottom edge: above the USB-C body, plus ChinExtra"
   }
  },
  {
@@ -396,8 +380,8 @@
   "command": "parameters.add",
   "params": {
    "name": "InnerD",
-   "expression": "max(max(MaskT + PanelT + max(BattT, AdapterT) + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), MaskT + PanelT + XiaoGap + XiaoT - BackWall)",
-   "comment": "inside depth: panel + battery, panel + XIAO, or deep enough that the USB-C ends flush with the back face"
+   "expression": "max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), MaskT + PanelT + XiaoGap + XiaoT - BackWall)",
+   "comment": "inside depth: panel + battery, panel + XIAO, or deep enough that the USB-C ends flush with the back face (the adapter has its own pocket)"
   }
  },
  {
@@ -412,7 +396,7 @@
   "command": "parameters.add",
   "params": {
    "name": "PanelX",
-   "expression": "Wall + Clear",
+   "expression": "Wall + SideExtra + Clear",
    "comment": "panel left edge"
   }
  },
@@ -475,14 +459,6 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "RibY",
-   "expression": "PanelY - Clear - RibT",
-   "comment": "cross rib bottom edge"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "PinX",
    "expression": "XiaoX + XiaoH - BtnFromSide",
    "comment": "rear pinhole x (mounting A mirrors the buttons: check which one is reset)"
@@ -499,65 +475,9 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "AdapterY",
-   "expression": "PanelY + FpcLen - Fold - 3 mm",
-   "comment": "adapter bottom edge (folded cable end)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
-   "name": "SwX",
-   "expression": "12 mm",
-   "comment": "setup switch centre x (left of the XIAO)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
-   "name": "SwW",
-   "expression": "3.5 mm",
-   "comment": "setup switch body width (placeholder until the part is chosen)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
-   "name": "SwD",
-   "expression": "2.9 mm",
-   "comment": "setup switch body depth, from the bottom wall inward (placeholder)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
-   "name": "SwT",
-   "expression": "1.6 mm",
-   "comment": "setup switch body height, from the back wall (placeholder)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
-   "name": "PlungerW",
-   "expression": "1.6 mm",
-   "comment": "plunger slot width through the bottom wall (placeholder)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
-   "name": "PlungerH",
-   "expression": "1 mm",
-   "comment": "plunger slot height (placeholder)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "LedgeT",
    "expression": "0.8 mm",
-   "comment": "chin strip thickness (a separate part under the sheet: tape area; the antenna sticks to its back)"
+   "comment": "chin strip thickness (a separate part under the sheet: tape area)"
   }
  },
  {
@@ -565,7 +485,31 @@
   "params": {
    "name": "LedgeTop",
    "expression": "PanelY - Fold - Clear",
-   "comment": "top edge of the chin strip (clear of the panel cable fold)"
+   "comment": "top edge of the chin strip under the cable fold and the XIAO"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "FpcExitW",
+   "expression": "20.256 mm",
+   "comment": "panel cable width where it leaves the panel (datasheet)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopY",
+   "expression": "PanelY - Clear",
+   "comment": "top edge of the chin strip left of the cable fold: stops the panel's bottom edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopEnd",
+   "expression": "PanelX + (PanelW - FpcExitW) / 2 - Clear",
+   "comment": "right end of the panel stop (the cable fold starts here)"
   }
  },
  {
@@ -611,17 +555,105 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "BoardT",
+   "expression": "1.6 mm",
+   "comment": "adapter board thickness"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndW",
+   "expression": "5 mm",
+   "comment": "inductor footprint (square)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndT",
+   "expression": "3.7 mm",
+   "comment": "inductor height above the board (5.3 with the board)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndFromEdge",
+   "expression": "1.7 mm",
+   "comment": "inductor from the board's long (bottom) edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndFromEnd",
+   "expression": "7.5 mm",
+   "comment": "inductor from the board's header end (left)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndClear",
+   "expression": "0.2 mm",
+   "comment": "inductor face to the mask on the back of the sheet"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdGap",
+   "expression": "0.2 mm",
+   "comment": "adapter pocket oversize, per side"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdX",
+   "expression": "Wall + Clear",
+   "comment": "adapter left edge (header end)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdY",
+   "expression": "ChinWall + Clear",
+   "comment": "adapter bottom edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdPocket",
+   "expression": "MaskT + IndClear + IndT + BoardT - InnerD",
+   "comment": "adapter pocket depth into the back wall (the inductor reaches to IndClear behind the mask)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChinBoxTop",
+   "expression": "max(AdY + AdapterW, XiaoY + XiaoW) + Clear",
+   "comment": "top of the wider chin box (adapter and XIAO)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "DiscInset",
-   "expression": "Wall + 1 mm + MagD / 2",
-   "comment": "disc centre from the outer side"
+   "expression": "Wall + SideExtra + 1 mm + MagD / 2",
+   "comment": "disc centre from the outer side (inside the thicker side walls)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "DiscLowY",
-   "expression": "PanelY + 1 mm + MagD / 2",
-   "comment": "lower disc row (just above the chin)"
+   "expression": "ChinBoxTop + 1 mm + MagD / 2",
+   "comment": "lower disc row (above the adapter and the XIAO)"
   }
  },
  {
@@ -644,8 +676,8 @@
   "command": "parameters.add",
   "params": {
    "name": "DiscLowYR",
-   "expression": "XiaoY + XiaoW + Clear + 1 mm + MagD / 2",
-   "comment": "lower right disc (above the XIAO)"
+   "expression": "DiscLowY",
+   "comment": "lower right disc (same row)"
   }
  },
  {
@@ -773,11 +805,27 @@
     ],
     [
      "CaseW - Wall",
+     "ChinBoxTop"
+    ],
+    [
+     "CaseW - Wall - SideExtra",
+     "ChinBoxTop"
+    ],
+    [
+     "CaseW - Wall - SideExtra",
      "CaseH - Wall"
     ],
     [
-     "Wall",
+     "Wall + SideExtra",
      "CaseH - Wall"
+    ],
+    [
+     "Wall + SideExtra",
+     "ChinBoxTop"
+    ],
+    [
+     "Wall",
+     "ChinBoxTop"
     ]
    ],
    "closed": true
@@ -947,53 +995,6 @@
   "command": "sketch.create",
   "params": {
    "plane": "XY",
-   "offset": "BackWall",
-   "name": "CrossRibs"
-  }
- },
- {
-  "command": "sketch.line",
-  "params": {
-   "points": [
-    [
-     "Wall - 0.5 mm",
-     "RibY"
-    ],
-    [
-     "CaseW / 2 - RibGap / 2",
-     "RibY"
-    ],
-    [
-     "CaseW / 2 - RibGap / 2",
-     "RibY + RibT"
-    ],
-    [
-     "Wall - 0.5 mm",
-     "RibY + RibT"
-    ]
-   ],
-   "closed": true
-  }
- },
- {
-  "command": "sketch.finish",
-  "params": {}
- },
- {
-  "command": "solid.extrude",
-  "params": {
-   "distance": "InnerD - MaskT - TapeT",
-   "operation": "join",
-   "targets": [
-    "Tray"
-   ],
-   "name": "Ribs"
-  }
- },
- {
-  "command": "sketch.create",
-  "params": {
-   "plane": "XY",
    "offset": "BondZ",
    "name": "ChinStep"
   }
@@ -1015,8 +1016,16 @@
      "LedgeTop"
     ],
     [
-     "Wall - StripStep + 0 mm",
+     "StopEnd",
      "LedgeTop"
+    ],
+    [
+     "StopEnd",
+     "StopY"
+    ],
+    [
+     "Wall - StripStep + 0 mm",
+     "StopY"
     ],
     [
      "Wall - StripStep + 0 mm",
@@ -1067,8 +1076,16 @@
      "LedgeTop"
     ],
     [
-     "Wall - StripStep + StripGap",
+     "StopEnd",
      "LedgeTop"
+    ],
+    [
+     "StopEnd",
+     "StopY"
+    ],
+    [
+     "Wall - StripStep + StripGap",
+     "StopY"
     ],
     [
      "Wall - StripStep + StripGap",
@@ -1095,8 +1112,8 @@
   "command": "sketch.create",
   "params": {
    "plane": "XY",
-   "offset": "BackWall",
-   "name": "SwitchBackstop"
+   "offset": "BondZ",
+   "name": "InductorHole"
   }
  },
  {
@@ -1104,20 +1121,20 @@
   "params": {
    "points": [
     [
-     "SwX - SwW / 2 - 1 mm",
-     "ChinWall + SwD"
+     "AdX + IndFromEnd - Clear",
+     "AdY + IndFromEdge - Clear"
     ],
     [
-     "SwX + SwW / 2 + 1 mm",
-     "ChinWall + SwD"
+     "AdX + IndFromEnd + IndW + Clear",
+     "AdY + IndFromEdge - Clear"
     ],
     [
-     "SwX + SwW / 2 + 1 mm",
-     "ChinWall + SwD + RibT"
+     "AdX + IndFromEnd + IndW + Clear",
+     "AdY + IndFromEdge + IndW + Clear"
     ],
     [
-     "SwX - SwW / 2 - 1 mm",
-     "ChinWall + SwD + RibT"
+     "AdX + IndFromEnd - Clear",
+     "AdY + IndFromEdge + IndW + Clear"
     ]
    ],
    "closed": true
@@ -1130,20 +1147,21 @@
  {
   "command": "solid.extrude",
   "params": {
-   "distance": "SwT",
-   "operation": "join",
+   "distance": "LedgeT",
+   "direction": "negative",
+   "operation": "cut",
    "targets": [
-    "Tray"
+    "ChinStrip"
    ],
-   "name": "Backstop"
+   "name": "InductorHoleCut"
   }
  },
  {
   "command": "sketch.create",
   "params": {
    "plane": "XY",
-   "offset": "BackWall + SwT / 2 - PlungerH / 2",
-   "name": "SwitchSlot"
+   "offset": "BackWall",
+   "name": "AdapterPocket"
   }
  },
  {
@@ -1151,20 +1169,20 @@
   "params": {
    "points": [
     [
-     "SwX - PlungerW / 2",
-     "-1 mm"
+     "AdX - AdGap",
+     "AdY - AdGap"
     ],
     [
-     "SwX + PlungerW / 2",
-     "-1 mm"
+     "AdX + AdapterH + AdGap",
+     "AdY - AdGap"
     ],
     [
-     "SwX + PlungerW / 2",
-     "ChinWall + 0.1 mm"
+     "AdX + AdapterH + AdGap",
+     "AdY + AdapterW + AdGap"
     ],
     [
-     "SwX - PlungerW / 2",
-     "ChinWall + 0.1 mm"
+     "AdX - AdGap",
+     "AdY + AdapterW + AdGap"
     ]
    ],
    "closed": true
@@ -1177,12 +1195,13 @@
  {
   "command": "solid.extrude",
   "params": {
-   "distance": "PlungerH",
+   "distance": "AdPocket",
+   "direction": "negative",
    "operation": "cut",
    "targets": [
     "Tray"
    ],
-   "name": "SwitchSlotCut"
+   "name": "AdapterPocketCut"
   }
  },
  {
@@ -1319,22 +1338,72 @@
   }
  },
  {
+  "command": "solid.box",
+  "params": {
+   "length": "AdapterH",
+   "width": "AdapterW",
+   "height": "BoardT",
+   "corner": [
+    "AdX",
+    "AdY",
+    "BackWall - AdPocket"
+   ],
+   "operation": "new",
+   "name": "FitBoard",
+   "body_name": "FitAdapter"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "IndW",
+   "width": "IndW",
+   "height": "IndT",
+   "corner": [
+    "AdX + IndFromEnd",
+    "AdY + IndFromEdge",
+    "BackWall - AdPocket + BoardT"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitAdapter"
+   ],
+   "name": "FitInductor"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "PanelW",
+   "width": "PanelH",
+   "height": "PanelT",
+   "corner": [
+    "PanelX",
+    "PanelY",
+    "ShellH - MaskT - PanelT"
+   ],
+   "operation": "new",
+   "name": "FitPanelBox",
+   "body_name": "FitPanel"
+  }
+ },
+ {
   "command": "solid.fillet",
   "params": {
    "edges": [
     [
-     31.45,
+     32.95,
      0,
      0
     ],
     [
-     31.45,
-     95.69,
+     32.95,
+     97.19,
      0
     ],
     [
      0,
-     47.845,
+     48.595,
      0
     ],
     [
@@ -1343,27 +1412,27 @@
      0
     ],
     [
-     62.66568542494924,
+     65.66568542494925,
      0.23431457505076203,
      0
     ],
     [
-     62.66568542494924,
-     95.45568542494924,
+     65.66568542494925,
+     96.95568542494924,
      0
     ],
     [
      0.23431457505076203,
-     95.45568542494924,
+     96.95568542494924,
      0
     ],
     [
-     62.9,
-     47.845,
+     65.9,
+     48.595,
      0
     ],
     [
-     59.2,
+     62.20000000000001,
      0,
      0
     ]
@@ -1378,18 +1447,18 @@
   "params": {
    "edges": [
     [
-     31.45,
+     32.95,
      0,
      7.15
     ],
     [
-     31.45,
-     95.69,
+     32.95,
+     97.19,
      7.15
     ],
     [
      0,
-     47.845,
+     48.595,
      7.15
     ],
     [
@@ -1398,27 +1467,27 @@
      7.15
     ],
     [
-     62.66568542494924,
+     65.66568542494925,
      0.23431457505076203,
      7.15
     ],
     [
-     62.66568542494924,
-     95.45568542494924,
+     65.66568542494925,
+     96.95568542494924,
      7.15
     ],
     [
      0.23431457505076203,
-     95.45568542494924,
+     96.95568542494924,
      7.15
     ],
     [
-     62.9,
-     47.845,
+     65.9,
+     48.595,
      7.15
     ],
     [
-     59.2,
+     62.20000000000001,
      0,
      7.15
     ]

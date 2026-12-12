@@ -59,6 +59,41 @@ else:
     good = strip["max"][0] <= notch_x0 + 1e-6
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} chin strip ends at x {strip['max'][0]:.2f}, left of the USB-C notch ({notch_x0:.2f})")
+# Erik (adapter in the chin): case 1.5 wider each side (wider sheet) and the chin 1.5 taller than
+# the 62.9 x 95.7 version; the adapter (FitAdapter, modelled for this check) lies in a back-wall
+# pocket with its inductor wholly below the panel (FitPanel), and nothing overlaps.
+tray = bodies["Tray"]
+for what, got, want in (("case width", tray["max"][0] - tray["min"][0], 65.9),
+                        ("case height", tray["max"][1] - tray["min"][1], 95.69 + 1.5),
+                        ("sheet width", bodies["FrontSheet"]["max"][0] - sheet_x0, 64.0)):
+    good = abs(got - want) < 0.02
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} {what}: {got:.2f} (want {want:.2f})")
+ad, panel = bodies.get("FitAdapter"), bodies.get("FitPanel")
+if ad is None or panel is None:
+    ok = False
+    print("FAIL fit bodies: FitAdapter and FitPanel must be modelled")
+else:
+    skin = ad["min"][2]
+    good = skin >= 0.4 - 1e-6
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} back wall under the adapter pocket: {skin:.2f} (want 0.40 or more)")
+    ind_top_y = ad["min"][1] + env["IndFromEdge"] + env["IndW"]
+    good = ind_top_y + env["Clear"] <= panel["min"][1] + 1e-6
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} inductor top {ind_top_y:.2f} + clearance below the panel's bottom edge {panel['min'][1]:.2f}")
+    good = ad["max"][2] <= env["ShellH"] - mask - 0.2 + 1e-6
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} inductor face {ad['max'][2]:.2f}, 0.2 or more behind the mask ({env['ShellH'] - mask:.2f})")
+with tempfile.TemporaryDirectory() as tmp:
+    probe, out = Path(tmp) / "probe.json", Path(tmp) / "res.json"
+    probe.write_text(json.dumps(cmds + [{"command": "inspect.interference", "params": {}}]))
+    subprocess.run([cli, "run", str(probe), "--results", "--quiet", "--json-out", str(out)], check=True, capture_output=True)
+    inter = json.loads(out.read_text())[-1]
+hits = inter.get("interferences", [])
+good = not hits and not inter.get("unchecked")
+ok &= good
+print(f"{'ok  ' if good else 'FAIL'} interference: {len(hits)} overlaps" + "".join(f"\n     {h.get('a')} / {h.get('b')}: {h.get('volume', 0):.3f} mm3" for h in hits))
 rim = env["ShellH"] - mask - tape
 print(f"mask {mask:g} + tape {tape:g} between the rim ({rim:.2f}) and the sheet")
 sys.exit(0 if ok and tape > 0 else 1)

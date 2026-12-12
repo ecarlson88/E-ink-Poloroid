@@ -31,10 +31,12 @@ from pathlib import Path
 # "acrylic" (Erik): an additional case type on the compact layout: a 1 mm acrylic sheet (no holes,
 #          so glass can replace it) with a vinyl mask on its back covers the whole front; one tray
 #          holds everything. XIAO in mounting A (parts face the back, USB-C flush in a notch through
-#          the back and bottom walls, rear reset pinhole); a side-actuated setup switch (D5) in the
-#          chin, pressed from the bottom edge; a ledge under the sheet across the chin (tape area,
-#          the slim antenna sticks to its back). See case/layout_acrylic.py and
-#          docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md.
+#          the back and bottom walls, rear reset pinhole for setup; Erik dropped the edge button).
+#          The DESPI-E01 adapter lies flat along the bottom, parts facing the front, in a pocket in
+#          the back wall, its inductor wholly below the panel in the chin; the cavity is wider in the
+#          chin than round the panel (SideExtra). A chin strip under the sheet (tape area) stops the
+#          panel's bottom edge. FitAdapter and FitPanel are modelled for fit checks only. See
+#          case/layout_acrylic.py and docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md.
 ARGS = set(sys.argv[1:])
 assert ARGS <= {"discs", "compact", "acrylic"}, ARGS
 ACRYLIC = "acrylic" in ARGS
@@ -180,41 +182,56 @@ if SQUARE:
         ]
 
 if ACRYLIC:
-    drop = {"SideFrame", "TopFrame", "FrontWall", "FrontR", "SeamR", "WinChamfer", "LipW", "LipH", "LipGap", "UsbPocket"}
+    drop = {"SideFrame", "TopFrame", "FrontWall", "FrontR", "SeamR", "WinChamfer", "LipW", "LipH", "LipGap", "UsbPocket",
+            "RibT", "RibGap", "RibY", "AdapterY", "FpcLen", "AdapterT"}
     PARAMS = [p for p in PARAMS if p[0] not in drop]
     set_param("SheetT", "1 mm", "front sheet: 1 mm acrylic (glass-ready: flat, no holes)", after="Clear")
     set_param("MaskT", "0.1 mm", "white vinyl mask on the back of the sheet (all of it but the window)", after="SheetT")
     set_param("TapeT", "0.25 mm", "tape between the mask and the tray's rim, rib and ledge (thin VHB; measure yours)", after="MaskT")
     set_param("RimR", "0.3 mm", "fillet on the lip's top outer edge", after="BackR")
-    set_param("ChinWall", "1 mm", "bottom wall: 1.0 so the slim antenna clears the cable fold (ledger); the chin ledge carries the sheet there")
+    set_param("ChinWall", "1 mm", "bottom wall; the chin strip carries the sheet there")
     set_param("RimW", "1.2 mm", "side and top rim the sheet rests on (through the mask and tape)", after="ChinWall")
     set_param("SheetGap", "0.15 mm", "fit gap round the sheet in its pocket, per side", after="RimW")
     set_param("SheetLip", "0.8 mm", "lip round the sheet, flush with its face (Erik); keep SheetLip + SheetGap below ChinWall, or the bottom lip runs past the bottom wall", after="SheetGap")
+    set_param("SideExtra", "1.5 mm", "extra width each side (Erik): a wider sheet; thicker walls round the panel, a wider cavity in the chin", after="SheetLip")
+    set_param("ChinExtra", "1.5 mm", "chin made taller (Erik); must leave the inductor below the panel (checked)", after="SideExtra")
+    set_param("PanelY", "max(UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra", "panel bottom edge: above the USB-C body, plus ChinExtra")
     set_param("Wall", "RimW + SheetGap + SheetLip", "side and top wall: rim + gap + lip")
     set_param("XiaoGap", "0.65 mm", "panel back to the XIAO's underside: 0.45 joints + 0.2 clearance (the mask took 0.1)")
-    set_param("CaseW", "PanelW + 2 * (Clear + Wall)", "overall width (no frame: the mask covers the panel border)")
+    set_param("CaseW", "PanelW + 2 * (Clear + SideExtra + Wall)", "overall width (no frame: the mask covers the panel border)")
     set_param("CaseH", "PanelY + PanelH + Clear + Wall", "overall height")
-    set_param("PanelX", "Wall + Clear", "panel left edge")
-    set_param("InnerD", "max(max(MaskT + PanelT + max(BattT, AdapterT) + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), "
+    set_param("PanelX", "Wall + SideExtra + Clear", "panel left edge")
+    set_param("AdapterW", "20.5 mm", "DESPI-E01 board width (Erik measured)")
+    set_param("AdapterH", "35 mm", "DESPI-E01 board length, header removed (Erik measured)")
+    set_param("InnerD", "max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), "
               "MaskT + PanelT + XiaoGap + XiaoT - BackWall)",
-              "inside depth: panel + battery, panel + XIAO, or deep enough that the USB-C ends flush with the back face")
+              "inside depth: panel + battery, panel + XIAO, or deep enough that the USB-C ends flush with the back face (the adapter has its own pocket)")
     set_param("PinX", "XiaoX + XiaoH - BtnFromSide", "rear pinhole x (mounting A mirrors the buttons: check which one is reset)")
     set_param("CornerR", "0.8 mm", "outer corner radius (Erik: 0.8; the sheet, its pocket and the cavity are square)")
     set_param("BackR", "0.8 mm", "fillet on the back face's outer edge (keep it no larger than CornerR)")
     PARAMS += [
-        ("SwX", "12 mm", "setup switch centre x (left of the XIAO)"),
-        ("SwW", "3.5 mm", "setup switch body width (placeholder until the part is chosen)"),
-        ("SwD", "2.9 mm", "setup switch body depth, from the bottom wall inward (placeholder)"),
-        ("SwT", "1.6 mm", "setup switch body height, from the back wall (placeholder)"),
-        ("PlungerW", "1.6 mm", "plunger slot width through the bottom wall (placeholder)"),
-        ("PlungerH", "1 mm", "plunger slot height (placeholder)"),
-        ("LedgeT", "0.8 mm", "chin strip thickness (a separate part under the sheet: tape area; the antenna sticks to its back)"),
-        ("LedgeTop", "PanelY - Fold - Clear", "top edge of the chin strip (clear of the panel cable fold)"),
+        ("LedgeT", "0.8 mm", "chin strip thickness (a separate part under the sheet: tape area)"),
+        ("LedgeTop", "PanelY - Fold - Clear", "top edge of the chin strip under the cable fold and the XIAO"),
+        ("FpcExitW", "20.256 mm", "panel cable width where it leaves the panel (datasheet)"),
+        ("StopY", "PanelY - Clear", "top edge of the chin strip left of the cable fold: stops the panel's bottom edge"),
+        ("StopEnd", "PanelX + (PanelW - FpcExitW) / 2 - Clear", "right end of the panel stop (the cable fold starts here)"),
         ("StripStep", "0.4 mm", "step cut into the bottom and left walls that the chin strip rests on"),
         ("StripGap", "0.1 mm", "fit gap between the chin strip and its step"),
         ("StripEnd", "UsbCX - UsbW / 2 - Clear", "right end of the chin strip and its step (the USB-C notch)"),
         ("StripChamfer", "max(CornerR - Wall + StripStep, 0.2 mm)", "chamfer on the strip's outer corner (keeps the step inside a rounded case corner)"),
         ("BondZ", "ShellH - MaskT - TapeT", "tray rim height: the mask and the tape lie on the rim, rib and ledge"),
+        # The DESPI-E01 adapter (Erik measured), lying flat along the bottom, parts facing the front
+        ("BoardT", "1.6 mm", "adapter board thickness"),
+        ("IndW", "5 mm", "inductor footprint (square)"),
+        ("IndT", "3.7 mm", "inductor height above the board (5.3 with the board)"),
+        ("IndFromEdge", "1.7 mm", "inductor from the board's long (bottom) edge"),
+        ("IndFromEnd", "7.5 mm", "inductor from the board's header end (left)"),
+        ("IndClear", "0.2 mm", "inductor face to the mask on the back of the sheet"),
+        ("AdGap", "0.2 mm", "adapter pocket oversize, per side"),
+        ("AdX", "Wall + Clear", "adapter left edge (header end)"),
+        ("AdY", "ChinWall + Clear", "adapter bottom edge"),
+        ("AdPocket", "MaskT + IndClear + IndT + BoardT - InnerD", "adapter pocket depth into the back wall (the inductor reaches to IndClear behind the mask)"),
+        ("ChinBoxTop", "max(AdY + AdapterW, XiaoY + XiaoW) + Clear", "top of the wider chin box (adapter and XIAO)"),
     ]
 
 if STYLE == "discs":
@@ -234,6 +251,10 @@ if STYLE == "discs":
     ]
     if SQUARE:
         PARAMS.append(("DiscLowYR", "XiaoY + XiaoW + Clear + 1 mm + MagD / 2", "lower right disc (above the XIAO)"))
+    if ACRYLIC:
+        set_param("DiscInset", "Wall + SideExtra + 1 mm + MagD / 2", "disc centre from the outer side (inside the thicker side walls)")
+        set_param("DiscLowY", "ChinBoxTop + 1 mm + MagD / 2", "lower disc row (above the adapter and the XIAO)")
+        set_param("DiscLowYR", "DiscLowY", "lower right disc (same row)")
 
 UNITLESS = {"PicRatio"}   # SolidCraft reads a bare number as mm unless the unit is given as ""
 for name, expr, comment in PARAMS:
@@ -257,8 +278,11 @@ if ACRYLIC:
       name="SheetPocketCut")
 
 c("sketch.create", plane="XY", offset="BondZ" if ACRYLIC else "ShellH", name="Cavity")
-if ACRYLIC:   # 0.8 outer corners leave no room for a rounded inside corner
-    rect("Wall", "ChinWall", "CaseW - Wall", "CaseH - Wall")
+if ACRYLIC:   # square inside (0.8 outer corners); full width in the chin, SideExtra narrower round the panel
+    c("sketch.line", points=[["Wall", "ChinWall"], ["CaseW - Wall", "ChinWall"], ["CaseW - Wall", "ChinBoxTop"],
+                             ["CaseW - Wall - SideExtra", "ChinBoxTop"], ["CaseW - Wall - SideExtra", "CaseH - Wall"],
+                             ["Wall + SideExtra", "CaseH - Wall"], ["Wall + SideExtra", "ChinBoxTop"], ["Wall", "ChinBoxTop"]],
+      closed=True)
 else:
     rounded_rect("Wall", "Wall", "CaseW - Wall", "CaseH - Wall", "CornerR - Wall", 1)
 c("sketch.finish")
@@ -307,26 +331,28 @@ else:
 # Cross ribs: from the back wall up to the front frame, just below the panel's bottom edge,
 # with a centre gap for the panel cable's fold and the wires. They support the frame across
 # its middle (a second glue line), stop the panel's bottom edge and stiffen the shell.
-c("sketch.create", plane="XY", offset="BackWall", name="CrossRibs")
-# The ribs stop short of the side walls so the front frame's lip (just inside the walls) passes.
-if ACRYLIC:   # no lip: the rib runs into the wall and up to the sheet, which it also carries
-    rect("Wall - 0.5 mm", "RibY", "CaseW / 2 - RibGap / 2", "RibY + RibT")
-else:
+# (Not in the acrylic case: the adapter lies there; its chin strip stops the panel instead.)
+if not ACRYLIC:
+    c("sketch.create", plane="XY", offset="BackWall", name="CrossRibs")
+    # The ribs stop short of the side walls so the front frame's lip (just inside the walls) passes.
     rect("Wall + 2 * LipGap + LipW", "RibY", "CaseW / 2 - RibGap / 2", "RibY + RibT")
-if not SQUARE:   # in the square layout the XIAO takes the right rib's place
-    rect("CaseW / 2 + RibGap / 2", "RibY", "CaseW - Wall - 2 * LipGap - LipW", "RibY + RibT")
-c("sketch.finish")
-c("solid.extrude", distance="InnerD - MaskT - TapeT" if ACRYLIC else "InnerD", operation="join", targets=[SHELL], name="Ribs")
+    if not SQUARE:   # in the square layout the XIAO takes the right rib's place
+        rect("CaseW / 2 + RibGap / 2", "RibY", "CaseW - Wall - 2 * LipGap - LipW", "RibY + RibT")
+    c("sketch.finish")
+    c("solid.extrude", distance="InnerD", operation="join", targets=[SHELL], name="Ribs")
 
 if ACRYLIC:
     # Chin strip: a separate flat part (printed on the bed, so no overhang in the tray) under the
-    # sheet across the chin: tape area, and the antenna sticks to its back. It rests on a step cut
-    # into the bottom and left walls (the step faces up, so it prints); outer corner chamfered so
-    # the step stays inside the case's rounded corner. Glue it to the step.
+    # sheet across the chin: tape area. Left of the cable fold it rises to just under the panel and
+    # stops its bottom edge (it lies at the panel's depth); under the fold and the XIAO's battery
+    # joints it stays low. A hole clears the adapter's inductor. It rests on a step cut into the
+    # bottom and left walls (the step faces up, so it prints); outer corner chamfered so the step
+    # stays inside the case's corner. Glue it to the step.
     def chin_outline(inset):
         x0, y0 = f"Wall - StripStep + {inset}", f"ChinWall - StripStep + {inset}"
         c("sketch.line", points=[[f"{x0} + StripChamfer", y0], ["StripEnd", y0], ["StripEnd", "LedgeTop"],
-                                 [x0, "LedgeTop"], [x0, f"{y0} + StripChamfer"]], closed=True)
+                                 ["StopEnd", "LedgeTop"], ["StopEnd", "StopY"],
+                                 [x0, "StopY"], [x0, f"{y0} + StripChamfer"]], closed=True)
 
     c("sketch.create", plane="XY", offset="BondZ", name="ChinStep")
     chin_outline("0 mm")
@@ -336,16 +362,16 @@ if ACRYLIC:
     chin_outline("StripGap")
     c("sketch.finish")
     c("solid.extrude", distance="LedgeT", operation="new", name="Strip", body_name="ChinStrip")
+    c("sketch.create", plane="XY", offset="BondZ", name="InductorHole")
+    rect("AdX + IndFromEnd - Clear", "AdY + IndFromEdge - Clear", "AdX + IndFromEnd + IndW + Clear", "AdY + IndFromEdge + IndW + Clear")
+    c("sketch.finish")
+    c("solid.extrude", distance="LedgeT", direction="negative", operation="cut", targets=["ChinStrip"], name="InductorHoleCut")
 
-    # Setup switch: a backstop rib behind its body, and the plunger slot through the bottom wall.
-    c("sketch.create", plane="XY", offset="BackWall", name="SwitchBackstop")
-    rect("SwX - SwW / 2 - 1 mm", "ChinWall + SwD", "SwX + SwW / 2 + 1 mm", "ChinWall + SwD + RibT")
+    # Adapter pocket in the back wall: the board lies in it, parts toward the front.
+    c("sketch.create", plane="XY", offset="BackWall", name="AdapterPocket")
+    rect("AdX - AdGap", "AdY - AdGap", "AdX + AdapterH + AdGap", "AdY + AdapterW + AdGap")
     c("sketch.finish")
-    c("solid.extrude", distance="SwT", operation="join", targets=[SHELL], name="Backstop")
-    c("sketch.create", plane="XY", offset="BackWall + SwT / 2 - PlungerH / 2", name="SwitchSlot")
-    rect("SwX - PlungerW / 2", "-1 mm", "SwX + PlungerW / 2", "ChinWall + 0.1 mm")
-    c("sketch.finish")
-    c("solid.extrude", distance="PlungerH", operation="cut", targets=[SHELL], name="SwitchSlotCut")
+    c("solid.extrude", distance="AdPocket", direction="negative", operation="cut", targets=[SHELL], name="AdapterPocketCut")
 
     # Rear pinhole over the XIAO's reset button (mounting A: the buttons face the back).
     c("sketch.create", plane="XY", name="Pinhole")
@@ -366,6 +392,15 @@ if ACRYLIC:
     rect("SheetLip + SheetGap", "SheetLip + SheetGap", "CaseW - SheetLip - SheetGap", "CaseH - SheetLip - SheetGap")  # square (Erik)
     c("sketch.finish")
     c("solid.extrude", distance="SheetT", operation="new", name="Sheet", body_name="FrontSheet")
+
+    # Fit-check bodies (not printed): the adapter board with its inductor, and the panel.
+    c("solid.box", length="AdapterH", width="AdapterW", height="BoardT", corner=["AdX", "AdY", "BackWall - AdPocket"],
+      operation="new", name="FitBoard", body_name="FitAdapter")
+    c("solid.box", length="IndW", width="IndW", height="IndT",
+      corner=["AdX + IndFromEnd", "AdY + IndFromEdge", "BackWall - AdPocket + BoardT"],
+      operation="join", targets=["FitAdapter"], name="FitInductor")
+    c("solid.box", length="PanelW", width="PanelH", height="PanelT", corner=["PanelX", "PanelY", "ShellH - MaskT - PanelT"],
+      operation="new", name="FitPanelBox", body_name="FitPanel")
 
 elif not SQUARE:
     # Pinhole through the back wall, over one of the XIAO's buttons.
