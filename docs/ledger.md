@@ -133,3 +133,4 @@ Task 7 (acrylic case, Erik: "wider acrylic, and make the chin 1.5 mm taller"): t
 Ruling: "chin 1.5 mm taller" read as 1.5 on top of the old chin (panel bottom 7.6 -> 9.1), not on top of the 8.3 draft — cost if wrong: the case is 0.8 taller than Erik wanted; set `ChinExtra` 0.7 and rebuild
 Ruling: the chin strip stops the panel's bottom edge (top 0.3 below the panel, left of the cable fold) since the adapter took the left cross rib's place; under the fold and the XIAO it stays low — cost if wrong: the panel can slide down only on its right half if the strip is mis-glued; side ribs could be added
 Ruling: lower discs moved above the adapter and the XIAO (row 27.8), all six 8.65 from the sides — cost if wrong: slightly less hold near the bottom; Task 7 Step 5 tests the hold
+Erik confirmed: the chin is 1.5 taller than the old case (panel bottom 9.1); the ChinExtra Ruling above stands as built
