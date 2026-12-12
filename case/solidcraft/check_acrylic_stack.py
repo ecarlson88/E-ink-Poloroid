@@ -59,6 +59,77 @@ else:
     good = strip["max"][0] <= notch_x0 + 1e-6
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} chin strip ends at x {strip['max'][0]:.2f}, left of the USB-C notch ({notch_x0:.2f})")
+# Erik (adapter in the chin): case 1.5 wider each side (wider sheet) and the chin 1.5 taller than
+# the 62.9 x 95.7 version; the adapter (FitAdapter, modelled for this check) lies in a back-wall
+# pocket with its inductor wholly below the panel (FitPanel), and nothing overlaps.
+tray = bodies["Tray"]
+for what, got, want in (("case width", tray["max"][0] - tray["min"][0], 65.9),
+                        ("case height", tray["max"][1] - tray["min"][1], 95.69 + 1.5),
+                        ("sheet width", bodies["FrontSheet"]["max"][0] - sheet_x0, 64.0)):
+    good = abs(got - want) < 0.02
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} {what}: {got:.2f} (want {want:.2f})")
+ad, panel = bodies.get("FitAdapter"), bodies.get("FitPanel")
+if ad is None or panel is None:
+    ok = False
+    print("FAIL fit bodies: FitAdapter and FitPanel must be modelled")
+else:
+    skin = ad["min"][2]
+    good = skin >= 0.4 - 1e-6
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} back wall under the adapter pocket: {skin:.2f} (want 0.40 or more)")
+    ind_top_y = ad["min"][1] + env["IndFromEdge"] + env["IndW"]
+    good = ind_top_y + env["Clear"] <= panel["min"][1] + 1e-6
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} inductor top {ind_top_y:.2f} + clearance below the panel's bottom edge {panel['min'][1]:.2f}")
+    good = ad["max"][2] <= env["ShellH"] - mask - 0.2 + 1e-6
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} inductor face {ad['max'][2]:.2f}, 0.2 or more behind the mask ({env['ShellH'] - mask:.2f})")
+    fold_room = env["PanelY"] - env["LedgeTop"] - env["Clear"]   # strip's low part to the panel, less clearance
+    good = fold_room >= 2.5 - 1e-6   # Erik: 2 mm was snug for the cable fold
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} room for the cable fold under the panel: {fold_room:.2f} (want 2.5 or more)")
+good = abs(tape - 0.15) < 1e-9   # Erik's tape: 3M 9448A, 0.15 thick
+ok &= good
+print(f"{'ok  ' if good else 'FAIL'} tape thickness {tape:g} (3M 9448A: 0.15)")
+# Foam ribs (Erik): rib tops sit FoamT - FoamSquash behind the real panel's back, so 1 mm foam is squeezed.
+need = ("RibTopZ", "RibLowX0", "RibLowX1", "RibLowY", "RibHiX0", "RibHiX1", "RibHiY", "RibW")
+rib_pts = []
+if all(n in env for n in need):
+    want_top = env["ShellH"] - mask - env["PanelTMeas"] - env["FoamT"] + env["FoamSquash"]
+    good = abs(env["RibTopZ"] - want_top) < 1e-6 and env["FoamSquash"] > 0
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} rib top {env['RibTopZ']:.2f}: {env['FoamT']:g} foam squeezed {env['FoamSquash']:g} against the panel's back")
+    disc_edge = env["DiscInset"] + (env["MagD"] + env["MagGap"]) / 2
+    good = env["RibLowX0"] >= disc_edge + 0.3 and env["RibHiX0"] >= disc_edge + 0.3 and env["RibHiX1"] <= env["CaseW"] - disc_edge - 0.3
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} ribs clear of the disc pockets (x {env['RibHiX0']:.2f} to {env['RibHiX1']:.2f}; discs end at {disc_edge:.2f})")
+    for n in ("Low", "Hi"):
+        x, y = (env[f"Rib{n}X0"] + env[f"Rib{n}X1"]) / 2, env[f"Rib{n}Y"] + env["RibW"] / 2
+        rib_pts += [(n, "inside", [x, y, env["RibTopZ"] - 0.05]), (n, "outside", [x, y, env["RibTopZ"] + 0.05])]
+else:
+    ok = False
+    print("FAIL foam ribs: parameters missing (" + ", ".join(n for n in need if n not in env) + ")")
+with tempfile.TemporaryDirectory() as tmp:
+    probe, out = Path(tmp) / "probe.json", Path(tmp) / "res.json"
+    extra = [{"command": "inspect.classify_points", "params": {"body": "Tray", "points": [p for _, _, p in rib_pts]}}] if rib_pts else []
+    probe.write_text(json.dumps(cmds + extra + [{"command": "inspect.interference", "params": {}}]))
+    subprocess.run([cli, "run", str(probe), "--results", "--quiet", "--json-out", str(out)], check=True, capture_output=True)
+    res = json.loads(out.read_text())
+    inter = res[-1]
+if rib_pts:
+    got = [r.get("class") for r in res[-2].get("results", res[-2] if isinstance(res[-2], list) else [])]
+    for (n, want, pt), g in zip(rib_pts, got):
+        good = g == want
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} {n.lower()} rib: point 0.05 {'below' if want == 'inside' else 'above'} its top is {g} (want {want})")
+    if len(got) != len(rib_pts):
+        ok = False
+        print(f"FAIL rib probe returned {res[-2]}")
+hits = inter.get("interferences", [])
+good = not hits and not inter.get("unchecked")
+ok &= good
+print(f"{'ok  ' if good else 'FAIL'} interference: {len(hits)} overlaps" + "".join(f"\n     {h.get('a')} / {h.get('b')}: {h.get('volume', 0):.3f} mm3" for h in hits))
 rim = env["ShellH"] - mask - tape
 print(f"mask {mask:g} + tape {tape:g} between the rim ({rim:.2f}) and the sheet")
 sys.exit(0 if ok and tape > 0 else 1)

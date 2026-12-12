@@ -169,6 +169,21 @@ static void test_wake_pins(void)
     CHECK(wake_pins(true, true, true) == WAKE_PIN_D9);
 }
 
+/* Task 8: one accelerometer reading to |magnitude - 1000 mg|, the input of
+ * shake_is_deliberate. lsb_per_g 4096 is the MPU6050 at +-8 g. */
+static void test_accel_dev_mg(void)
+{
+    CHECK(accel_dev_mg(0, 0, 4096, 4096) == 0);                        /* at rest, face up */
+    CHECK(accel_dev_mg(0, -4096, 0, 4096) == 0);                       /* at rest, upright */
+    CHECK(accel_dev_mg(0, 0, 0, 4096) == 1000);                        /* free fall */
+    CHECK(accel_dev_mg(3 * 4096, 0, 0, 4096) == 2000);                 /* 3 g */
+    int16_t tilted = accel_dev_mg(2896, 2896, 0, 4096);                /* 1 g at 45 degrees */
+    CHECK(tilted >= 0 && tilted <= 2);
+    CHECK(accel_dev_mg(-32768, -32768, -32768, 4096) == 12856);        /* full scale, all axes */
+    CHECK(accel_dev_mg(32767, 32767, 32767, 1) == 32767);              /* clamped to int16 */
+    CHECK(accel_dev_mg(0, 0, 4096, 0) == 0);                           /* bad scale: no shake */
+}
+
 int main(void)
 {
     test_frame_ok();
@@ -182,6 +197,7 @@ int main(void)
     test_boot_action();
     test_button_action();
     test_wake_pins();
+    test_accel_dev_mg();
     if (failures) {
         printf("%d check(s) failed\n", failures);
         return 1;

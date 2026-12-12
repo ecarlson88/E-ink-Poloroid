@@ -36,6 +36,11 @@ void overlay_low_battery(uint8_t *frame);
  * previous peak. True when peaks >= min_peaks. */
 bool shake_is_deliberate(const int16_t *dev_mg, size_t n, int16_t threshold_mg, int min_peaks);
 
+/* Task 8: one accelerometer reading (raw counts, lsb_per_g counts per g) to
+ * |magnitude - 1000 mg|, clamped to INT16_MAX; 0 if lsb_per_g is not positive.
+ * Integer maths only (no libm). */
+int16_t accel_dev_mg(int16_t ax, int16_t ay, int16_t az, int32_t lsb_per_g);
+
 /* Task 8: true when shakes_today < cap and seconds_since_last >= min_gap_s. */
 bool shake_allowed(int shakes_today, uint32_t seconds_since_last, int cap, uint32_t min_gap_s);
 

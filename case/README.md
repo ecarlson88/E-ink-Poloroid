@@ -1,11 +1,12 @@
 # Case (Task 7)
 
-**CAD: `solidcraft/`** holds the parametric SolidCraft designs with STEP and STL exports:
-the **compact version with a 3:4 picture** (Erik's choice: `layout_compact.py`, mounting B,
-64.6 x 96.5 x 6.85) and layout v1 (full screen, 64.6 x 110.8 x 6.6, below) for comparison.
-An additional case type, the **acrylic-front version** (`layout_acrylic.py`, `build_case.py acrylic`,
-62.9 x 95.7 x 7.15): a 1 mm hand-cut acrylic sheet with its border painted on the back as the mask (cutting and tape template: `acrylic_template.pdf`), set into a lip on one FDM tray (square sheet, 0.8 outer corners), disc magnets only, XIAO mounting A,
-and a setup button on the bottom edge (D5). See `solidcraft/README.md`.
+**CAD: `solidcraft/`** holds the parametric SolidCraft designs with STEP and STL exports.
+The case to build is the **acrylic-front version** (`layout_acrylic_chin.py`, `build_case.py acrylic`,
+65.9 x 97.2 x 7.15): a 1 mm hand-cut acrylic sheet (64.0 x 95.29) with its border painted on the back as the mask (cutting and tape template: `acrylic_template.pdf`), set into a lip on one FDM tray (square sheet, 0.8 outer corners), disc magnets only, XIAO mounting A,
+the real DESPI-E01 adapter flat in the chin with its inductor facing the front, and setup by the reset double press
+through a rear pinhole (no edge button). `layout_acrylic.py` is its earlier layout (62.9 x 95.7), before the adapter
+was measured. The compact case (printed front frame) was dropped: it did not fit the real adapter (files in git
+history). Layout v1 (full screen, 64.6 x 110.8 x 6.6, below) is kept for reference. See `solidcraft/README.md`.
 
 `layout.py` draws the proposed layout to scale  from the numbers in
 `docs/case-dimensions.md`. Rerun it after measuring the parts: `python3 case/layout.py`

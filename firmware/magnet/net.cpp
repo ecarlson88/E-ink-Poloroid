@@ -27,6 +27,8 @@ bool wifi_join(const char *ssid, const char *pass, uint32_t timeout_ms)
         }
         delay(50);
     }
+    /* Signal strength on every join, for judging the antenna placement (Task 7). */
+    Serial.printf("[net] joined %s, RSSI %d dBm\n", ssid, (int)WiFi.RSSI());
     return true;
 }
 

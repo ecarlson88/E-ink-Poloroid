@@ -1,14 +1,15 @@
 # Case design: part dimensions
 
-Collected for Task 7. All numbers come from the manufacturers' files in `docs/datasheets/`; none are measured yet. Measure each part with calipers when it arrives (Task 7 Step 1) and correct this file. Units: mm.
+Collected for Task 7 from the manufacturers' files in `docs/datasheets/`. Erik's caliper measurements (2026-12) are marked **measured**. Measure each part with calipers when it arrives (Task 7 Step 1) and correct this file. Units: mm.
 
 ## 1. Panel: Good Display GDEH037E01 (`GDEH037E01.pdf`, p.5 table and p.6 drawing)
 
 | Item | Value | Source |
 |---|---|---|
-| Outline (W x H) | **58 ±0.1 x 85.64 ±0.1** | drawing and table agree |
-| Thickness | **0.85 ±0.15** without protective film (drawing); 0.9 without masking film (table) | the two disagree slightly: design for 1.0 |
-| Active area (visible pixels) | **51.6 x 77.04** (drawing, pixel 0.1075 x 0.1070) vs **50.40 x 75.60** (table, pixel 0.105 x 0.105) | **the datasheet contradicts itself**: settle by measuring the lit area of a test image |
+| Outline (W x H) | **58 ±0.1 x 85.64 ±0.1**; **58 x 85.8 measured** | drawing and table agree; Erik |
+| Thickness | **0.85 ±0.15** without protective film (drawing); 0.9 without masking film (table); **0.9 measured** | Erik |
+| Active area (visible pixels) | **51.6 x 77.04** (drawing, pixel 0.1075 x 0.1070) vs **50.40 x 75.60** (table, pixel 0.105 x 0.105); **~51 x 76.5 measured** (panel unlit) | **the datasheet contradicts itself**; Erik's figure is between the two: confirm on the lit area of a test image |
+| Bezel round the active area, measured | sides ~2.3, top ~1.8, bottom ~5.5 (Erik) | these and the 51 x 76.5 do not add up to 58 x 85.8 (2.4 short across, 2.0 short top to bottom): asked Erik what they were measured from |
 | Border (inked frame around the active area) | 52.6 x 78.04 | drawing |
 | Margins, panel edge to active area (drawing) | left 3.2, right 3.2, top 2.55, bottom (FPC side) ~6.05 | top and right are dimensioned; left and bottom are derived from the outline |
 | Margins, panel edge to border | left 2.7, right 2.7, top 2.05, bottom ~5.55 | same |
@@ -25,7 +26,7 @@ Handling notes from the datasheet: the edge seal (RTV) runs along the bottom edg
 | Item | Value | Source |
 |---|---|---|
 | Board | **35.185 x 20.647** | p.4 table |
-| Thickness | **not stated** | measure |
+| Board | **35 x 20.5 x 1.6 measured** (header removed); **5.3** at the inductor (5 x 5, 1.7 from the long edge, 7.5 from the header end); **3.6** at the FPC connector, which is **~15.5 wide** | Erik |
 | Signal header | 8 pins, 2.54 pitch, straight male pins sticking out of one short edge, parallel to the board (BUSY, RES, DC, CS, SCLK, SDI, GND, 3V3) | p.5 photo |
 | Panel connector | FPC connector along the opposite short edge (the 20.6 mm side) | p.5 photo |
 | Supply | 3.3 V | p.4 table |
@@ -44,7 +45,7 @@ The header and its plastic strip (about 2.5 thick) are likely the thickest part 
 | USB-C connector | on a short edge, about 8.9 wide x 4.2 tall, **sticks out ~1.5 past the board edge** | STEP model, `top_view.jpg` |
 | Buttons | **R** (reset) and **B** (boot), tiny side-by-side buttons on the top face, either side of the USB-C | `top_view.jpg` |
 | LEDs | orange user LED and red charge LED next to the buttons | wiki, `top_view.jpg` |
-| Antenna | **external FPC antenna** on an I-PEX 1 (U.FL) socket in the corner opposite the USB-C, top side: a **37.4 x 17.5 mm** flat radiator on a **65 mm, 1.13 mm coax** (Seeed, via Erik). The product page calls it a rod antenna | Seeed, wiki, `top_view.jpg` |
+| Antenna | **external FPC antenna** on an I-PEX 1 (U.FL) socket in the corner opposite the USB-C, top side: a **37.4 x 17.5 mm** flat radiator on a **65 mm, 1.13 mm coax** (Seeed, via Erik; **~60 measured**, joined at the middle of the antenna). The product page calls it a rod antenna | Seeed, wiki, `top_view.jpg` |
 | Battery pads | **underside**, near the middle of one long edge: "BAT +/−", **− nearer the USB end** | `underside_pads.png` (from the DXF), wiki text |
 | Underside | flat apart from pads ("no components on the back") | product page |
 | Charge current | **110 mA** per the v1.4 schematic (ICharge = 24000/220K); wiki and product page say 50 mA | `XIAO_ESP32S3_v1.4_schematic.pdf` |
@@ -54,7 +55,8 @@ The header and its plastic strip (about 2.5 thick) are likely the thickest part 
 
 | Item | Value | Source |
 |---|---|---|
-| Size | **34 x 50 x 3.0** | Erik (typical figures for this cell; the name encodes 3.0 x 34 x 50) |
+| Size | **34 x 51.5 x 2.8 measured**, **3.3 at the protection board** | Erik (the name encodes 3.0 x 34 x 50) |
+| Leads | soldered at the middle of the protection board, taped to leave from one side | Erik |
 | Capacity | 500 mAh, protection circuit, 0.5C (250 mA) max charge | `design.md` |
 
 Pouch cells usually carry their protection board and the lead exit on one short (34 mm) end, inside the 50 mm length. Check where the leads leave on the real cell. Leave a little free space around the pouch (it can swell slightly over its life) and never clamp it.
@@ -84,3 +86,13 @@ A test fit with it checks the chin footprint, case depth, the USB-C notch and th
 If its reset button lines up with the pinhole, the pinhole is probably on the S3's reset side too
 (assuming Seeed keeps reset in the same place across XIAO boards; not confirmed). If not, set
 `PinY` to `XiaoY + XiaoH - BtnFromSide`. Remove any stacked LoRa board before fitting.
+
+## 5. MPU6050 breakout (only if shake is fitted; Erik is not sure)
+
+| Item | Value | Source |
+|---|---|---|
+| Board | **20.2 x 15.7 measured**, 2.0 thick, **2.8** at the tallest part | Erik |
+
+## Panel cable fold
+
+The 2 mm allowed under the panel for the fold back is snug but workable (Erik); a crimp may need more.

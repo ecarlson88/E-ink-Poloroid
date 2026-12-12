@@ -81,6 +81,32 @@ bool shake_is_deliberate(const int16_t *dev_mg, size_t n, int16_t threshold_mg, 
     return peaks >= min_peaks;
 }
 
+static uint64_t isqrt64(uint64_t v)    /* floor(sqrt(v)) */
+{
+    uint64_t r = 0, bit = 1ULL << 62;
+    while (bit > v) bit >>= 2;
+    while (bit) {
+        if (v >= r + bit) {
+            v -= r + bit;
+            r = (r >> 1) + bit;
+        } else {
+            r >>= 1;
+        }
+        bit >>= 2;
+    }
+    return r;
+}
+
+int16_t accel_dev_mg(int16_t ax, int16_t ay, int16_t az, int32_t lsb_per_g)
+{
+    if (lsb_per_g <= 0) return 0;
+    uint64_t sq = (uint64_t)((int64_t)ax * ax) + (uint64_t)((int64_t)ay * ay) + (uint64_t)((int64_t)az * az);
+    /* sq <= 3 * 2^30, so sq * 10^6 fits in 64 bits. */
+    uint64_t mag_mg = isqrt64(sq * 1000000u / ((uint64_t)lsb_per_g * (uint64_t)lsb_per_g));
+    uint64_t dev = mag_mg >= 1000u ? mag_mg - 1000u : 1000u - mag_mg;
+    return dev > 32767u ? (int16_t)32767 : (int16_t)dev;
+}
+
 bool shake_allowed(int shakes_today, uint32_t seconds_since_last, int cap, uint32_t min_gap_s)
 {
     return shakes_today < cap && seconds_since_last >= min_gap_s;
