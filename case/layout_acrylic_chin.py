@@ -8,8 +8,9 @@ behind the panel and curls round into the connector, in the gap between the adap
 XIAO (Erik's test fit). The cavity is wider at the sides (Erik: balance and wiring room). The
 battery is at the top and Seeed's stock antenna behind the middle, on foam.
 
-Not decided (left out of the drawing): where the setup button goes (its old spot is under the
-adapter). The 3D model (solidcraft) is unchanged until Erik approves this layout.
+No edge button (Erik): setup is the reset double press through the rear pinhole, which sits
+over the XIAO's reset button (mounting A, as before). The 3D model (solidcraft) is unchanged
+until Erik approves this layout.
 
     python3 case/layout_acrylic_chin.py     -> case/layout_acrylic_chin.png
 
@@ -73,6 +74,7 @@ inner_top = CASE_H - WALL
 xiao_x1 = CASE_W - WALL - CLEAR
 xiao = (xiao_x1 - XIAO_W, USB_OVERHANG, XIAO_W, XIAO_L)
 usb = (xiao[0] + (XIAO_W - USB_W) / 2, 0.0, USB_W, 7.3)
+pin = (xiao_x1 - 3.0, xiao[1] + 1.6)                   # rear reset pinhole (mounting A, as layout_acrylic.py)
 gap = (ad[0] + AD_W, ad[1], xiao[0] - (ad[0] + AD_W), AD_H)     # ribbon curl and wires
 fold = (panel_x + (PANEL_W - FPC_EXIT_W) / 2, panel_y - FOLD, FPC_EXIT_W, FOLD)
 
@@ -153,13 +155,16 @@ ax.text(gap[0] + gap[2] / 2, gap[1] + gap[3] / 2, f"ribbon\ncurl\n+ wires\n{gap[
 box(ax, fold, None, color=ORANGE, ls=":", fill="#F6E3B4", alpha=0.8)
 box(ax, xiao, "XIAO\n(mounting A)", color=GREEN, fill="#D6EEDD", alpha=0.85)
 box(ax, usb, None, color=GREEN, fill="#7FBF94")
+ax.add_patch(Circle(pin, 0.6, fc="white", ec=INK))
+ax.annotate("rear reset pinhole\n(press twice: setup)", pin, (CASE_W - 14, -9), fontsize=7, color=INK,
+            arrowprops=dict(arrowstyle="-", color=INK, lw=0.7))
 for x, y in discs:
     ax.add_patch(Circle((x, y), MAG_D / 2, fc="none", ec=MUTED, ls=":"))
 ax.annotate("", (0, -13), (CASE_W, -13), arrowprops=dict(arrowstyle="<->", color=INK))
 ax.text(CASE_W / 2, -14, f"{CASE_W:.1f}", ha="center", va="top", fontsize=10)
 ax.annotate("", (-5, 0), (-5, CASE_H), arrowprops=dict(arrowstyle="<->", color=INK))
 ax.text(-6, CASE_H / 2, f"{CASE_H:.1f}", rotation=90, ha="right", va="center", fontsize=10)
-ax.set_title("Front view through the sheet (setup button not placed yet)", fontsize=11)
+ax.set_title("Front view through the sheet", fontsize=11)
 ax.set_xlim(-12, CASE_W + 6); ax.set_ylim(-18, CASE_H + 4); ax.set_aspect("equal"); ax.axis("off")
 
 # Section through the inductor (front on the left), bottom part of the case

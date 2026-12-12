@@ -44,8 +44,9 @@
 #endif
 
 /* Which wake pins are wired on this build. Unwired pins would float in deep sleep and
- * wake the magnet, so they are never armed. 1 only for the acrylic case (edge button on
- * D5) and for builds with the MPU6050 fitted (Task 8, interrupt on D9). */
+ * wake the magnet, so they are never armed. HAS_EDGE_BUTTON is 0 for both case types now
+ * (Erik dropped the acrylic case's edge button; setup is the reset double press); the code
+ * stays for a later case. HAS_MPU is 1 for builds with the MPU6050 fitted (Task 8, D9). */
 #ifndef HAS_EDGE_BUTTON
 #define HAS_EDGE_BUTTON 0
 #endif
