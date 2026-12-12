@@ -1,6 +1,6 @@
 """Turn any photo into the 480x720, 4-bit-per-pixel frame the panel takes.
 
-The case (Erik: compact layout, 3:4 picture) masks the end of the panel at the ribbon, so a
+The case (Erik: acrylic front, 3:4 picture) masks the end of the panel at the ribbon, so a
 photo fills a 480 x 640 (3:4) picture at the other end of the frame and the remaining 80 rows
 stay white. Which part of the photo is used is a crop the user can move (stored per photo,
 as fractions of the upright photo); the default is a centred 3:4 crop."""

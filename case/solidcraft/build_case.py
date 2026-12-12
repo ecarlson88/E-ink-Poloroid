@@ -7,8 +7,6 @@ Layout and numbers: case/layout.py and docs/case-dimensions.md (datasheets, unme
 Build (from this folder, SolidCraft 0.22):
     python3 build_case.py                 # layout v1, magnet bars    -> magnet_case.json
     python3 build_case.py discs           # layout v1, 8 x 0.6 discs  -> magnet_case_discs.json
-    python3 build_case.py compact         # compact case, 3:4 picture, bars  -> magnet_case_compact.json
-    python3 build_case.py compact discs   # compact case, 3:4 picture, discs -> magnet_case_compact_discs.json
     python3 build_case.py acrylic         # acrylic-front case (discs only) -> magnet_case_acrylic.json (+ acrylic_sheet.svg)
     solidcraft-cli run magnet_case.json --save magnet_case.solidcraft --out magnet_case.step
 
@@ -23,12 +21,9 @@ from pathlib import Path
 # "bars": 12 x 8x3x1 bars upright along the side walls, on raised pads.
 # "discs": 6 x 8 mm discs, 0.6 thick (Erik's measured magnets), flush with the inside of the
 #          back wall (BackWall = MagSkin + MagT), so they can sit anywhere, even behind the battery.
-# "compact" (Erik, mounting B): the XIAO stands upright behind the bottom of the panel, flipped
-#          so its parts face the front, with its USB-C out of the bottom edge (an opening in the
-#          bottom wall plus a pocket under the front frame) and the pinhole through the front of
-#          the chin. The back has no openings. The picture is 3:4 (PicRatio): the frame masks the
-#          bottom of the panel for a Polaroid-like chin. See case/layout_compact.py.
-# "acrylic" (Erik): an additional case type on the compact layout: a 1 mm acrylic sheet (no holes,
+# The compact case (mounting B, printed front frame) was dropped (Erik): it did not fit the real
+#          adapter. Its 3:4 picture and chin (the SQUARE parameters below) are the acrylic case's base.
+# "acrylic" (Erik): the case to build: a 1 mm acrylic sheet (no holes,
 #          so glass can replace it) with a vinyl mask on its back covers the whole front; one tray
 #          holds everything. XIAO in mounting A (parts face the back, USB-C flush in a notch through
 #          the back and bottom walls, rear reset pinhole for setup; Erik dropped the edge button).
@@ -38,11 +33,10 @@ from pathlib import Path
 #          panel's bottom edge. FitAdapter and FitPanel are modelled for fit checks only. See
 #          case/layout_acrylic.py and docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md.
 ARGS = set(sys.argv[1:])
-assert ARGS <= {"discs", "compact", "acrylic"}, ARGS
+assert ARGS <= {"discs", "acrylic"}, ARGS
 ACRYLIC = "acrylic" in ARGS
 STYLE = "discs" if "discs" in ARGS or ACRYLIC else "bars"   # Erik: the acrylic case uses his 8 mm discs only
-SQUARE = "compact" in ARGS or ACRYLIC   # the compact layout (named for its first, square-picture version)
-MOUNT_B = SQUARE and not ACRYLIC         # the compact case's flipped XIAO, front pinhole and USB pocket
+SQUARE = ACRYLIC   # the 3:4 picture and chin of the dropped compact layout, which the acrylic case builds on
 MAG_ROWS_R = 5 if SQUARE else 6  # right-side bars (above the XIAO in the compact layouts)
 
 # name, expression, comment. Plain values are measured or chosen; the rest are derived.
@@ -198,6 +192,7 @@ if ACRYLIC:
     set_param("PanelY", "max(UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra", "panel bottom edge: above the USB-C body, plus ChinExtra")
     set_param("Wall", "RimW + SheetGap + SheetLip", "side and top wall: rim + gap + lip")
     set_param("XiaoGap", "0.65 mm", "panel back to the XIAO's underside: 0.45 joints + 0.2 clearance (the mask took 0.1)")
+    set_param("Fold", "2.5 mm", "room under the panel for the cable fold (Erik: 2 was snug)")
     set_param("CaseW", "PanelW + 2 * (Clear + SideExtra + Wall)", "overall width (no frame: the mask covers the panel border)")
     set_param("CaseH", "PanelY + PanelH + Clear + Wall", "overall height")
     set_param("PanelX", "Wall + SideExtra + Clear", "panel left edge")
@@ -417,14 +412,6 @@ elif not SQUARE:
     c("sketch.finish")
     c("solid.extrude", distance="ShellH", operation="cut", targets=[SHELL], name="UsbNotchCut")
 
-elif MOUNT_B:
-    # USB-C out of the bottom edge: an opening in the bottom wall above the flipped board's
-    # underside (the back stays closed), and a pocket under the front frame further down.
-    c("sketch.create", plane="XY", offset="BackWall + XiaoGap - Clear", name="UsbOpening")
-    rect("UsbCX - UsbW / 2 - Clear", "-1 mm", "UsbCX + UsbW / 2 + Clear", "ChinWall + 0.5 mm")
-    c("sketch.finish")
-    c("solid.extrude", distance="ShellH", operation="cut", targets=[SHELL], name="UsbOpeningCut")
-
 # Front frame: a plate on the shell with the window cut through it.
 if not ACRYLIC:
     c("sketch.create", plane="XY", offset="ShellH", name="FrameOutline")
@@ -444,18 +431,6 @@ if not ACRYLIC:
                  "CornerR - Wall - LipGap - LipW", 5)
     c("sketch.finish")
     c("solid.extrude", distance="LipH", direction="negative", operation="join", targets=["FrontFrame"], name="LipRing")
-
-    if MOUNT_B:
-        # USB-C pocket under the front frame (also notching the lip there), and the front pinhole.
-        c("sketch.create", plane="XY", offset="ShellH - LipH - 0.1 mm", name="UsbPocket")
-        rect("UsbCX - UsbW / 2 - Clear", "-1 mm", "UsbCX + UsbW / 2 + Clear", "UsbLen + Clear")
-        c("sketch.finish")
-        c("solid.extrude", distance="LipH + 0.1 mm + UsbPocket", operation="cut", targets=["FrontFrame"], name="UsbPocketCut")
-        c("sketch.create", plane="XY", offset="ShellH + FrontWall", name="Pinhole")
-        c("sketch.circle.center", center=["PinX", "PinY"], diameter=1.2)
-        c("sketch.dimension", entities=["c1"], type="diameter", value="PinD")
-        c("sketch.finish")
-        c("solid.extrude", distance="FrontWall", direction="negative", operation="cut", targets=["FrontFrame"], name="PinholeCut")
 
 # --- Edge finishing ------------------------------------------------------------------------
 # SolidCraft picks an edge by a point on it (plain numbers) and then keeps it by geometry, so
@@ -508,7 +483,7 @@ else:
 
 c("inspect.measure")
 
-out = Path(__file__).with_name("magnet_case" + ("_acrylic" if ACRYLIC else "_compact" if SQUARE else "")
+out = Path(__file__).with_name("magnet_case" + ("_acrylic" if ACRYLIC else "")
                                + ("_discs" if STYLE == "discs" and not ACRYLIC else "") + ".json")
 out.write_text(json.dumps(cmds, indent=1) + "\n")
 print(f"wrote {out} ({len(cmds)} commands, {len(PARAMS)} parameters)")

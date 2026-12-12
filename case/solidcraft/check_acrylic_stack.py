@@ -85,6 +85,10 @@ else:
     good = ad["max"][2] <= env["ShellH"] - mask - 0.2 + 1e-6
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} inductor face {ad['max'][2]:.2f}, 0.2 or more behind the mask ({env['ShellH'] - mask:.2f})")
+    fold_room = env["PanelY"] - env["LedgeTop"] - env["Clear"]   # strip's low part to the panel, less clearance
+    good = fold_room >= 2.5 - 1e-6   # Erik: 2 mm was snug for the cable fold
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} room for the cable fold under the panel: {fold_room:.2f} (want 2.5 or more)")
 with tempfile.TemporaryDirectory() as tmp:
     probe, out = Path(tmp) / "probe.json", Path(tmp) / "res.json"
     probe.write_text(json.dumps(cmds + [{"command": "inspect.interference", "params": {}}]))

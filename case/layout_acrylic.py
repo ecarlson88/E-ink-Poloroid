@@ -1,4 +1,4 @@
-"""Acrylic-front case (an additional case type; the v1 and compact cases stay as they are).
+"""Acrylic-front case, earlier layout (superseded by layout_acrylic_chin.py; kept for comparison).
 A 1 mm acrylic sheet (glass-ready: no holes or pockets) with a white vinyl mask on its back
 covers the whole front; one FDM tray holds everything. XIAO in mounting A (parts and buttons
 face the back, USB-C flush in a notch through the back wall, rear reset pinhole). Setup button:

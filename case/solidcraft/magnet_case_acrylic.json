@@ -211,8 +211,8 @@
   "command": "parameters.add",
   "params": {
    "name": "Fold",
-   "expression": "2 mm",
-   "comment": "room under the panel for the cable fold"
+   "expression": "2.5 mm",
+   "comment": "room under the panel for the cable fold (Erik: 2 was snug)"
   }
  },
  {

@@ -4,36 +4,12 @@ A native, parametric SolidCraft design of layout v1 (`../layout_v1.png`), built 
 with SolidCraft 0.22.0's command-line tool. Unmeasured: every size comes from the
 datasheets (`docs/case-dimensions.md`).
 
-## Compact version, 3:4 picture (Erik's choice, mounting B)
+The **acrylic-front case** below is the one to build (Erik). The compact case (printed front
+frame, XIAO mounting B, 64.6 x 96.5 x 6.85) was dropped: it put the adapter behind the panel at a
+guessed 3 mm, and the real board is 5.3 at its inductor. Its files are in git history. Layout v1 is
+kept further down for reference.
 
-`magnet_case_compact.*` (bars) and `magnet_case_compact_discs.*` (discs), with `back_shell_compact.stl`,
-`back_shell_compact_discs.stl` and `front_frame_compact.stl`. **64.6 x 96.5 x 6.85** (14.3 mm shorter
-than v1). Layout: `../layout_compact.png`. Build: `python3 build_case.py compact [discs]`.
-
-- **Picture:** the window is 50.6 x 67.5 (3:4, `PicRatio` = 4/3, a parameter with no unit:
-  1 = square, ~1.5 = full screen) at the top of the panel. The frame covers the bottom
-  ~9 mm of the screen, so the chin (bottom edge to picture) is 22.7 mm, 24% of the
-  height. A real Polaroid's is ~21%.
-- **XIAO:** stands upright at the right, 14.9 mm of it behind the bottom of the panel,
-  **flipped so its parts face the front**. Its pads face the back with 0.75 mm (`XiaoGap`)
-  for clearance and wire joints.
-- **USB-C:** points down, its face flush with the bottom edge. It goes through an opening
-  in the bottom wall (the back stays closed) and 0.3 mm into a pocket under the front
-  frame, 0.6 of frame left over it; the frame's lip is notched there.
-- **Pinhole:** 1.2 mm, through the front of the chin over a XIAO button (`PinX`/`PinY`;
-  check which one is reset).
-- **Inside:** only the left cross rib; the XIAO takes the right one's place. Bars: six
-  on the left, five on the right above the XIAO (`MagBottomR`). Discs: the lower right
-  one moves above the XIAO (`DiscLowYR`).
-- **Checked:** both build, 0 interferences, and changing PicRatio, XiaoGap and CornerR
-  together rebuilt every feature with face counts unchanged.
-- **Renders:** `render_compact_front.png`, `render_compact_face.png`,
-  `render_compact_back.png`, `render_compact_inside.png`,
-  `render_compact_inside_discs.png`.
-- **Still to do:** a slot in the chin for the antenna (its socket ends up behind the
-  panel, so route its cable down); the server cropping photos to 3:4.
-
-## Acrylic-front version (an additional case type; mounting A)
+## Acrylic-front version (the case to build; mounting A)
 
 `magnet_case_acrylic.*`, with `tray_acrylic.stl`, `chin_strip_acrylic.stl`, `front_sheet_acrylic.stl` (for fit checks only) and
 `acrylic_sheet.svg`. **Discs only** (Erik's 8 mm discs; no bar version of this case).
@@ -64,6 +40,7 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
   inductor) and `FitPanel` are fit-check bodies only, not printed.
 - **Ribbon and wires:** 8.2 between the adapter and the XIAO for the panel ribbon's fold back and
   curl into the connector (Erik's test fit), and for the wires from the header pads.
+- **Cable fold room:** 2.5 under the panel (`Fold`; Erik: 2 was snug), where the chin strip is low.
 - **Tray:** one FDM print, back on the bed. Outer walls 2.15 (`Wall` = 1.2 rim + gap + lip), bottom
   1.0 (`ChinWall`), back 1.0. No cross ribs (the adapter lies where the left one was). The rim and the
   chin strip carry the sheet. The changes add no overhangs (the adapter pocket opens upward, and the
@@ -90,8 +67,7 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
   makes the check report the sheet touching the adapter, so the interference check does catch it.
   `verify.py` (face counts under parameter changes) was not re-run. Not opened in the desktop app.
 - **Assembly:** glue the strip onto its step; thin VHB tape on the rim and the strip, then drop the
-  sheet into the lip; paint the back of the sheet first; foam pads behind the panel as in the compact
-  case; no acetic-cure silicone near the panel. The 0.4 skin over each magnet is two FDM layers:
+  sheet into the lip; paint the back of the sheet first; foam pads behind the panel; no acetic-cure silicone near the panel. The 0.4 skin over each magnet is two FDM layers:
   print a test patch first.
 - **Renders:** `render_acrylic_inside.png` (front view, sheet hidden, panel ghosted, adapter green),
   `render_acrylic_back.png`, `render_acrylic_edge.png` (bottom edge: USB-C notch),
