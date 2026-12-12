@@ -43,7 +43,7 @@ USB_OVERHANG, USB_W = 1.5, 8.9
 ANT_W, ANT_H, ANT_T = 37.4, 17.5, 0.2        # Seeed stock FPC antenna (ledger)
 FOAM_T = 2.0                                 # foam tape under the antenna (to be set by the RSSI test)
 # Case (as layout_acrylic.py unless noted)
-SHEET_T, MASK_T, TAPE_T, LEDGE_T = 1.0, 0.1, 0.25, 0.8
+SHEET_T, MASK_T, TAPE_T, LEDGE_T = 1.0, 0.1, 0.15, 0.8   # tape: 3M 9448A (Erik)
 RIM_W, SHEET_GAP, SHEET_LIP = 1.2, 0.15, 0.8
 WALL = RIM_W + SHEET_GAP + SHEET_LIP
 BACK_WALL, CLEAR, FOLD, MASK = 1.0, 0.3, 2.5, 0.5   # FOLD: Erik, 2 was snug

@@ -89,6 +89,9 @@ else:
     good = fold_room >= 2.5 - 1e-6   # Erik: 2 mm was snug for the cable fold
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} room for the cable fold under the panel: {fold_room:.2f} (want 2.5 or more)")
+good = abs(tape - 0.15) < 1e-9   # Erik's tape: 3M 9448A, 0.15 thick
+ok &= good
+print(f"{'ok  ' if good else 'FAIL'} tape thickness {tape:g} (3M 9448A: 0.15)")
 # Foam ribs (Erik): rib tops sit FoamT - FoamSquash behind the real panel's back, so 1 mm foam is squeezed.
 need = ("RibTopZ", "RibLowX0", "RibLowX1", "RibLowY", "RibHiX0", "RibHiX1", "RibHiY", "RibW")
 rib_pts = []

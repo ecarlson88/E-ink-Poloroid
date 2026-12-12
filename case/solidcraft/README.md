@@ -27,8 +27,10 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
   `ChinBoxTop` (wiring room). `ChinExtra` 1.5: the panel's bottom edge is 9.1 from the case's bottom (was 7.6).
   The picture is unchanged.
 - **Bond stack:** the paint and the tape lie on the rim, so the rim and the chin strip stop
-  `MaskT + TapeT` (0.1 + 0.25) below the sheet (`BondZ` 5.80) and the case is still **7.15** with the tape.
-  Measure your tape and set `TapeT`.
+  `MaskT + TapeT` (0.1 + 0.15) below the sheet (`BondZ` 5.90) and the case is still **7.15** with the tape.
+  Tape (Erik): **3M 9448A**, 0.15 thick (`TapeT`); cut 1 to 1.2 strips for the rim from the 10 mm roll
+  on its liner, full width on the chin strip. Check the printed rim is flat with a straightedge first:
+  thin tape does not fill gaps.
 - **Lip:** the sheet drops into a pocket: a 0.8 lip (`SheetLip`) flush with its face, 0.15 fit gap
   (`SheetGap`) all round; the case's outer corners are R 0.8 (`CornerR`), the pocket square.
   Print a test corner to check the fit.
@@ -71,13 +73,13 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
   (`BackWall` = 0.4 skin + 0.6 disc), 8.65 in from each side, in rows 27.8, 58.0 and 88.2 from the
   bottom, clear of the adapter pocket and the XIAO. Same pole facing out on all six.
 - **Checked** with solidcraft-cli 0.61 (the other versions were built with 0.22): it builds;
-  `check_acrylic_stack.py` passes (case 65.90 x 97.19 x 7.15, sheet 64.0 wide, lip flush, rim 5.80,
+  `check_acrylic_stack.py` passes (case 65.90 x 97.19 x 7.15, sheet 64.0 wide, lip flush, rim 5.90, tape 0.15,
   0.55 skin under the adapter pocket, the inductor below the panel and 0.2 behind the paint, and
   0 interferences between the tray, strip, sheet, adapter, panel, battery and antenna; both ribs are
   probed just under and over their tops). A build with the pocket removed
   makes the check report the sheet touching the adapter, so the interference check does catch it.
   `verify.py` (face counts under parameter changes) was not re-run. Not opened in the desktop app.
-- **Assembly:** glue the strip onto its step; thin VHB tape on the rim and the strip, then drop the
+- **Assembly:** glue the strip onto its step; 3M 9448A on the rim and the strip, then drop the
   sheet into the lip; paint the back of the sheet first; foam pads behind the panel; no acetic-cure silicone near the panel. The 0.4 skin over each magnet is two FDM layers:
   print a test patch first.
 - **Renders:** `render_acrylic_inside.png` (front view, sheet hidden, panel ghosted, adapter green),

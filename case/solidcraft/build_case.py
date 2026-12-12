@@ -181,7 +181,7 @@ if ACRYLIC:
     PARAMS = [p for p in PARAMS if p[0] not in drop]
     set_param("SheetT", "1 mm", "front sheet: 1 mm acrylic (glass-ready: flat, no holes)", after="Clear")
     set_param("MaskT", "0.1 mm", "white vinyl mask on the back of the sheet (all of it but the window)", after="SheetT")
-    set_param("TapeT", "0.25 mm", "tape between the mask and the tray's rim, rib and ledge (thin VHB; measure yours)", after="MaskT")
+    set_param("TapeT", "0.15 mm", "tape between the mask and the tray's rim and chin strip (Erik: 3M 9448A, 0.15)", after="MaskT")
     set_param("RimR", "0.3 mm", "fillet on the lip's top outer edge", after="BackR")
     set_param("ChinWall", "1 mm", "bottom wall; the chin strip carries the sheet there")
     set_param("RimW", "1.2 mm", "side and top rim the sheet rests on (through the mask and tape)", after="ChinWall")

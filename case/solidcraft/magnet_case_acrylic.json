@@ -195,8 +195,8 @@
   "command": "parameters.add",
   "params": {
    "name": "TapeT",
-   "expression": "0.25 mm",
-   "comment": "tape between the mask and the tray's rim, rib and ledge (thin VHB; measure yours)"
+   "expression": "0.15 mm",
+   "comment": "tape between the mask and the tray's rim and chin strip (Erik: 3M 9448A, 0.15)"
   }
  },
  {
