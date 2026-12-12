@@ -32,7 +32,7 @@ FPC_EXIT_W = 20.256
 AD_W, AD_H, BOARD_T = 35.0, 20.5, 1.6        # adapter board (x along its length), Erik
 IND, IND_T = 5.0, 3.7                        # inductor 5 x 5, 5.3 - 1.6 tall, Erik
 IND_FROM_EDGE = 1.7                          # from the board's long (bottom) edge, Erik
-IND_FROM_END = 6.5                           # EST from the photos: from the header end
+IND_FROM_END = 7.5                           # from the header end of the board, Erik
 CONN_T = 2.0                                 # connector above the board (3.6 - 1.6), Erik
 CONN_W = 6.0                                 # EST: connector depth along the board, at the XIAO end
 BATT_W, BATT_H, BATT_T = 50.0, 34.0, 3.0
@@ -147,7 +147,7 @@ box(ax, (WALL - 0.4, CHIN_WALL - 0.4, usb[0] - CLEAR - (WALL - 0.4), ledge_top -
 box(ax, notch, None, color=PURPLE, fill="white")
 ax.text(WALL + 0.5, CHIN_WALL + 0.3, "chin strip (cut round the inductor)", fontsize=6, color=PURPLE)
 box(ax, ind, "L", color="white", fill="#3A3F46", fs=8)
-ax.annotate(f"inductor 5 x 5, in the chin\n({IND_FROM_END:g} from the header end: EST)", (ind[0] + IND / 2, ind[1]),
+ax.annotate(f"inductor 5 x 5, in the chin\n({IND_FROM_END:g} from the header end)", (ind[0] + IND / 2, ind[1]),
             (ind[0] - 4, -9), fontsize=7, color=INK, arrowprops=dict(arrowstyle="-", color=INK, lw=0.7))
 box(ax, conn, "conn", color=BLUE, fill="#FFFFFF", fs=6)
 box(ax, gap, None, color=ORANGE, ls=":", fill="#F6E3B4", alpha=0.6)
