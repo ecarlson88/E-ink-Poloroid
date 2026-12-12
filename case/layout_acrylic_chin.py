@@ -37,7 +37,7 @@ IND_FROM_EDGE = 1.7                          # from the board's long (bottom) ed
 IND_FROM_END = 7.5                           # from the header end of the board, Erik
 CONN_T = 2.0                                 # connector above the board (3.6 - 1.6), Erik
 CONN_W = 6.0                                 # EST: connector depth along the board, at the XIAO end
-BATT_W, BATT_H, BATT_T = 50.0, 34.0, 3.0
+BATT_W, BATT_H, BATT_T = 51.5, 34.0, 3.3        # Erik measured (2.8, 3.3 at the protection board)
 XIAO_W, XIAO_L, XIAO_BODY_T, XIAO_T = 17.8, 21.0, 2.8, 4.4
 USB_OVERHANG, USB_W = 1.5, 8.9
 ANT_W, ANT_H, ANT_T = 37.4, 17.5, 0.2        # Seeed stock FPC antenna (ledger)
@@ -106,6 +106,12 @@ low_y = chin_box_top + 1.0 + MAG_D / 2
 top_y = CASE_H - 9.0
 discs = [(x, y) for y in (low_y, (low_y + top_y) / 2, top_y) for x in (inset, CASE_W - inset)]
 
+# Foam ribs (as the CAD): 3 wide, topped with 1 mm foam that presses the panel onto the sheet
+RIB_W, RIB_FOAM_T, FOAM_SQUASH, PANEL_T_MEAS = 3.0, 1.0, 0.3, 0.9
+rib_x0 = inset + (MAG_D + 0.2) / 2 + 0.5
+rib_low = (rib_x0, chin_box_top, ad[0] + AD_W - rib_x0, RIB_W)
+rib_hi = (rib_x0, ant[1] + ANT_H + 1.0, CASE_W - 2 * rib_x0, RIB_W)
+
 
 def overlap(a, b, m=0.0):
     return a[0] < b[0] + b[2] + m and b[0] < a[0] + a[2] + m and a[1] < b[1] + b[3] + m and b[1] < a[1] + a[3] + m
@@ -126,6 +132,10 @@ for x, y in discs:
     for name, part in (("adapter pocket", ad), ("XIAO", xiao), ("antenna", ant)):
         assert not overlap(d, part, CLEAR), f"disc at ({x:.1f}, {y:.1f}) under the {name}"
     assert d[1] + MAG_D <= inner_top, "disc outside the cavity"
+for r in (rib_low, rib_hi):
+    assert not overlap(r, ant, 0.5) and not overlap(r, batt, 0.5) and not overlap(r, ad, 0.0), "rib hits a part"
+    for x, y in discs:
+        assert not overlap(r, (x - MAG_D / 2, y - MAG_D / 2, MAG_D, MAG_D), 0.3), "rib over a disc"
 assert gap[2] >= 4.0, "less than 4 mm for the ribbon curl beside the connector"
 
 # Drawing
@@ -152,6 +162,10 @@ box(ax, win, None, fill="#5E8C9A", alpha=0.18)
 ax.text(win[0] + win[2] / 2, win[1] + win[3] - 3, f"picture {win_w:.1f} x {win_h:.1f} (3:4)", ha="center", va="top", fontsize=9, color=INK)
 box(ax, (panel_x, panel_y, PANEL_W, PANEL_H), color=MUTED, ls="--")
 box(ax, batt, f"battery {BATT_W:g} x {BATT_H:g}", color=RED, ls="--")
+for r in (rib_low, rib_hi):
+    box(ax, r, None, color=ORANGE, fill="#F3D9B1")
+ax.text(rib_hi[0] + rib_hi[2] / 2, rib_hi[1] + RIB_W / 2, "foam rib", ha="center", va="center", fontsize=6, color=ORANGE)
+ax.text(rib_low[0] + rib_low[2] / 2, rib_low[1] + RIB_W / 2, "foam rib (wires run above)", ha="center", va="center", fontsize=6, color=ORANGE)
 box(ax, ant, f"stock antenna {ANT_W:g} x {ANT_H:g}\non {FOAM_T:g} mm foam", color=PURPLE, ls="--")
 box(ax, ad, None, color=BLUE, fill="#DCE4F6", alpha=0.8)
 ax.text(ad[0] + 22, ad[1] + 15, "adapter 35 x 20.5\nparts face the front\n(board in a back-wall pocket)", ha="center", fontsize=7, color=BLUE)

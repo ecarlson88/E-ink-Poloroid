@@ -37,9 +37,19 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
   (1.7 from the long edge, 7.5 from the header end, both measured by Erik) sits wholly below the panel,
   0.2 behind the paint (`IndClear`). The board lies in a 0.45 pocket in the back wall (`AdPocket`;
   0.55 of wall left under it). The connector is 0.9 from the panel's back. `FitAdapter` (board and
-  inductor) and `FitPanel` are fit-check bodies only, not printed.
+  inductor), `FitPanel`, `FitBattery` and `FitAntenna` (on its 2 mm foam, `AntFoamT`) are fit-check bodies
+  only, not printed.
 - **Ribbon and wires:** 8.2 between the adapter and the XIAO for the panel ribbon's fold back and
   curl into the connector (Erik's test fit), and for the wires from the header pads.
+- **Foam ribs (Erik):** two cross ribs, 3 wide, from the back wall, each topped with a 3 mm strip of
+  **1 mm foam tape** (`FoamT`) that presses the panel forward onto the sheet. Rib tops are sized to the
+  **measured** 0.9 panel (`PanelTMeas`; `PanelT` stays 1.0 so the case stays 7.15), so the foam is squeezed
+  0.3 (`FoamSquash`). The lower rib runs just above the adapter and the XIAO (`RibLowY`), from right of the
+  left discs to the adapter's end (`RibLowX0`..`RibLowX1`); the adapter wires come up left of it and run
+  above it. The upper rib runs just above the antenna (`RibHiY`), between the left and right discs; the
+  battery wires and the antenna cable pass right of it. The battery (`FitBattery`, 51.5 x 34 x 3.3 measured)
+  supports the top: it sits on the back wall with foam on its front (two layers of 1 mm on the pouch, which
+  is 2.8; none on the 3.3 protection-board end, which stays 0.85 clear of the panel).
 - **Cable fold room:** 2.5 under the panel (`Fold`; Erik: 2 was snug), where the chin strip is low.
 - **Tray:** one FDM print, back on the bed. Outer walls 2.15 (`Wall` = 1.2 rim + gap + lip), bottom
   1.0 (`ChinWall`), back 1.0. No cross ribs (the adapter lies where the left one was). The rim and the
@@ -63,7 +73,8 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
 - **Checked** with solidcraft-cli 0.61 (the other versions were built with 0.22): it builds;
   `check_acrylic_stack.py` passes (case 65.90 x 97.19 x 7.15, sheet 64.0 wide, lip flush, rim 5.80,
   0.55 skin under the adapter pocket, the inductor below the panel and 0.2 behind the paint, and
-  0 interferences between the tray, strip, sheet, adapter and panel). A build with the pocket removed
+  0 interferences between the tray, strip, sheet, adapter, panel, battery and antenna; both ribs are
+  probed just under and over their tops). A build with the pocket removed
   makes the check report the sheet touching the adapter, so the interference check does catch it.
   `verify.py` (face counts under parameter changes) was not re-run. Not opened in the desktop app.
 - **Assembly:** glue the strip onto its step; thin VHB tape on the rim and the strip, then drop the
@@ -71,7 +82,8 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
   print a test patch first.
 - **Renders:** `render_acrylic_inside.png` (front view, sheet hidden, panel ghosted, adapter green),
   `render_acrylic_back.png`, `render_acrylic_edge.png` (bottom edge: USB-C notch),
-  `render_acrylic_chin.png` (from above, sheet and panel hidden: adapter, chin strip, discs).
+  `render_acrylic_chin.png` (from above, sheet and panel hidden: adapter, chin strip, ribs, discs; the faint
+  outlines are the battery and antenna).
 - **Unmeasured:** datasheet sizes as for the other versions; the connector's depth along the board (6 EST); the ribbon fold.
 
 ## Layout v1 (full screen)

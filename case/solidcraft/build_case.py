@@ -30,7 +30,7 @@ from pathlib import Path
 #          The DESPI-E01 adapter lies flat along the bottom, parts facing the front, in a pocket in
 #          the back wall, its inductor wholly below the panel in the chin; the cavity is wider in the
 #          chin than round the panel (SideExtra). A chin strip under the sheet (tape area) stops the
-#          panel's bottom edge. FitAdapter and FitPanel are modelled for fit checks only. See
+#          panel's bottom edge. FitAdapter, FitPanel, FitBattery and FitAntenna are modelled for fit checks only. See
 #          case/layout_acrylic.py and docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md.
 ARGS = set(sys.argv[1:])
 assert ARGS <= {"discs", "acrylic"}, ARGS
@@ -192,6 +192,7 @@ if ACRYLIC:
     set_param("PanelY", "max(UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra", "panel bottom edge: above the USB-C body, plus ChinExtra")
     set_param("Wall", "RimW + SheetGap + SheetLip", "side and top wall: rim + gap + lip")
     set_param("XiaoGap", "0.65 mm", "panel back to the XIAO's underside: 0.45 joints + 0.2 clearance (the mask took 0.1)")
+    set_param("BattT", "3.3 mm", "303450 battery thickness at its protection board (Erik measured; 2.8 elsewhere)")
     set_param("Fold", "2.5 mm", "room under the panel for the cable fold (Erik: 2 was snug)")
     set_param("CaseW", "PanelW + 2 * (Clear + SideExtra + Wall)", "overall width (no frame: the mask covers the panel border)")
     set_param("CaseH", "PanelY + PanelH + Clear + Wall", "overall height")
@@ -227,6 +228,16 @@ if ACRYLIC:
         ("AdY", "ChinWall + Clear", "adapter bottom edge"),
         ("AdPocket", "MaskT + IndClear + IndT + BoardT - InnerD", "adapter pocket depth into the back wall (the inductor reaches to IndClear behind the mask)"),
         ("ChinBoxTop", "max(AdY + AdapterW, XiaoY + XiaoW) + Clear", "top of the wider chin box (adapter and XIAO)"),
+        ("BattL", "51.5 mm", "battery length, across the case (Erik measured)"),
+        ("BattH", "34 mm", "battery width, up the case (Erik measured)"),
+        ("BattX", "(CaseW - BattL) / 2", "battery left edge (centred)"),
+        ("BattY", "CaseH - Wall - Clear - BattH", "battery bottom edge (at the top of the cavity)"),
+        ("AntW", "37.4 mm", "Seeed stock FPC antenna length"),
+        ("AntH", "17.5 mm", "Seeed stock FPC antenna width"),
+        ("AntT", "0.2 mm", "antenna thickness"),
+        ("AntFoamT", "2 mm", "foam under the antenna (the RSSI test sets it)"),
+        ("AntX", "(CaseW - AntW) / 2", "antenna left edge (centred)"),
+        ("AntY", "(AdY + AdapterW + BattY) / 2 - AntH / 2", "antenna bottom edge (centred between the adapter and the battery)"),
     ]
 
 if STYLE == "discs":
@@ -250,6 +261,19 @@ if STYLE == "discs":
         set_param("DiscInset", "Wall + SideExtra + 1 mm + MagD / 2", "disc centre from the outer side (inside the thicker side walls)")
         set_param("DiscLowY", "ChinBoxTop + 1 mm + MagD / 2", "lower disc row (above the adapter and the XIAO)")
         set_param("DiscLowYR", "DiscLowY", "lower right disc (same row)")
+        PARAMS += [   # foam ribs (after the discs, which they keep clear of)
+        ("PanelTMeas", "0.9 mm", "panel thickness Erik measured (PanelT stays 1.0 so the case stays 7.15); the ribs use this"),
+        ("FoamT", "1 mm", "foam tape on the ribs (Erik: 1 mm)"),
+        ("FoamSquash", "0.3 mm", "how much the panel squeezes the rib foam"),
+        ("RibW", "3 mm", "rib width (a 3 mm strip of foam on top)"),
+        ("RibTopZ", "ShellH - MaskT - PanelTMeas - FoamT + FoamSquash", "rib top, from the back face"),
+        ("RibLowX0", "DiscInset + (MagD + MagGap) / 2 + 0.5 mm", "left end of both ribs (clear of the left discs; wires pass left of it)"),
+        ("RibLowX1", "AdX + AdapterH", "right end of the lower rib (the adapter's end: ribbon, wires and cables pass right of it)"),
+        ("RibLowY", "ChinBoxTop", "lower rib, just above the adapter and the XIAO (wires run above it)"),
+        ("RibHiX0", "RibLowX0", "left end of the upper rib"),
+        ("RibHiX1", "CaseW - RibLowX0", "right end of the upper rib (clear of the right discs; battery wires and the antenna cable pass right of it)"),
+        ("RibHiY", "AntY + AntH + 1 mm", "upper rib, just above the antenna, below the battery"),
+        ]
 
 UNITLESS = {"PicRatio"}   # SolidCraft reads a bare number as mm unless the unit is given as ""
 for name, expr, comment in PARAMS:
@@ -388,6 +412,16 @@ if ACRYLIC:
     c("sketch.finish")
     c("solid.extrude", distance="SheetT", operation="new", name="Sheet", body_name="FrontSheet")
 
+    # Foam ribs (Erik): two cross ribs from the back wall, each topped with a strip of foam tape that
+    # presses the panel forward onto the sheet: one just above the adapter and the XIAO (the wires
+    # run above it), one just above the antenna (below the battery, which carries its own foam).
+    # They stop short of the discs and leave the right side open for the ribbon, wires and cables.
+    c("sketch.create", plane="XY", offset="BackWall", name="FoamRibs")
+    rect("RibLowX0", "RibLowY", "RibLowX1", "RibLowY + RibW")
+    rect("RibHiX0", "RibHiY", "RibHiX1", "RibHiY + RibW")
+    c("sketch.finish")
+    c("solid.extrude", distance="RibTopZ - BackWall", operation="join", targets=[SHELL], name="Ribs")
+
     # Fit-check bodies (not printed): the adapter board with its inductor, and the panel.
     c("solid.box", length="AdapterH", width="AdapterW", height="BoardT", corner=["AdX", "AdY", "BackWall - AdPocket"],
       operation="new", name="FitBoard", body_name="FitAdapter")
@@ -396,6 +430,10 @@ if ACRYLIC:
       operation="join", targets=["FitAdapter"], name="FitInductor")
     c("solid.box", length="PanelW", width="PanelH", height="PanelT", corner=["PanelX", "PanelY", "ShellH - MaskT - PanelT"],
       operation="new", name="FitPanelBox", body_name="FitPanel")
+    c("solid.box", length="BattL", width="BattH", height="BattT", corner=["BattX", "BattY", "BackWall"],
+      operation="new", name="FitBatteryBox", body_name="FitBattery")
+    c("solid.box", length="AntW", width="AntH", height="AntT", corner=["AntX", "AntY", "BackWall + AntFoamT"],
+      operation="new", name="FitAntennaBox", body_name="FitAntenna")
 
 elif not SQUARE:
     # Pinhole through the back wall, over one of the XIAO's buttons.

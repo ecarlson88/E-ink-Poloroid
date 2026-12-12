@@ -89,11 +89,40 @@ else:
     good = fold_room >= 2.5 - 1e-6   # Erik: 2 mm was snug for the cable fold
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} room for the cable fold under the panel: {fold_room:.2f} (want 2.5 or more)")
+# Foam ribs (Erik): rib tops sit FoamT - FoamSquash behind the real panel's back, so 1 mm foam is squeezed.
+need = ("RibTopZ", "RibLowX0", "RibLowX1", "RibLowY", "RibHiX0", "RibHiX1", "RibHiY", "RibW")
+rib_pts = []
+if all(n in env for n in need):
+    want_top = env["ShellH"] - mask - env["PanelTMeas"] - env["FoamT"] + env["FoamSquash"]
+    good = abs(env["RibTopZ"] - want_top) < 1e-6 and env["FoamSquash"] > 0
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} rib top {env['RibTopZ']:.2f}: {env['FoamT']:g} foam squeezed {env['FoamSquash']:g} against the panel's back")
+    disc_edge = env["DiscInset"] + (env["MagD"] + env["MagGap"]) / 2
+    good = env["RibLowX0"] >= disc_edge + 0.3 and env["RibHiX0"] >= disc_edge + 0.3 and env["RibHiX1"] <= env["CaseW"] - disc_edge - 0.3
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} ribs clear of the disc pockets (x {env['RibHiX0']:.2f} to {env['RibHiX1']:.2f}; discs end at {disc_edge:.2f})")
+    for n in ("Low", "Hi"):
+        x, y = (env[f"Rib{n}X0"] + env[f"Rib{n}X1"]) / 2, env[f"Rib{n}Y"] + env["RibW"] / 2
+        rib_pts += [(n, "inside", [x, y, env["RibTopZ"] - 0.05]), (n, "outside", [x, y, env["RibTopZ"] + 0.05])]
+else:
+    ok = False
+    print("FAIL foam ribs: parameters missing (" + ", ".join(n for n in need if n not in env) + ")")
 with tempfile.TemporaryDirectory() as tmp:
     probe, out = Path(tmp) / "probe.json", Path(tmp) / "res.json"
-    probe.write_text(json.dumps(cmds + [{"command": "inspect.interference", "params": {}}]))
+    extra = [{"command": "inspect.classify_points", "params": {"body": "Tray", "points": [p for _, _, p in rib_pts]}}] if rib_pts else []
+    probe.write_text(json.dumps(cmds + extra + [{"command": "inspect.interference", "params": {}}]))
     subprocess.run([cli, "run", str(probe), "--results", "--quiet", "--json-out", str(out)], check=True, capture_output=True)
-    inter = json.loads(out.read_text())[-1]
+    res = json.loads(out.read_text())
+    inter = res[-1]
+if rib_pts:
+    got = [r.get("class") for r in res[-2].get("results", res[-2] if isinstance(res[-2], list) else [])]
+    for (n, want, pt), g in zip(rib_pts, got):
+        good = g == want
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} {n.lower()} rib: point 0.05 {'below' if want == 'inside' else 'above'} its top is {g} (want {want})")
+    if len(got) != len(rib_pts):
+        ok = False
+        print(f"FAIL rib probe returned {res[-2]}")
 hits = inter.get("interferences", [])
 good = not hits and not inter.get("unchecked")
 ok &= good

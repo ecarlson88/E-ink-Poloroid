@@ -75,8 +75,8 @@
   "command": "parameters.add",
   "params": {
    "name": "BattT",
-   "expression": "3 mm",
-   "comment": "303450 battery thickness"
+   "expression": "3.3 mm",
+   "comment": "303450 battery thickness at its protection board (Erik measured; 2.8 elsewhere)"
   }
  },
  {
@@ -643,6 +643,86 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "BattL",
+   "expression": "51.5 mm",
+   "comment": "battery length, across the case (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BattH",
+   "expression": "34 mm",
+   "comment": "battery width, up the case (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BattX",
+   "expression": "(CaseW - BattL) / 2",
+   "comment": "battery left edge (centred)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BattY",
+   "expression": "CaseH - Wall - Clear - BattH",
+   "comment": "battery bottom edge (at the top of the cavity)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntW",
+   "expression": "37.4 mm",
+   "comment": "Seeed stock FPC antenna length"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntH",
+   "expression": "17.5 mm",
+   "comment": "Seeed stock FPC antenna width"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntT",
+   "expression": "0.2 mm",
+   "comment": "antenna thickness"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntFoamT",
+   "expression": "2 mm",
+   "comment": "foam under the antenna (the RSSI test sets it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntX",
+   "expression": "(CaseW - AntW) / 2",
+   "comment": "antenna left edge (centred)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntY",
+   "expression": "(AdY + AdapterW + BattY) / 2 - AntH / 2",
+   "comment": "antenna bottom edge (centred between the adapter and the battery)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "DiscInset",
    "expression": "Wall + SideExtra + 1 mm + MagD / 2",
    "comment": "disc centre from the outer side (inside the thicker side walls)"
@@ -678,6 +758,94 @@
    "name": "DiscLowYR",
    "expression": "DiscLowY",
    "comment": "lower right disc (same row)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PanelTMeas",
+   "expression": "0.9 mm",
+   "comment": "panel thickness Erik measured (PanelT stays 1.0 so the case stays 7.15); the ribs use this"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "FoamT",
+   "expression": "1 mm",
+   "comment": "foam tape on the ribs (Erik: 1 mm)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "FoamSquash",
+   "expression": "0.3 mm",
+   "comment": "how much the panel squeezes the rib foam"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibW",
+   "expression": "3 mm",
+   "comment": "rib width (a 3 mm strip of foam on top)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibTopZ",
+   "expression": "ShellH - MaskT - PanelTMeas - FoamT + FoamSquash",
+   "comment": "rib top, from the back face"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibLowX0",
+   "expression": "DiscInset + (MagD + MagGap) / 2 + 0.5 mm",
+   "comment": "left end of both ribs (clear of the left discs; wires pass left of it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibLowX1",
+   "expression": "AdX + AdapterH",
+   "comment": "right end of the lower rib (the adapter's end: ribbon, wires and cables pass right of it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibLowY",
+   "expression": "ChinBoxTop",
+   "comment": "lower rib, just above the adapter and the XIAO (wires run above it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibHiX0",
+   "expression": "RibLowX0",
+   "comment": "left end of the upper rib"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibHiX1",
+   "expression": "CaseW - RibLowX0",
+   "comment": "right end of the upper rib (clear of the right discs; battery wires and the antenna cable pass right of it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibHiY",
+   "expression": "AntY + AntH + 1 mm",
+   "comment": "upper rib, just above the antenna, below the battery"
   }
  },
  {
@@ -1338,6 +1506,77 @@
   }
  },
  {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "FoamRibs"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "RibLowX0",
+     "RibLowY"
+    ],
+    [
+     "RibLowX1",
+     "RibLowY"
+    ],
+    [
+     "RibLowX1",
+     "RibLowY + RibW"
+    ],
+    [
+     "RibLowX0",
+     "RibLowY + RibW"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "RibHiX0",
+     "RibHiY"
+    ],
+    [
+     "RibHiX1",
+     "RibHiY"
+    ],
+    [
+     "RibHiX1",
+     "RibHiY + RibW"
+    ],
+    [
+     "RibHiX0",
+     "RibHiY + RibW"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "RibTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "Ribs"
+  }
+ },
+ {
   "command": "solid.box",
   "params": {
    "length": "AdapterH",
@@ -1385,6 +1624,38 @@
    "operation": "new",
    "name": "FitPanelBox",
    "body_name": "FitPanel"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "BattL",
+   "width": "BattH",
+   "height": "BattT",
+   "corner": [
+    "BattX",
+    "BattY",
+    "BackWall"
+   ],
+   "operation": "new",
+   "name": "FitBatteryBox",
+   "body_name": "FitBattery"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "AntW",
+   "width": "AntH",
+   "height": "AntT",
+   "corner": [
+    "AntX",
+    "AntY",
+    "BackWall + AntFoamT"
+   ],
+   "operation": "new",
+   "name": "FitAntennaBox",
+   "body_name": "FitAntenna"
   }
  },
  {
