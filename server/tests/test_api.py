@@ -202,11 +202,12 @@ def test_index_page_served(client):
 
 
 def _stripes() -> bytes:
-    """A 480x720 PNG of 1-px vertical black/white stripes: its frame changes
-    if the nibble order flips."""
+    """A 480x720 PNG of 1-px horizontal black/white stripes: its frame changes
+    if the nibble order flips (a byte's two pixels are neighbours along the panel's
+    line, which runs along the portrait picture's columns)."""
     img = Image.new("RGB", (480, 720), (255, 255, 255))
-    for x in range(0, 480, 2):
-        for y in range(720):
+    for y in range(0, 720, 2):
+        for x in range(480):
             img.putpixel((x, y), (0, 0, 0))
     buf = io.BytesIO()
     img.save(buf, format="PNG")

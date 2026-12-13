@@ -8,8 +8,15 @@ from imaging import PALETTE, default_crop, frame_picture, frame_to_image, photo_
 
 FRAME_BYTES = 172_800
 RED = PALETTE[3]
-ROW_BYTES = 240              # 480 pixels per row, 2 per byte
-PICTURE_BYTES = 640 * ROW_BYTES   # the 3:4 picture: the frame's first 640 rows (Erik: 3:4)
+PICTURE_PIXELS = 480 * 640   # the 3:4 picture: the first 640 portrait rows (Erik: 3:4)
+MARGIN_PIXELS = 480 * 80     # the 80 rows at the ribbon end
+
+
+def _portrait(frame: bytes) -> list[int]:
+    """A frame (the panel's line order) -> portrait nibbles, row by row, ribbon at the bottom:
+    line x holds column x from the ribbon end, high nibble first."""
+    lines = _nibbles(frame)
+    return [lines[x * 720 + 719 - y] for y in range(720) for x in range(480)]
 
 
 def _png(img: Image.Image, **save_kwargs) -> bytes:
@@ -39,24 +46,24 @@ def test_frame_length():
 
 def test_solid_colors_are_exact():
     """The picture fills the first 640 rows; the 80 rows at the ribbon end stay white."""
-    margin = b"\x11" * (FRAME_BYTES - PICTURE_BYTES)
+    margin = [1] * MARGIN_PIXELS
     black = render_frame(_png(Image.new("RGB", (480, 640), PALETTE[0])))
     white = render_frame(_png(Image.new("RGB", (480, 640), PALETTE[1])))
     red = render_frame(_png(Image.new("RGB", (480, 640), RED)))
-    assert black == b"\x00" * PICTURE_BYTES + margin
+    assert _portrait(black) == [0] * PICTURE_PIXELS + margin
     assert white == b"\x11" * FRAME_BYTES
-    assert red == b"\x33" * PICTURE_BYTES + margin
+    assert _portrait(red) == [3] * PICTURE_PIXELS + margin
 
 
 def test_picture_at_the_other_end_when_rows_last(monkeypatch):
     monkeypatch.setattr(imaging, "PICTURE_ROWS_FIRST", False)
     red = render_frame(_png(Image.new("RGB", (480, 640), RED)))
-    assert red == b"\x11" * (FRAME_BYTES - PICTURE_BYTES) + b"\x33" * PICTURE_BYTES
+    assert _portrait(red) == [1] * MARGIN_PIXELS + [3] * PICTURE_PIXELS
 
 
 def test_wide_photo_fills_the_picture():
     frame = render_frame(_png(Image.new("RGB", (1000, 300), RED)))
-    assert 1 not in _nibbles(frame[:PICTURE_BYTES])
+    assert 1 not in _portrait(frame)[:PICTURE_PIXELS]
 
 
 def test_exif_rotation_applied():
@@ -65,7 +72,7 @@ def test_exif_rotation_applied():
     exif = Image.Exif()
     exif[0x0112] = 6  # display rotated 90 degrees clockwise
     frame = render_frame(_png(img, exif=exif))
-    nibbles = _nibbles(frame[:PICTURE_BYTES])
+    nibbles = _portrait(frame)[:PICTURE_PIXELS]
     half = len(nibbles) // 2
     top, bottom = nibbles[:half], nibbles[half:]
     assert top.count(3) > 0.9 * len(top)
@@ -120,8 +127,8 @@ def test_crop_selects_that_part_of_the_photo():
     w = 600 * 0.75 / 1200            # a full-height 3:4 crop of a 1200 x 600 photo
     left = render_frame(_halves(), {"x": 0.0, "y": 0.0, "w": w, "h": 1.0})
     right = render_frame(_halves(), {"x": 1 - w, "y": 0.0, "w": w, "h": 1.0})
-    assert set(_nibbles(left[:PICTURE_BYTES])) == {3}
-    assert set(_nibbles(right[:PICTURE_BYTES])) == {5}
+    assert set(_portrait(left)[:PICTURE_PIXELS]) == {3}
+    assert set(_portrait(right)[:PICTURE_PIXELS]) == {5}
 
 
 def test_crop_must_be_inside_the_photo_and_3_4():
@@ -152,3 +159,19 @@ def test_heic_photo_is_read():
     assert photo_size(heic) == (300, 400)
     frame = render_frame(heic, default_crop(300, 400))
     assert len(frame) == len(render_frame(_png(Image.new("RGB", (300, 400), (255, 0, 0)))))
+
+
+def test_frame_is_in_the_panel_line_order():
+    """Bench (Task 1 Step 4): the panel takes 480 lines of 720 pixels along its long side.
+    Line n is portrait column x = n (ribbon at the bottom), and each line starts at the
+    ribbon end, so byte n*360 + k holds portrait pixels (n, 719 - 2k) and (n, 718 - 2k),
+    the first of them in the high nibble."""
+    photo = Image.new("RGB", (300, 400), PALETTE[1])
+    photo.paste(PALETTE[3], (0, 0, 30, 40))          # red block at the top-left of the picture
+    frame = render_frame(_png(photo))
+    line_bytes = 720 // 2
+    assert frame[0 * line_bytes + 359] == 0x33        # (0, 0) and (0, 1): top-left, red
+    assert frame[479 * line_bytes + 359] == 0x11      # top-right, white
+    assert frame[0] == 0x11                           # (0, 719): bottom-left, white
+    img = frame_to_image(frame)                       # previews decode the same order
+    assert img.getpixel((0, 0)) == PALETTE[3] and img.getpixel((479, 0)) == PALETTE[1]

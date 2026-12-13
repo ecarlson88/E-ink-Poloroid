@@ -4,7 +4,8 @@
  *   c  corner test frame (Step 4: orientation and nibble order; see tools/make_test_frames.py)
  *   t  the corner frame re-sent as 480 lines of 720 along the long side (the bench finding),
  *      with two horizontal-line patches near the bottom: left = high nibble first, right = low
- *   u  receive a server frame (172,800 raw bytes) over USB and draw it in line order
+ *   r  receive a server frame (172,800 raw bytes) over USB and draw it as is
+ *   u  receive a portrait-row frame over USB and draw it in line order
  *   s  six-color swatch (Task 4 Step 6)
  *   w  all white          k  all black
  *   m  write mode: one byte per CS pulse as in Good Display's sample, or 4,092-byte batches (Step 5)
@@ -216,7 +217,7 @@ static void to_lines(bool patches)
 
 static void help(void)
 {
-    Serial.println("c corner  t corner as long-side lines  u frame over USB  s swatch  w white  k black  m write mode  f SPI clock  p BUSY polarity"
+    Serial.println("c corner  t corner as long-side lines  r frame over USB  u portrait frame  s swatch  w white  k black  m write mode  f SPI clock  p BUSY polarity"
                    "  z wake path  d ESP32 deep sleep");
 }
 
@@ -257,10 +258,13 @@ void loop()
         to_lines(true);
         if (line_frame) draw(line_frame);
         break;
-    case 'u': {
-        /* A server frame (172,800 bytes, 480-pixel rows, high nibble left) over USB, drawn in
-         * the panel's line order. Send 'u', then the raw bytes within 10 s. */
-        Serial.println("u: send 172800 frame bytes now");
+    case 'u':
+    case 'r': {
+        /* A frame (172,800 bytes) over USB; send the letter, then the raw bytes within 10 s.
+         * 'r': drawn as received (a server frame since RENDER_VERSION 3, as the magnet does).
+         * 'u': a portrait-row frame (480-pixel rows, high nibble left, like the test frames
+         * and server frames before version 3), re-sent in the panel's line order. */
+        Serial.printf("%c: send 172800 frame bytes now\n", c);
         size_t got = 0;
         uint32_t t = millis();
         while (got < FRAME_BYTES && millis() - t < 10000) {
@@ -271,7 +275,8 @@ void loop()
             } else delay(1);
         }
         Serial.printf("  received %u bytes\n", (unsigned)got);
-        if (got == FRAME_BYTES) {
+        if (got == FRAME_BYTES && c == 'r') draw(frame);
+        if (got == FRAME_BYTES && c == 'u') {
             to_lines(false);
             if (line_frame) draw(line_frame);
         }

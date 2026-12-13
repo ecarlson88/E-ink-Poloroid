@@ -10,8 +10,9 @@
 #define FAIL_RETRY_SECONDS 3600u
 #endif
 
-/* Which pixel of a byte is the left one. Must match HIGH_NIBBLE_IS_LEFT in
- * server/imaging.py. An assumption until Task 1 Step 4 checks it. */
+/* 1: a byte's high nibble is the first of its two pixels along the panel's line (the one
+ * nearer the ribbon). Must match HIGH_NIBBLE_IS_LEFT in server/imaging.py. Confirmed in
+ * Task 1 Step 4, which also showed the lines run along the panel's long side. */
 #ifndef HIGH_NIBBLE_IS_LEFT
 #define HIGH_NIBBLE_IS_LEFT 1
 #endif

@@ -16,8 +16,8 @@ register_heif_opener()   # iPhone photos are HEIC
 
 WIDTH, HEIGHT = 480, 720
 PICTURE_W, PICTURE_H = 480, 640          # the 3:4 picture the case shows
-# True: the picture fills the frame's first 640 rows. That is the end away from the ribbon if
-# row 0 is the top edge of the panel: an assumption until Task 1 Step 4 (corner test frame).
+# True: the picture fills the first 640 rows of the portrait picture, the end away from the
+# ribbon (portrait row 0 is the panel edge opposite the ribbon: confirmed in Task 1 Step 4).
 PICTURE_ROWS_FIRST = True
 CROP_RATIO_TOLERANCE = 0.02              # how far a crop may be from 3:4 (rounding in the browser)
 MAX_PIXELS = 50_000_000
@@ -33,14 +33,16 @@ PALETTE: dict[int, tuple[int, int, int]] = {
     6: (0, 255, 0),      # green
 }
 
-# Which pixel is the high nibble. Confirmed on the bench in Task 1 Step 4.
+# Which pixel is the high nibble: True = the first of the two along the panel's line (the
+# pixel nearer the ribbon; see pack_nibbles). Confirmed on the bench in Task 1 Step 4. The
+# name is the plan's, from before the bench showed the lines run along the long side.
 HIGH_NIBBLE_IS_LEFT = True
 
 _NIBBLES = sorted(PALETTE)  # palette index i -> nibble _NIBBLES[i]
 
 # Bump when render_frame changes in a way PALETTE and HIGH_NIBBLE_IS_LEFT do
 # not capture (for example a new dither), so stored frames get re-rendered.
-RENDER_VERSION = 2
+RENDER_VERSION = 3   # 3: frames in the panel's line order (Task 1 Step 4)
 
 
 def render_key() -> str:
@@ -147,8 +149,15 @@ def render_frame(photo: bytes, crop: dict | None = None) -> bytes:
     img.paste(pic, (0, 0) if PICTURE_ROWS_FIRST else (0, HEIGHT - PICTURE_H))
     quant = img.quantize(palette=_palette_image(), dither=Image.Dither.FLOYDSTEINBERG)
     table = bytes(_NIBBLES[i] if i < len(_NIBBLES) else 0 for i in range(256))
-    nibbles = quant.tobytes().translate(table)
+    return pack_nibbles(quant.tobytes().translate(table))
 
+
+def pack_nibbles(portrait: bytes) -> bytes:
+    """Portrait nibbles (480 x 720, row by row, ribbon at the bottom) -> the panel's frame.
+    Bench (Task 1 Step 4): the panel takes 480 lines of 720 pixels along its long side;
+    line n is portrait column x = n, and each line starts at the ribbon end (y = 719)."""
+    lines = Image.frombytes("L", (WIDTH, HEIGHT), portrait).transpose(Image.Transpose.ROTATE_270)
+    nibbles = lines.tobytes()            # 720 x 480: row n = line n, from the ribbon end
     first, second = nibbles[0::2], nibbles[1::2]
     if not HIGH_NIBBLE_IS_LEFT:
         first, second = second, first
@@ -170,9 +179,9 @@ def frame_to_image(frame: bytes) -> Image.Image:
     lut = [0] * 768
     for nibble, rgb in PALETTE.items():
         lut[nibble * 3:nibble * 3 + 3] = rgb
-    img = Image.frombytes("P", (WIDTH, HEIGHT), bytes(nibbles))
+    img = Image.frombytes("P", (HEIGHT, WIDTH), bytes(nibbles))   # the panel's lines
     img.putpalette(lut)
-    return img.convert("RGB")
+    return img.convert("RGB").transpose(Image.Transpose.ROTATE_90)  # back to portrait
 
 
 def frame_picture(frame: bytes) -> Image.Image:

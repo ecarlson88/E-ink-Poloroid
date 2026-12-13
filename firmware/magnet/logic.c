@@ -29,14 +29,19 @@ bool battery_low(int mv)
 #define NIB_RED 0x3
 
 #define FRAME_W 480
+#define FRAME_H 720
+#define LINE_BYTES (FRAME_H / 2)
 #define ICON_W 48
 #define ICON_H 24
 #define ICON_MARGIN 16
 
+/* (x, y) in the portrait picture, ribbon at the bottom. The frame is in the panel's line
+ * order (bench, Task 1 Step 4): line x holds column x from the ribbon end, p = 719 - y. */
 static void set_pixel(uint8_t *frame, int x, int y, uint8_t nibble)
 {
-    uint8_t *b = &frame[(size_t)y * (FRAME_W / 2) + (size_t)x / 2];
-    bool high = (x % 2 == 0) == (HIGH_NIBBLE_IS_LEFT != 0);
+    int p = FRAME_H - 1 - y;
+    uint8_t *b = &frame[(size_t)x * LINE_BYTES + (size_t)p / 2];
+    bool high = (p % 2 == 0) == (HIGH_NIBBLE_IS_LEFT != 0);
     *b = high ? (uint8_t)((*b & 0x0F) | (nibble << 4)) : (uint8_t)((*b & 0xF0) | nibble);
 }
 

@@ -50,20 +50,22 @@ static void test_battery_low(void)
     CHECK(battery_low(3500) == false);
 }
 
-/* Task 6: the icon is 48x24 px, 16 px from the top and right edges. In the
- * packed frame (2 px per byte, 240 bytes per row) that is rows 16..39 and
- * bytes 208..231 of each row. */
-#define ROW_BYTES (480 / 2)
-#define ICON_ROW0 16
-#define ICON_ROWS 24
-#define ICON_BYTE0 ((480 - 16 - 48) / 2)
-#define ICON_BYTES (48 / 2)
+/* Task 6: the icon is 48x24 px, 16 px from the top and right edges of the portrait
+ * picture (ribbon at the bottom). The frame is in the panel's line order (bench, Task 1
+ * Step 4): 480 lines of 720 px, line n = portrait column x = n, each line from the ribbon
+ * end, so byte n*360 + k holds portrait pixels (n, 719 - 2k) and (n, 718 - 2k). The icon
+ * covers x 416..463 and y 16..39: lines 416..463, bytes k 340..351 of each line. */
+#define LINE_BYTES (720 / 2)
+#define ICON_LINE0 (480 - 16 - 48)
+#define ICON_LINES 48
+#define ICON_K0 340
+#define ICON_KS 12
 
 static bool in_icon(size_t i)
 {
-    size_t row = i / ROW_BYTES, col = i % ROW_BYTES;
-    return row >= ICON_ROW0 && row < ICON_ROW0 + ICON_ROWS &&
-           col >= ICON_BYTE0 && col < ICON_BYTE0 + ICON_BYTES;
+    size_t line = i / LINE_BYTES, k = i % LINE_BYTES;
+    return line >= ICON_LINE0 && line < ICON_LINE0 + ICON_LINES &&
+           k >= ICON_K0 && k < ICON_K0 + ICON_KS;
 }
 
 static uint8_t frame_a[FRAME_BYTES], frame_b[FRAME_BYTES];
@@ -80,6 +82,9 @@ static void test_overlay_low_battery(void)
     }
     CHECK(outside_changed == 0);
     CHECK(inside_changed > 0); /* the icon actually draws something */
+    /* the red charge sliver (icon x 6..11, y 7..16) at portrait (422, 24) and (422, 25):
+     * line 422, k = (719 - 25) / 2 = 347 */
+    CHECK(frame_a[422 * LINE_BYTES + 347] == 0x33);
 
     memcpy(frame_b, frame_a, sizeof frame_b);
     overlay_low_battery(frame_b);

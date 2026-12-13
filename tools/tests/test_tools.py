@@ -33,11 +33,24 @@ def test_pack_unpack_round_trip_both_orders():
         assert tf.unpack(tf.pack(nib, hl), hl) == nib
 
 
-def test_pack_matches_server_imaging():
-    """The tool's 'high nibble is left' is the server's HIGH_NIBBLE_IS_LEFT = True."""
-    img = imaging.frame_to_image(tf.pack(bytes([3, 1] * (W * H // 2)), imaging.HIGH_NIBBLE_IS_LEFT))
-    assert img.getpixel((0, 0)) == imaging.PALETTE[3]
-    assert img.getpixel((1, 0)) == imaging.PALETTE[1]
+def _bench_to_lines(portrait: bytes) -> bytes:
+    """firmware/bench/bench.ino to_lines(false), in Python: a portrait frame (480-pixel rows,
+    high nibble left, as these tools write) -> the panel's line order."""
+    px = tf.unpack(portrait, True)
+    out = bytearray(FRAME)
+    for line in range(W):
+        for p in range(0, H, 2):
+            a, b = px[(719 - p) * W + line], px[(718 - p) * W + line]
+            out[line * 360 + p // 2] = (a << 4) | b
+    return bytes(out)
+
+
+def test_bench_line_order_matches_server_imaging():
+    """The test frames stay in portrait rows; the bench's 't' and 'u' re-send them in the
+    panel's line order, which must be exactly how the server packs a frame."""
+    nib = bytes((x * 7 + y * 3) % 7 % 6 for y in range(H) for x in range(W))
+    nib = nib.translate(bytes([0, 1, 2, 3, 5, 6] + [0] * 250))
+    assert _bench_to_lines(tf.pack(nib, True)) == imaging.pack_nibbles(nib)
 
 
 # --- corner test frame (Task 1 Step 4) -----------------------------------------------------
