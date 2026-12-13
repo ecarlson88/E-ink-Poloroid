@@ -101,6 +101,11 @@
 #define SETUP_SLEEP_SECONDS 86400u
 #endif
 
+/* Paired but no photo chosen yet (the server's 204): ask again after this long. */
+#ifndef NO_PHOTO_RETRY_SECONDS
+#define NO_PHOTO_RETRY_SECONDS 3600u
+#endif
+
 /* Extra photos (edge button now, shake in Task 8): at most this many a day, this far apart. */
 #ifndef EXTRA_PHOTO_CAP
 #define EXTRA_PHOTO_CAP 8

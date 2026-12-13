@@ -5,6 +5,11 @@ bool frame_ok(int http_status, size_t len)
     return http_status == 200 && len == FRAME_BYTES;
 }
 
+bool no_photo_yet(int http_status)
+{
+    return http_status == 204;
+}
+
 uint32_t next_sleep_seconds(bool success, int consecutive_failures)
 {
     /* The failure count is not used yet: Task 5 sends the device to setup

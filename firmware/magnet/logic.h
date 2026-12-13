@@ -18,6 +18,10 @@ extern "C" {  /* magnet.ino is C++; logic.c is C */
 /* True only for an HTTP 200 carrying exactly one full frame. */
 bool frame_ok(int http_status, size_t len);
 
+/* True for the server's 204: the magnet is paired but has no photo chosen yet. Not a
+ * failed wake; ask again after NO_PHOTO_RETRY_SECONDS. */
+bool no_photo_yet(int http_status);
+
 /* Seconds to deep-sleep after a wake. */
 uint32_t next_sleep_seconds(bool success, int consecutive_failures);
 

@@ -37,7 +37,8 @@ RTC_DATA_ATTR static uint64_t last_shake_us = 0;
 static const uint64_t US = 1000000ULL;
 static Preferences prefs;                            /* NVS namespace "magnet" */
 
-enum fetch_result { FETCH_OK, FETCH_FAILED, FETCH_NO_KEY };
+/* FETCH_NO_PHOTO: paired, but no photo is chosen for this magnet yet (the server's 204). */
+enum fetch_result { FETCH_OK, FETCH_FAILED, FETCH_NO_KEY, FETCH_NO_PHOTO };
 
 static uint64_t now_us(void) { return esp_rtc_get_time_us(); }
 
@@ -77,6 +78,11 @@ static fetch_result fetch_and_draw(int bat_mv)
     bool ok = net_fetch_frame(buf, FRAME_BYTES, &len, bat_mv, &status);
     WiFi.disconnect(true);
     WiFi.mode(WIFI_OFF);
+    if (no_photo_yet(status)) {
+        Serial.printf("[magnet] paired, but no photo chosen for this magnet yet; asking again in %u s\n",
+                      (unsigned)NO_PHOTO_RETRY_SECONDS);
+        return FETCH_NO_PHOTO;
+    }
     if (!ok || !frame_ok(status, len)) {
         Serial.printf("[magnet] fetch failed (HTTP %d, %u bytes); keeping old image\n", status, (unsigned)len);
         return FETCH_FAILED;
@@ -91,15 +97,25 @@ static void set_failures(int n)
     prefs.putInt("wake_fail", n);
 }
 
-/* Draw the setup screen and run the portal. True if the magnet then drew a photo. */
-static bool run_setup(void)
+/* Draw the setup screen and run the portal, then fetch. FETCH_OK: a photo is drawn.
+ * FETCH_NO_PHOTO: paired, nothing chosen yet (the setup screen stays). Anything else:
+ * setup did not finish. */
+static fetch_result run_setup(void)
 {
     Serial.println("[magnet] setup mode");
     epd_show_frame(setup_screen_frame, sizeof(setup_screen_frame));
-    if (!setup_portal_run(PORTAL_TIMEOUT_S)) return false;
-    if (fetch_and_draw(battery_read_mv()) != FETCH_OK) return false;
-    set_failures(0);
-    return true;
+    if (!setup_portal_run(PORTAL_TIMEOUT_S)) return FETCH_FAILED;
+    fetch_result r = fetch_and_draw(battery_read_mv());
+    if (r == FETCH_OK || r == FETCH_NO_PHOTO) set_failures(0);
+    return r;
+}
+
+/* Deadline for the next wake after a setup run that ended in r. */
+static uint64_t after_setup_deadline(fetch_result r)
+{
+    uint32_t s = r == FETCH_OK ? DAILY_SLEEP_SECONDS
+               : r == FETCH_NO_PHOTO ? NO_PHOTO_RETRY_SECONDS : SETUP_SLEEP_SECONDS;
+    return now_us() + (uint64_t)s * US;
 }
 
 /* The daily wake (timer, first power-up, or a single reset press). */
@@ -114,12 +130,16 @@ static void run_daily(void)
         next_daily_deadline_us = now + (uint64_t)next_sleep_seconds(true, 0) * US;
         return;
     }
+    if (r == FETCH_NO_PHOTO) {               /* not a failure: keep the screen, ask again soon */
+        set_failures(0);
+        next_daily_deadline_us = now + (uint64_t)NO_PHOTO_RETRY_SECONDS * US;
+        return;
+    }
     int fails = prefs.getInt("wake_fail", 0) + 1;
     set_failures(fails);
     Serial.printf("[magnet] failed wake %d in a row\n", fails);
     if (r == FETCH_NO_KEY || should_enter_setup(fails)) {
-        bool ok = run_setup();
-        next_daily_deadline_us = now_us() + (ok ? (uint64_t)DAILY_SLEEP_SECONDS : (uint64_t)SETUP_SLEEP_SECONDS) * US;
+        next_daily_deadline_us = after_setup_deadline(run_setup());
         return;
     }
     next_daily_deadline_us = now + (uint64_t)next_sleep_seconds(false, fails) * US;
@@ -130,10 +150,14 @@ static void run_daily(void)
  * into setup by mistake goes back to photos by itself. */
 static void run_manual_setup(void)
 {
-    bool ok = run_setup();
+    fetch_result r = run_setup();
+    bool ok = r == FETCH_OK;
     uint64_t now = now_us();
     if (ok && next_daily_deadline_us <= now) next_daily_deadline_us = now + (uint64_t)DAILY_SLEEP_SECONDS * US;
-    if (!ok) {
+    if (r == FETCH_NO_PHOTO) {               /* paired: check for photos soon */
+        uint64_t soon = after_setup_deadline(r);
+        if (next_daily_deadline_us <= now || soon < next_daily_deadline_us) next_daily_deadline_us = soon;
+    } else if (!ok) {
         uint64_t retry = now + (uint64_t)FAIL_RETRY_SECONDS * US;
         if (next_daily_deadline_us <= now || retry < next_daily_deadline_us) next_daily_deadline_us = retry;
     }

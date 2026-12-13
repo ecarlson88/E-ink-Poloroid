@@ -35,6 +35,18 @@ static void test_next_sleep_seconds(void)
     CHECK(next_sleep_seconds(false, 1) == FAIL_RETRY_SECONDS);
 }
 
+/* Ruling (Erik, bench): a paired magnet with no photo chosen yet gets 204. That is not a
+ * failed wake: no setup mode, and it asks again after NO_PHOTO_RETRY_SECONDS, well before
+ * a day, so photos added on the page show up soon. */
+static void test_no_photo_yet(void)
+{
+    CHECK(no_photo_yet(204) == true);
+    CHECK(no_photo_yet(200) == false);
+    CHECK(no_photo_yet(401) == false);
+    CHECK(no_photo_yet(-1) == false);
+    CHECK(NO_PHOTO_RETRY_SECONDS > 0 && NO_PHOTO_RETRY_SECONDS < DAILY_SLEEP_SECONDS);
+}
+
 /* Task 5: setup mode from the third consecutive failure. */
 static void test_should_enter_setup(void)
 {
@@ -193,6 +205,7 @@ int main(void)
 {
     test_frame_ok();
     test_next_sleep_seconds();
+    test_no_photo_yet();
     test_should_enter_setup();
     test_battery_low();
     test_overlay_low_battery();
