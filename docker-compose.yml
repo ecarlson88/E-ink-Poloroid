@@ -11,7 +11,9 @@ services:
     volumes:
       - magnet-data:/data      # photos, frames and the database; see server/README.md for backups
     ports:
-      - "127.0.0.1:8000:8000"   # only this machine (and its cloudflared) can reach it
+      # Only this machine (and its cloudflared) can reach it. When cloudflared runs on
+      # another machine, set MAGNET_BIND in .env to this machine's LAN address.
+      - "${MAGNET_BIND:-127.0.0.1}:8000:8000"
 
   tunnel:   # optional: only for a server without cloudflared installed
     profiles: ["tunnel"]

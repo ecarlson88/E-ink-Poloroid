@@ -43,6 +43,9 @@ publishes it over HTTPS without opening router ports.
            # ...your existing rules...
            - service: http_status:404
 
+   (cloudflared on another machine or LXC? Set `MAGNET_BIND` in `.env` to
+   this server's LAN address, e.g. `192.168.0.198`, and use
+   `http://192.168.0.198:8000` as the service URL instead of `localhost:8000`.)
    (No cloudflared on the server? Put a tunnel token in `.env` as
    `TUNNEL_TOKEN`, use `magnet:8000` as the service URL, and start with
    `docker compose --profile tunnel up -d --build` instead.)
