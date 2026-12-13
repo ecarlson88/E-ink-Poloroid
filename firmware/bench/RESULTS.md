@@ -9,15 +9,15 @@ look like are `corner_frame.png` and `swatch_frame.png` next to this file.
 
 | Step | Question | Result |
 |---|---|---|
-| 1 | Does the panel's 32-pin ribbon seat in the DESPI-E01 (24-pin) through the supplied ribbon adapter? | |
+| 1 | Does the panel's 32-pin ribbon seat in the DESPI-E01 (24-pin) through the supplied ribbon adapter? | Yes (2026-12-13). The 24-pin tail is not keyed: inserted flipped, BUSY reads stuck low and nothing draws; the right way round it works |
 | 3 | Corner frame draws (`c`) at 2 MHz, byte-at-a-time? | |
-| 3 | BUSY polarity reported at start (`p`): active low or high? | |
+| 3 | BUSY polarity reported at start (`p`): active low or high? | Active low, as the datasheet (idle 1, low during the RES pulse) |
 | 4 | Which corner is red (the first byte)? Is the text mirrored? | |
 | 4 | Which corner is the ribbon cable nearest? | |
 | 4 | Nibble order: patch A or patch B has the even thin lines? (A = high nibble is left) | |
 | 4 | So: `HIGH_NIBBLE_IS_LEFT` and `PICTURE_ROWS_FIRST` in `server/imaging.py` should be | |
 | 5 | Batched writes (`m`): still draws? Transfer time at 2 / 4 / 8 / 10 MHz (`f`) | |
-| 6 | Full refresh time (0x12 to BUSY release), ms | |
+| 6 | Full refresh time (0x12 to BUSY release), ms | 28 803 (all white, room temp); transfer 6 292 at 2 MHz byte-at-a-time |
 | 6 | Supply current during refresh / after power off (instrument: ) | |
 | 6 | Panel deep-sleep current; XIAO deep sleep (`d`) with the panel asleep | |
 | 7 | Wake path (`z`): second draw after panel deep sleep passes? | |
