@@ -4,7 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DATA_DIR=/data
 WORKDIR /app
 
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir fastapi uvicorn pillow httpx python-multipart itsdangerous
+RUN pip install --no-cache-dir fastapi uvicorn pillow pillow-heif httpx python-multipart itsdangerous
 
 COPY app.py imaging.py notify.py ./
 COPY static ./static

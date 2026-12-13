@@ -141,3 +141,14 @@ def test_photo_size_is_upright():
     exif = Image.Exif()
     exif[0x0112] = 6
     assert photo_size(_png(img, exif=exif)) == (400, 600)
+
+
+def test_heic_photo_is_read():
+    """iPhone photos arrive as HEIC (Erik's first uploads were refused with 400)."""
+    pillow_heif = pytest.importorskip("pillow_heif", reason="pillow-heif is a server dependency")
+    buf = io.BytesIO()
+    pillow_heif.from_pillow(Image.new("RGB", (300, 400), (255, 0, 0))).save(buf, quality=90)
+    heic = buf.getvalue()
+    assert photo_size(heic) == (300, 400)
+    frame = render_frame(heic, default_crop(300, 400))
+    assert len(frame) == len(render_frame(_png(Image.new("RGB", (300, 400), (255, 0, 0)))))

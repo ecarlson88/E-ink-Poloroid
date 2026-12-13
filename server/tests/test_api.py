@@ -163,7 +163,7 @@ def test_login_throttle_without_cloudflare_header_uses_peer(client):
 def test_upload_rejects_non_image(logged_in):
     r = logged_in.post("/api/photos", files={"file": ("p.jpg", b"hello", "image/jpeg")})
     assert r.status_code == 400
-    assert r.json()["detail"] == "not a photo the server can read (use JPEG, PNG or WebP)"
+    assert r.json()["detail"] == "not a photo the server can read (use JPEG, PNG, WebP or HEIC)"
     assert logged_in.get("/api/photos").json() == []
 
 

@@ -80,7 +80,7 @@ Make a password hash: `python -c "from app import hash_password; print(hash_pass
 
 ## Tests
 
-    pip install fastapi uvicorn pillow httpx python-multipart itsdangerous pytest
+    pip install fastapi uvicorn pillow pillow-heif httpx python-multipart itsdangerous pytest
     pytest
 
 ## Magnets and pairing

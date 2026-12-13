@@ -10,6 +10,9 @@ import json
 import warnings
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+from pillow_heif import register_heif_opener
+
+register_heif_opener()   # iPhone photos are HEIC
 
 WIDTH, HEIGHT = 480, 720
 PICTURE_W, PICTURE_H = 480, 640          # the 3:4 picture the case shows
@@ -18,7 +21,7 @@ PICTURE_W, PICTURE_H = 480, 640          # the 3:4 picture the case shows
 PICTURE_ROWS_FIRST = True
 CROP_RATIO_TOLERANCE = 0.02              # how far a crop may be from 3:4 (rounding in the browser)
 MAX_PIXELS = 50_000_000
-UNREADABLE = "not a photo the server can read (use JPEG, PNG or WebP)"
+UNREADABLE = "not a photo the server can read (use JPEG, PNG, WebP or HEIC)"
 
 # Nibble value -> nominal RGB. Tuned against the real panel in Task 4 Step 6.
 PALETTE: dict[int, tuple[int, int, int]] = {

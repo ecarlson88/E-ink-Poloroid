@@ -2,7 +2,7 @@
 name = "magnet-server"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["fastapi", "uvicorn", "pillow", "httpx", "python-multipart", "itsdangerous"]
+dependencies = ["fastapi", "uvicorn", "pillow", "pillow-heif", "httpx", "python-multipart", "itsdangerous"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

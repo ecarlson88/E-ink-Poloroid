@@ -2,6 +2,9 @@
  * Arduino-ESP32 4.0.0 or later. Open the Serial Monitor at 115200 and send one letter:
  *
  *   c  corner test frame (Step 4: orientation and nibble order; see tools/make_test_frames.py)
+ *   t  the corner frame re-sent as 480 lines of 720 along the long side (the bench finding),
+ *      with two horizontal-line patches near the bottom: left = high nibble first, right = low
+ *   u  receive a server frame (172,800 raw bytes) over USB and draw it in line order
  *   s  six-color swatch (Task 4 Step 6)
  *   w  all white          k  all black
  *   m  write mode: one byte per CS pulse as in Good Display's sample, or 4,092-byte batches (Step 5)
@@ -177,14 +180,49 @@ static void expand(const uint8_t *rle, size_t n)
 
 static void solid(uint8_t b) { memset(frame, b, FRAME_BYTES); }
 
+/* Bench finding (2026-12-13): the panel takes 480 lines of 720 pixels along its long side,
+ * line 0 at the left edge (ribbon at the bottom), each line starting at the ribbon end.
+ * 't' re-sends the portrait corner frame (480 x 720, row by row, high nibble = left) in that
+ * order, and adds two horizontal-line patches (every 3rd row) near the bottom: LEFT packed with
+ * the high nibble as the first pixel along the line, RIGHT with the low nibble first. The right
+ * one shows even thin lines; the wrong one doubled lines. */
+static uint8_t *line_frame;
+
+static inline uint8_t portrait_px(const uint8_t *src, int x, int y)
+{
+    uint8_t b = src[y * 240 + x / 2];
+    return (x & 1) ? (b & 0x0F) : (b >> 4);
+}
+
+static void to_lines(bool patches)
+{
+    if (!line_frame) line_frame = (uint8_t *)heap_caps_malloc(FRAME_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!line_frame) { Serial.println("  no memory for the line frame"); return; }
+    for (int line = 0; line < 480; line++) {
+        int x = line;
+        for (int p = 0; p < 720; p += 2) {
+            int y0 = 719 - p, y1 = 718 - p;
+            uint8_t a = portrait_px(frame, x, y0), b = portrait_px(frame, x, y1);
+            bool left = x >= 100 && x < 230, right = x >= 250 && x < 380;
+            if (patches && (left || right) && y1 >= 575 && y0 < 616) {
+                a = (y0 % 3 == 0) ? 0 : 1;
+                b = (y1 % 3 == 0) ? 0 : 1;
+            }
+            line_frame[line * 360 + p / 2] = patches && right && y1 >= 575 && y0 < 616 ? (uint8_t)((b << 4) | a)
+                                                                         : (uint8_t)((a << 4) | b);
+        }
+    }
+}
+
 static void help(void)
 {
-    Serial.println("c corner  s swatch  w white  k black  m write mode  f SPI clock  p BUSY polarity"
+    Serial.println("c corner  t corner as long-side lines  u frame over USB  s swatch  w white  k black  m write mode  f SPI clock  p BUSY polarity"
                    "  z wake path  d ESP32 deep sleep");
 }
 
 void setup()
 {
+    Serial.setRxBufferSize(32768);   /* room for a frame sent with 'u' */
     Serial.begin(115200);
     uint32_t t = millis();
     while (!Serial && millis() - t < 3000) delay(10);
@@ -213,6 +251,32 @@ void loop()
     char c = Serial.read();
     switch (c) {
     case 'c': Serial.println("corner test frame"); expand(corner_frame_rle, sizeof(corner_frame_rle)); draw(frame); break;
+    case 't':
+        Serial.println("corner test frame as 480 lines of 720 (long side), + nibble patches");
+        expand(corner_frame_rle, sizeof(corner_frame_rle));
+        to_lines(true);
+        if (line_frame) draw(line_frame);
+        break;
+    case 'u': {
+        /* A server frame (172,800 bytes, 480-pixel rows, high nibble left) over USB, drawn in
+         * the panel's line order. Send 'u', then the raw bytes within 10 s. */
+        Serial.println("u: send 172800 frame bytes now");
+        size_t got = 0;
+        uint32_t t = millis();
+        while (got < FRAME_BYTES && millis() - t < 10000) {
+            int n = Serial.available();
+            if (n > 0) {
+                got += Serial.readBytes(frame + got, min((size_t)n, FRAME_BYTES - got));
+                t = millis();
+            } else delay(1);
+        }
+        Serial.printf("  received %u bytes\n", (unsigned)got);
+        if (got == FRAME_BYTES) {
+            to_lines(false);
+            if (line_frame) draw(line_frame);
+        }
+        break;
+    }
     case 's': Serial.println("swatch"); expand(swatch_frame_rle, sizeof(swatch_frame_rle)); draw(frame); break;
     case 'w': Serial.println("white"); solid(0x11); draw(frame); break;
     case 'k': Serial.println("black"); solid(0x00); draw(frame); break;
