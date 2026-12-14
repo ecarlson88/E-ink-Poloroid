@@ -52,7 +52,7 @@
 #define HAS_EDGE_BUTTON 0
 #endif
 #ifndef HAS_MPU
-#define HAS_MPU 0
+#define HAS_MPU 1   /* Erik: shake on; his board is an MPU-6500-family part (WHO_AM_I 0x74) */
 #endif
 
 /* ---- Hardware code (epd.cpp, net.cpp, battery.cpp, setup_portal.cpp, magnet.ino) ----
@@ -137,6 +137,12 @@
  * 0 = 1.25 Hz, 1 = 5 Hz, 2 = 20 Hz, 3 = 40 Hz. The datasheet gives about 10, 20, 70 and
  * 140 uA (chip only, not the breakout's regulator and LED). A shake lasts about a second,
  * so 5 Hz sees it. */
+/* MPU-6500 family (WHO_AM_I 0x70..0x75; Erik's board is 0x74): accelerometer rate in cycle
+ * mode, LP_ACCEL_ODR code 7 = 31.25 Hz (lower codes save power, react more slowly). */
+#ifndef MPU6500_LP_ACCEL_ODR
+#define MPU6500_LP_ACCEL_ODR 7
+#endif
+
 #ifndef MPU_LP_WAKE_CTRL
 #define MPU_LP_WAKE_CTRL 1
 #endif

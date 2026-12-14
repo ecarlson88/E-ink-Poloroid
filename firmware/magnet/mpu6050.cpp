@@ -10,7 +10,9 @@ enum {
     REG_SMPLRT_DIV = 0x19,
     REG_CONFIG = 0x1A,
     REG_ACCEL_CONFIG = 0x1C,
-    REG_MOT_THR = 0x1F,
+    REG_ACCEL_CONFIG2 = 0x1D,                  /* MPU-6500 family only */
+    REG_LP_ACCEL_ODR = 0x1E,                   /* MPU-6500 family only */
+    REG_MOT_THR = 0x1F,                        /* WOM_THR on the 6500 family (4 mg/LSB) */
     REG_MOT_DUR = 0x20,
     REG_INT_PIN_CFG = 0x37,
     REG_INT_ENABLE = 0x38,
@@ -67,6 +69,38 @@ void mpu6050_clear_interrupt(void)
     read_regs(REG_INT_STATUS, &status, 1);
 }
 
+/* Bench (Task 8): Erik's "MPU6050" board answers WHO_AM_I 0x74, an MPU-6500-family part,
+ * whose wake-on-motion uses WOM_THR, ACCEL_INTEL_CTRL and LP_ACCEL_ODR instead of the 6050's
+ * MOT_THR/MOT_DUR and high-pass hold. */
+static bool is_6500_family(uint8_t who)
+{
+    return who == 0x70 || who == 0x71 || who == 0x73 || who == 0x74 || who == 0x75;
+}
+
+static bool chip_6500 = false;
+
+/* MPU-6500 register map rev 1.x, "Wake-on-Motion Interrupt". */
+static bool init_motion_wake_6500(void)
+{
+    bool ok = write_reg(REG_PWR_MGMT_1, 0x80);          /* device reset */
+    delay(100);
+    ok = ok && write_reg(REG_PWR_MGMT_1, 0x00);         /* awake */
+    delay(10);
+    ok = ok && write_reg(REG_PWR_MGMT_2, 0x07);         /* accel on, gyros off */
+    ok = ok && write_reg(REG_ACCEL_CONFIG2, 0x09);      /* ACCEL_FCHOICE_B=1, A_DLPF_CFG=1: needed for cycle-mode WOM (bench: 0x01 never fired) */
+    ok = ok && write_reg(REG_INT_PIN_CFG, 0xB0);        /* active low, push-pull, latched, any read clears */
+    ok = ok && write_reg(REG_INT_ENABLE, 0x40);         /* WOM_EN */
+    ok = ok && write_reg(REG_MOT_DETECT_CTRL, 0xC0);    /* ACCEL_INTEL_EN, compare with the previous sample */
+    /* MPU_MOTION_THR is in the 6050's 2 mg steps; WOM_THR counts 4 mg. */
+    uint32_t thr = (MPU_MOTION_THR + 1u) / 2u;
+    ok = ok && write_reg(REG_MOT_THR, (uint8_t)(thr > 255u ? 255u : thr));
+    ok = ok && write_reg(REG_LP_ACCEL_ODR, MPU6500_LP_ACCEL_ODR);
+    mpu6050_clear_interrupt();
+    ok = ok && write_reg(REG_PWR_MGMT_1, 0x20);         /* CYCLE */
+    if (!ok) Serial.println("[mpu] motion wake setup failed (6500 family)");
+    return ok;
+}
+
 bool mpu6050_init_motion_wake(void)
 {
     uint8_t who = mpu6050_who_am_i();
@@ -74,7 +108,9 @@ bool mpu6050_init_motion_wake(void)
         Serial.println("[mpu] no answer on I2C");
         return false;
     }
-    Serial.printf("[mpu] WHO_AM_I 0x%02x\n", who);   /* log only: clones differ (plan Step 3) */
+    chip_6500 = is_6500_family(who);
+    Serial.printf("[mpu] WHO_AM_I 0x%02x (%s)\n", who, chip_6500 ? "6500 family" : "6050");
+    if (chip_6500) return init_motion_wake_6500();
 
     bool ok = write_reg(REG_PWR_MGMT_1, 0x80);          /* device reset */
     delay(100);
@@ -105,6 +141,9 @@ bool mpu6050_start_sampling(void)
     bool ok = write_reg(REG_PWR_MGMT_1, 0x00);          /* out of cycle mode */
     ok = ok && write_reg(REG_PWR_MGMT_2, 0x07);         /* accel on, gyros in standby */
     ok = ok && write_reg(REG_INT_ENABLE, 0x00);
+    ok = ok && write_reg(REG_MOT_DETECT_CTRL, 0x00);    /* 6500: wake-on-motion logic off */
+    if (chip_6500 || is_6500_family(mpu6050_who_am_i()))
+        ok = ok && write_reg(REG_ACCEL_CONFIG2, 0x03);  /* 6500: accel DLPF 44.8 Hz */
     ok = ok && write_reg(REG_CONFIG, 0x03);             /* DLPF 44 Hz: under the 100 Hz sampling */
     ok = ok && write_reg(REG_SMPLRT_DIV, 9);            /* 1 kHz / 10 = 100 Hz register updates */
     ok = ok && write_reg(REG_ACCEL_CONFIG, ACCEL_8G);
