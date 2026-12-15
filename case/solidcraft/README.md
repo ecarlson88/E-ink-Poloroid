@@ -96,8 +96,11 @@ The same case as above (65.9 x 97.19 x 7.15; **the sheet and its template are un
 ESP32-S3 Super Mini in the XIAO's place and orientation (mounting A: parts and buttons toward the back,
 USB-C flush with the bottom edge, rear pinhole over the reset button). The XIAO case still builds unchanged.
 
-- **Estimated until Erik measures** (each parameter's comment says EST): length `XiaoW` 23.5
-  (espboards.dev; the seller says 22.52), width `XiaoH` 18, board `McuPcbT` 1.0, board + tallest part
+- **Board length** `XiaoW` 22.52 and USB-C overhang `UsbOver` 0.98 (Erik: 22.52 board, 23.5 to the end
+  of the USB-C; still to measure). That overhang is shorter than the XIAO's 1.5, so the board sits 0.3 clear
+  of the 1.0 bottom wall (`XiaoY` 1.30) and the **USB-C face is 0.32 inside the bottom edge** (the check allows
+  0 to 0.5; a plug still seats). The USB-C notch follows it.
+- **Estimated until Erik measures** (each parameter's comment says EST): width `XiaoH` 18, board `McuPcbT` 1.0, board + tallest part
   behind the panel `XiaoBodyT` 2.3, board + USB-C `XiaoT` 4.2, USB-C overhang `UsbOver` 1.0, buttons
   3 x 4 (`BtnW`, `BtnL`), 2.0 tall above the board (`BtnT`), centred 2.5 from the USB-C end and
   2.3 from each long edge (`BtnFromEnd`, `BtnFromSide`: beside the USB-C), and which button is reset
@@ -115,7 +118,8 @@ USB-C flush with the bottom edge, rear pinhole over the reset button). The XIAO 
   magnet disc and 1 mm from the steel door. Run the RSSI test (`firmware/rssi`) with the board in
   place on the fridge before printing; moving that disc up is one parameter (`DiscLowYR`).
 - **Checked** with solidcraft-cli 0.61: all checks pass, 0 interferences. The new checks were shown to fail on a
-  build without the board, with 3.6 tall buttons and no recess, and with a 3.8 board-and-parts height.
+  build without the board, with 3.6 tall buttons and no recess, with a 3.8 board-and-parts height, and with
+  the USB-C face flush (the board's end then touches the bottom wall).
 - **Renders:** `render_acrylic_supermini_inside.png` (from the front, sheet hidden, panel ghosted, Super
   Mini red, adapter green), `render_acrylic_supermini_back.png`, `render_acrylic_supermini_chin.png`.
 - Not drawn in 2D (`layout_acrylic_chin.py` is still the XIAO's).

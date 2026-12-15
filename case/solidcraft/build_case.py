@@ -285,11 +285,13 @@ if STYLE == "discs":
 if SUPERMINI:
     # ESP32-S3 Super Mini in the XIAO's place. The XIAO parameter names are kept (the layout's formulas use
     # them); the comments say what they mean here. EST: estimated until Erik measures the board.
-    set_param("XiaoW", "23.5 mm", "Super Mini length, USB-C end to antenna end (EST: espboards.dev 23.5, seller 22.52)")
+    set_param("XiaoW", "22.52 mm", "Super Mini board length (Erik: 22.52 board, 23.5 to the end of the USB-C; to measure)")
     set_param("XiaoH", "18 mm", "Super Mini width (EST: both sources say 18)")
     set_param("XiaoBodyT", "2.3 mm", "Super Mini board + its tallest part behind the panel, chip or antenna (EST)")
     set_param("XiaoT", "4.2 mm", "Super Mini board + USB-C (EST: 1.0 board + 3.2 receptacle)")
-    set_param("UsbOver", "1 mm", "USB-C overhang past the Super Mini's end (EST)")
+    set_param("UsbOver", "0.98 mm", "USB-C overhang past the Super Mini's end (Erik: 23.5 - 22.52; to measure)")
+    set_param("XiaoY", "max(UsbOver, ChinWall + Clear)",
+              "Super Mini bottom edge: the USB-C face flush with the case's bottom edge, unless that would put the board's end within Clear of the bottom wall; then the face sits back from the edge")
     set_param("BtnFromEnd", "2.5 mm", "button centre from the USB-C end (EST: beside the USB-C)")
     set_param("BtnFromSide", "2.3 mm", "button centre from a long edge (EST: beside the USB-C)")
     set_param("PinX", "XiaoX + XiaoH - BtnFromSide", "rear pinhole x (mounting A mirrors the buttons: Erik checks which one is reset)")
@@ -450,7 +452,7 @@ if ACRYLIC:
     # USB-C notch through the back and bottom walls (and the ledge): the receptacle's face is
     # flush with the bottom edge and its body ends at the back face.
     c("sketch.create", plane="XY", name="UsbNotch")
-    rect("UsbCX - UsbW / 2 - Clear", "-1 mm", "UsbCX + UsbW / 2 + Clear", "UsbLen + Clear")
+    rect("UsbCX - UsbW / 2 - Clear", "-1 mm", "UsbCX + UsbW / 2 + Clear", "XiaoY - UsbOver + UsbLen + Clear" if SUPERMINI else "UsbLen + Clear")
     c("sketch.finish")
     c("solid.extrude", distance="ShellH + SheetT", operation="cut", targets=[SHELL], name="UsbNotchCut")
 

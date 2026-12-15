@@ -101,9 +101,12 @@ if "supermini" in script.name:
         good = mcu["min"][2] >= -1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} Super Mini back (USB-C) at z {mcu['min'][2]:.2f}, inside the back face (want 0 or more)")
-        good = mcu["min"][1] >= -1e-6 and abs(mcu["min"][1] - (env["XiaoY"] - env["UsbOver"])) < 0.01
+        good = -1e-6 <= mcu["min"][1] <= 0.5   # a plug still seats with the face up to 0.5 inside the edge
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} USB-C face at y {mcu['min'][1]:.2f}, flush with the bottom edge")
+        print(f"{'ok  ' if good else 'FAIL'} USB-C face {mcu['min'][1]:.2f} inside the bottom edge (want 0 to 0.5)")
+        good = env["XiaoY"] >= env["ChinWall"] + env["Clear"] - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} board end {env['XiaoY']:.2f} from the bottom edge, clear of the {env['ChinWall']:g} wall")
         skin_btn = env["BackWall"] - env.get("BtnRecess", 0.0)
         good = skin_btn >= 0.4 - 1e-6
         ok &= good

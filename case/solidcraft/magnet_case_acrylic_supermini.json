@@ -83,8 +83,8 @@
   "command": "parameters.add",
   "params": {
    "name": "XiaoW",
-   "expression": "23.5 mm",
-   "comment": "Super Mini length, USB-C end to antenna end (EST: espboards.dev 23.5, seller 22.52)"
+   "expression": "22.52 mm",
+   "comment": "Super Mini board length (Erik: 22.52 board, 23.5 to the end of the USB-C; to measure)"
   }
  },
  {
@@ -115,8 +115,8 @@
   "command": "parameters.add",
   "params": {
    "name": "UsbOver",
-   "expression": "1 mm",
-   "comment": "USB-C overhang past the Super Mini's end (EST)"
+   "expression": "0.98 mm",
+   "comment": "USB-C overhang past the Super Mini's end (Erik: 23.5 - 22.52; to measure)"
   }
  },
  {
@@ -444,8 +444,8 @@
   "command": "parameters.add",
   "params": {
    "name": "XiaoY",
-   "expression": "UsbOver",
-   "comment": "XIAO bottom edge (USB-C face flush with the bottom edge)"
+   "expression": "max(UsbOver, ChinWall + Clear)",
+   "comment": "Super Mini bottom edge: the USB-C face flush with the case's bottom edge, unless that would put the board's end within Clear of the bottom wall; then the face sits back from the edge"
   }
  },
  {
@@ -1443,11 +1443,11 @@
     ],
     [
      "UsbCX + UsbW / 2 + Clear",
-     "UsbLen + Clear"
+     "XiaoY - UsbOver + UsbLen + Clear"
     ],
     [
      "UsbCX - UsbW / 2 - Clear",
-     "UsbLen + Clear"
+     "XiaoY - UsbOver + UsbLen + Clear"
     ]
    ],
    "closed": true
