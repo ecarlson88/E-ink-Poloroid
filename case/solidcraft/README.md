@@ -101,10 +101,15 @@ USB-C flush with the bottom edge, rear pinhole over the reset button). The XIAO 
   of the 1.0 bottom wall (`XiaoY` 1.30) and the **USB-C face is 0.32 inside the bottom edge** (the check allows
   0 to 0.5; a plug still seats). The USB-C notch follows it.
 - **Estimated until Erik measures** (each parameter's comment says EST): width `XiaoH` 18, board `McuPcbT` 1.0, board + tallest part
-  behind the panel `XiaoBodyT` 2.3, board + USB-C `XiaoT` 4.2, USB-C overhang `UsbOver` 1.0, buttons
-  3 x 4 (`BtnW`, `BtnL`), 2.0 tall above the board (`BtnT`), centred 2.5 from the USB-C end and
-  2.3 from each long edge (`BtnFromEnd`, `BtnFromSide`: beside the USB-C), and which button is reset
-  (the pinhole is over the one at `PinX`).
+  behind the panel `XiaoBodyT` 2.3, board + USB-C `XiaoT` 4.2. Buttons from a generic STEP model of the
+  board (Erik, 2026-12-15; a simplified hobbyist model, not committed): 2.75 x 2.25 (`BtnW`, `BtnL`),
+  1.9 above the board (`BtnT`), side by side below the USB-C, centred 8.24 from the board's USB-C end and
+  4.49 from each long edge (`BtnFromEnd`, `BtnFromSide`), so the pinhole is about 9.5 up from the bottom
+  edge, behind the panel's bottom edge. Still unknown: which button is reset (the pinhole is over the one
+  at `PinX`).
+- **That STEP model disagrees on size:** board 18.03 x 23.72 x 1.27, USB-C 1.68 past the board (25.4
+  overall), board + USB-C 4.445, chip 2.54. With all of those the case grows to 7.20 (the USB-C sets it);
+  with the same layout and a 1.0 board it fits at 7.15. Erik's measurements decide.
 - **The board is modelled** (`FitMcu`: board, USB-C, both buttons), so the interference check covers it.
 - **Buttons:** with the estimates they clear the back wall. If they stand taller than 2.2 above the
   board, a recess is cut in the back wall over them (`BtnRecess`, built only when needed); beyond 2.8 it

@@ -292,8 +292,8 @@ if SUPERMINI:
     set_param("UsbOver", "0.98 mm", "USB-C overhang past the Super Mini's end (Erik: 23.5 - 22.52; to measure)")
     set_param("XiaoY", "max(UsbOver, ChinWall + Clear)",
               "Super Mini bottom edge: the USB-C face flush with the case's bottom edge, unless that would put the board's end within Clear of the bottom wall; then the face sits back from the edge")
-    set_param("BtnFromEnd", "2.5 mm", "button centre from the USB-C end (EST: beside the USB-C)")
-    set_param("BtnFromSide", "2.3 mm", "button centre from a long edge (EST: beside the USB-C)")
+    set_param("BtnFromEnd", "8.24 mm", "button centre from the board's USB-C end (EST: generic STEP model, side by side below the USB-C)")
+    set_param("BtnFromSide", "4.49 mm", "button centre from a long edge (EST: generic STEP model)")
     set_param("PinX", "XiaoX + XiaoH - BtnFromSide", "rear pinhole x (mounting A mirrors the buttons: Erik checks which one is reset)")
     set_param("InnerD", "max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), "
               "MaskT + PanelT + XiaoGap + XiaoT - BackWall, 7.15 mm - SheetT - BackWall)",
@@ -304,9 +304,9 @@ if SUPERMINI:
     set_param("RibHiX1", "CaseW - RibLowX0", "right end of the upper rib (clear of the right discs; battery wires pass right of it)")
     PARAMS += [
         ("McuPcbT", "1 mm", "Super Mini board thickness (EST)"),
-        ("BtnW", "3 mm", "button size across the board (EST)"),
-        ("BtnL", "4 mm", "button size along the board (EST)"),
-        ("BtnT", "2 mm", "button height above the board (EST; Erik: bigger than the XIAO's)"),
+        ("BtnW", "2.75 mm", "button size across the board (EST: generic STEP model)"),
+        ("BtnL", "2.25 mm", "button size along the board (EST: generic STEP model)"),
+        ("BtnT", "1.9 mm", "button height above the board (EST: generic STEP model 1.905; Erik: bigger than the XIAO's)"),
         ("McuFront", "ShellH - MaskT - PanelT - XiaoGap", "z of the Super Mini's underside (pads, toward the front)"),
         ("BtnBackZ", "McuFront - McuPcbT - BtnT", "z of the button tops (toward the back)"),
         ("BtnRecess", "max(BackWall + 0.2 mm - BtnBackZ, 0 mm)",

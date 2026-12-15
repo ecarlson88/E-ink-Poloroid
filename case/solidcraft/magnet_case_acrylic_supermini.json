@@ -139,16 +139,16 @@
   "command": "parameters.add",
   "params": {
    "name": "BtnFromEnd",
-   "expression": "2.5 mm",
-   "comment": "button centre from the USB-C end (EST: beside the USB-C)"
+   "expression": "8.24 mm",
+   "comment": "button centre from the board's USB-C end (EST: generic STEP model, side by side below the USB-C)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "BtnFromSide",
-   "expression": "2.3 mm",
-   "comment": "button centre from a long edge (EST: beside the USB-C)"
+   "expression": "4.49 mm",
+   "comment": "button centre from a long edge (EST: generic STEP model)"
   }
  },
  {
@@ -812,24 +812,24 @@
   "command": "parameters.add",
   "params": {
    "name": "BtnW",
-   "expression": "3 mm",
-   "comment": "button size across the board (EST)"
+   "expression": "2.75 mm",
+   "comment": "button size across the board (EST: generic STEP model)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "BtnL",
-   "expression": "4 mm",
-   "comment": "button size along the board (EST)"
+   "expression": "2.25 mm",
+   "comment": "button size along the board (EST: generic STEP model)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "BtnT",
-   "expression": "2 mm",
-   "comment": "button height above the board (EST; Erik: bigger than the XIAO's)"
+   "expression": "1.9 mm",
+   "comment": "button height above the board (EST: generic STEP model 1.905; Erik: bigger than the XIAO's)"
   }
  },
  {
