@@ -8,6 +8,7 @@ Build (from this folder, SolidCraft 0.22):
     python3 build_case.py                 # layout v1, magnet bars    -> magnet_case.json
     python3 build_case.py discs           # layout v1, 8 x 0.6 discs  -> magnet_case_discs.json
     python3 build_case.py acrylic         # acrylic-front case (discs only) -> magnet_case_acrylic.json (+ acrylic_sheet.svg)
+    python3 build_case.py acrylic supermini   # the same case for the ESP32-S3 Super Mini -> magnet_case_acrylic_supermini.json
     solidcraft-cli run magnet_case.json --save magnet_case.solidcraft --out magnet_case.step
 
 Coordinates (mm): x to the right and y up as seen from the front, z from the back face
@@ -32,9 +33,15 @@ from pathlib import Path
 #          chin than round the panel (SideExtra). A chin strip under the sheet (tape area) stops the
 #          panel's bottom edge. FitAdapter, FitPanel, FitBattery and FitAntenna are modelled for fit checks only. See
 #          case/layout_acrylic.py and docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md.
+# "supermini" (with acrylic): the stand-in ESP32-S3 Super Mini in the XIAO's place and orientation (mounting A:
+#          parts and buttons face the back, USB-C flush with the bottom edge, rear pinhole over reset). Its
+#          stock-antenna fit body goes (the Super Mini's antenna is on the board) and the board is modelled
+#          (FitMcu) for the fit checks. Sizes marked EST wait for Erik's measurements. The sheet is unchanged.
 ARGS = set(sys.argv[1:])
-assert ARGS <= {"discs", "acrylic"}, ARGS
+assert ARGS <= {"discs", "acrylic", "supermini"}, ARGS
 ACRYLIC = "acrylic" in ARGS
+SUPERMINI = "supermini" in ARGS
+assert not SUPERMINI or ACRYLIC, "supermini is a variant of the acrylic case"
 STYLE = "discs" if "discs" in ARGS or ACRYLIC else "bars"   # Erik: the acrylic case uses his 8 mm discs only
 SQUARE = ACRYLIC   # the 3:4 picture and chin of the dropped compact layout, which the acrylic case builds on
 MAG_ROWS_R = 5 if SQUARE else 6  # right-side bars (above the XIAO in the compact layouts)
@@ -275,6 +282,35 @@ if STYLE == "discs":
         ("RibHiY", "AntY + AntH + 1 mm", "upper rib, just above the antenna, below the battery"),
         ]
 
+if SUPERMINI:
+    # ESP32-S3 Super Mini in the XIAO's place. The XIAO parameter names are kept (the layout's formulas use
+    # them); the comments say what they mean here. EST: estimated until Erik measures the board.
+    set_param("XiaoW", "23.5 mm", "Super Mini length, USB-C end to antenna end (EST: espboards.dev 23.5, seller 22.52)")
+    set_param("XiaoH", "18 mm", "Super Mini width (EST: both sources say 18)")
+    set_param("XiaoBodyT", "2.3 mm", "Super Mini board + its tallest part behind the panel, chip or antenna (EST)")
+    set_param("XiaoT", "4.2 mm", "Super Mini board + USB-C (EST: 1.0 board + 3.2 receptacle)")
+    set_param("UsbOver", "1 mm", "USB-C overhang past the Super Mini's end (EST)")
+    set_param("BtnFromEnd", "2.5 mm", "button centre from the USB-C end (EST: beside the USB-C)")
+    set_param("BtnFromSide", "2.3 mm", "button centre from a long edge (EST: beside the USB-C)")
+    set_param("PinX", "XiaoX + XiaoH - BtnFromSide", "rear pinhole x (mounting A mirrors the buttons: Erik checks which one is reset)")
+    set_param("InnerD", "max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), "
+              "MaskT + PanelT + XiaoGap + XiaoT - BackWall, 7.15 mm - SheetT - BackWall)",
+              "inside depth: as the XIAO case, never thinner than its 7.15 overall (the case grows if the Super Mini needs it)")
+    PARAMS[:] = [p for p in PARAMS if not p[0].startswith("Ant")]
+    set_param("RibHiY", "(ChinBoxTop + RibW + BattY) / 2 - RibW / 2",
+              "upper rib, halfway between the lower rib and the battery (no stock antenna on this board)")
+    set_param("RibHiX1", "CaseW - RibLowX0", "right end of the upper rib (clear of the right discs; battery wires pass right of it)")
+    PARAMS += [
+        ("McuPcbT", "1 mm", "Super Mini board thickness (EST)"),
+        ("BtnW", "3 mm", "button size across the board (EST)"),
+        ("BtnL", "4 mm", "button size along the board (EST)"),
+        ("BtnT", "2 mm", "button height above the board (EST; Erik: bigger than the XIAO's)"),
+        ("McuFront", "ShellH - MaskT - PanelT - XiaoGap", "z of the Super Mini's underside (pads, toward the front)"),
+        ("BtnBackZ", "McuFront - McuPcbT - BtnT", "z of the button tops (toward the back)"),
+        ("BtnRecess", "max(BackWall + 0.2 mm - BtnBackZ, 0 mm)",
+         "recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)"),
+    ]
+
 UNITLESS = {"PicRatio"}   # SolidCraft reads a bare number as mm unless the unit is given as ""
 for name, expr, comment in PARAMS:
     if name in UNITLESS:
@@ -399,6 +435,18 @@ if ACRYLIC:
     c("sketch.finish")
     c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="PinholeCut")
 
+    if SUPERMINI:
+        env = {"max": max, "min": min}
+        for name, expr, _ in PARAMS:
+            env[name] = eval(expr.replace(" mm", "").replace("mm", ""), {}, env)
+        if env["BtnRecess"] > 1e-9:   # buttons taller than the room behind them: a pocket in the back wall
+            c("sketch.create", plane="XY", offset="BackWall", name="ButtonRecess")
+            for x in ("XiaoX + BtnFromSide", "XiaoX + XiaoH - BtnFromSide"):
+                rect(f"{x} - BtnW / 2 - Clear", "XiaoY + BtnFromEnd - BtnL / 2 - Clear",
+                     f"{x} + BtnW / 2 + Clear", "XiaoY + BtnFromEnd + BtnL / 2 + Clear")
+            c("sketch.finish")
+            c("solid.extrude", distance="BtnRecess", direction="negative", operation="cut", targets=[SHELL], name="ButtonRecessCut")
+
     # USB-C notch through the back and bottom walls (and the ledge): the receptacle's face is
     # flush with the bottom edge and its body ends at the back face.
     c("sketch.create", plane="XY", name="UsbNotch")
@@ -432,8 +480,19 @@ if ACRYLIC:
       operation="new", name="FitPanelBox", body_name="FitPanel")
     c("solid.box", length="BattL", width="BattH", height="BattT", corner=["BattX", "BattY", "BackWall"],
       operation="new", name="FitBatteryBox", body_name="FitBattery")
-    c("solid.box", length="AntW", width="AntH", height="AntT", corner=["AntX", "AntY", "BackWall + AntFoamT"],
-      operation="new", name="FitAntennaBox", body_name="FitAntenna")
+    if SUPERMINI:
+        # The Super Mini: board (with its parts behind the panel), USB-C and both buttons, one fit body.
+        c("solid.box", length="XiaoH", width="XiaoW", height="XiaoBodyT", corner=["XiaoX", "XiaoY", "McuFront - XiaoBodyT"],
+          operation="new", name="FitMcuBoard", body_name="FitMcu")
+        c("solid.box", length="UsbW", width="UsbLen", height="XiaoT - McuPcbT",
+          corner=["UsbCX - UsbW / 2", "XiaoY - UsbOver", "McuFront - XiaoT"], operation="join", targets=["FitMcu"], name="FitMcuUsb")
+        for side, x in (("A", "XiaoX + XiaoH - BtnFromSide"), ("B", "XiaoX + BtnFromSide")):
+            c("solid.box", length="BtnW", width="BtnL", height="BtnT",
+              corner=[f"{x} - BtnW / 2", "XiaoY + BtnFromEnd - BtnL / 2", "BtnBackZ"],
+              operation="join", targets=["FitMcu"], name=f"FitMcuBtn{side}")
+    else:
+        c("solid.box", length="AntW", width="AntH", height="AntT", corner=["AntX", "AntY", "BackWall + AntFoamT"],
+          operation="new", name="FitAntennaBox", body_name="FitAntenna")
 
 elif not SQUARE:
     # Pinhole through the back wall, over one of the XIAO's buttons.
@@ -521,12 +580,12 @@ else:
 
 c("inspect.measure")
 
-out = Path(__file__).with_name("magnet_case" + ("_acrylic" if ACRYLIC else "")
+out = Path(__file__).with_name("magnet_case" + ("_acrylic" if ACRYLIC else "") + ("_supermini" if SUPERMINI else "")
                                + ("_discs" if STYLE == "discs" and not ACRYLIC else "") + ".json")
 out.write_text(json.dumps(cmds, indent=1) + "\n")
 print(f"wrote {out} ({len(cmds)} commands, {len(PARAMS)} parameters)")
 
-if ACRYLIC:
+if ACRYLIC and not SUPERMINI:   # the Super Mini case has the same sheet
     # Cut file for the sheet and the vinyl mask, seen from the back (the vinyl goes on the back,
     # so the window is mirrored left-right). Red: sheet outline (laser). Blue: mask window (vinyl).
     ins = v["SheetLip"] + v["SheetGap"]                # the sheet sits in the lip's pocket

@@ -89,6 +89,25 @@ else:
     good = fold_room >= 2.5 - 1e-6   # Erik: 2 mm was snug for the cable fold
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} room for the cable fold under the panel: {fold_room:.2f} (want 2.5 or more)")
+# Super Mini variant (build_case.py acrylic supermini): the board is modelled (FitMcu: board, USB-C and
+# buttons), so the interference probe covers it; here its USB-C must stay inside the back face (nothing
+# toward the fridge) and its buttons must leave the back wall (or the recess cut for them) at least 0.4.
+if "supermini" in script.name:
+    mcu = bodies.get("FitMcu")
+    if mcu is None:
+        ok = False
+        print("FAIL Super Mini: no FitMcu body (the board must be modelled for the fit checks)")
+    else:
+        good = mcu["min"][2] >= -1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} Super Mini back (USB-C) at z {mcu['min'][2]:.2f}, inside the back face (want 0 or more)")
+        good = mcu["min"][1] >= -1e-6 and abs(mcu["min"][1] - (env["XiaoY"] - env["UsbOver"])) < 0.01
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} USB-C face at y {mcu['min'][1]:.2f}, flush with the bottom edge")
+        skin_btn = env["BackWall"] - env.get("BtnRecess", 0.0)
+        good = skin_btn >= 0.4 - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} back wall behind the buttons: {skin_btn:.2f} (want 0.40 or more)")
 good = abs(tape - 0.15) < 1e-9   # Erik's tape: 3M 9448A, 0.15 thick
 ok &= good
 print(f"{'ok  ' if good else 'FAIL'} tape thickness {tape:g} (3M 9448A: 0.15)")

@@ -88,6 +88,42 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
   outlines are the battery and antenna).
 - **Unmeasured:** datasheet sizes as for the other versions; the connector's depth along the board (6 EST); the ribbon fold.
 
+## Super Mini variant (stand-in board, 2026-12-15)
+
+`magnet_case_acrylic_supermini.*`, `tray_acrylic_supermini.stl`, `chin_strip_acrylic_supermini.stl`. Build:
+`python3 build_case.py acrylic supermini`; check: `python3 check_acrylic_stack.py magnet_case_acrylic_supermini.json`.
+The same case as above (65.9 x 97.19 x 7.15; **the sheet and its template are unchanged**) with the
+ESP32-S3 Super Mini in the XIAO's place and orientation (mounting A: parts and buttons toward the back,
+USB-C flush with the bottom edge, rear pinhole over the reset button). The XIAO case still builds unchanged.
+
+- **Estimated until Erik measures** (each parameter's comment says EST): length `XiaoW` 23.5
+  (espboards.dev; the seller says 22.52), width `XiaoH` 18, board `McuPcbT` 1.0, board + tallest part
+  behind the panel `XiaoBodyT` 2.3, board + USB-C `XiaoT` 4.2, USB-C overhang `UsbOver` 1.0, buttons
+  3 x 4 (`BtnW`, `BtnL`), 2.0 tall above the board (`BtnT`), centred 2.5 from the USB-C end and
+  2.3 from each long edge (`BtnFromEnd`, `BtnFromSide`: beside the USB-C), and which button is reset
+  (the pinhole is over the one at `PinX`).
+- **The board is modelled** (`FitMcu`: board, USB-C, both buttons), so the interference check covers it.
+- **Buttons:** with the estimates they clear the back wall. If they stand taller than 2.2 above the
+  board, a recess is cut in the back wall over them (`BtnRecess`, built only when needed); beyond 2.8 it
+  would leave under 0.4 of wall and the check fails (a decision for Erik: a hole there, or a thicker back).
+- **Thickness:** `InnerD` never goes below the XIAO case's, so the case stays 7.15 unless the Super Mini
+  needs more; then it grows and the 7.15 check fails. A thicker board, USB-C or parts behind the
+  panel are what would do that (a 3.8 board-and-parts height makes it 7.85).
+- **No stock antenna** (it is on the board): `FitAntenna` is gone and the upper rib sits halfway between
+  the lower rib and the battery (`RibHiY`). The chin strip ends 0.1 earlier (the board is 0.2 wider).
+- **Antenna caution:** the Super Mini's antenna is at its top end, about 1.5 below the lower-right
+  magnet disc and 1 mm from the steel door. Run the RSSI test (`firmware/rssi`) with the board in
+  place on the fridge before printing; moving that disc up is one parameter (`DiscLowYR`).
+- **Checked** with solidcraft-cli 0.61: all checks pass, 0 interferences. The new checks were shown to fail on a
+  build without the board, with 3.6 tall buttons and no recess, and with a 3.8 board-and-parts height.
+- **Renders:** `render_acrylic_supermini_inside.png` (from the front, sheet hidden, panel ghosted, Super
+  Mini red, adapter green), `render_acrylic_supermini_back.png`, `render_acrylic_supermini_chin.png`.
+- Not drawn in 2D (`layout_acrylic_chin.py` is still the XIAO's).
+
+**Installing the CLI** (any Linux or Mac with Python): `pip install "solidcraft==0.61.0"`, then run
+`solidcraft` once: it downloads `solidcraft-cli` 0.61.0 to `~/.cache/solidcraft/cli/0.61.0/`. Point the
+checks at it with `CLI=~/.cache/solidcraft/cli/0.61.0/solidcraft-cli`.
+
 ## Layout v1 (full screen)
 
 Two magnet options, same everything else:
