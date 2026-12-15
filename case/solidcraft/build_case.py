@@ -292,21 +292,26 @@ if SUPERMINI:
     set_param("UsbOver", "0.98 mm", "USB-C overhang past the Super Mini's end (Erik: 23.5 - 22.52; to measure)")
     set_param("XiaoY", "max(UsbOver, ChinWall + Clear)",
               "Super Mini bottom edge: the USB-C face flush with the case's bottom edge, unless that would put the board's end within Clear of the bottom wall; then the face sits back from the edge")
-    set_param("BtnFromEnd", "8.24 mm", "button centre from the board's USB-C end (EST: generic STEP model, side by side below the USB-C)")
-    set_param("BtnFromSide", "4.49 mm", "button centre from a long edge (EST: generic STEP model)")
+    set_param("BtnFromEnd", "8.6 mm", "button centre from the board's USB-C end (EST: detailed STEP model, side by side below the USB-C)")
+    set_param("BtnFromSide", "4.7 mm", "button centre from a long edge (EST: detailed STEP model)")
     set_param("PinX", "XiaoX + XiaoH - BtnFromSide", "rear pinhole x (mounting A mirrors the buttons: Erik checks which one is reset)")
     set_param("InnerD", "max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), "
               "MaskT + PanelT + XiaoGap + XiaoT - BackWall, 7.15 mm - SheetT - BackWall)",
               "inside depth: as the XIAO case, never thinner than its 7.15 overall (the case grows if the Super Mini needs it)")
     PARAMS[:] = [p for p in PARAMS if not p[0].startswith("Ant")]
-    set_param("RibHiY", "(ChinBoxTop + RibW + BattY) / 2 - RibW / 2",
-              "upper rib, halfway between the lower rib and the battery (no stock antenna on this board)")
+    set_param("PanelY", "max(7.3 mm + Clear, max(UsbOver, ChinWall + Clear) - UsbOver + UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra",
+              "panel bottom edge: where the XIAO case has it (9.1; the sheet and template stay), higher only if the Super Mini's USB-C needs it")
+    set_param("UsbW", "8.94 mm", "Super Mini USB-C width (EST: detailed STEP model)")
+    set_param("UsbLen", "6.8 mm", "Super Mini USB-C length including the overhang (EST: detailed STEP model)")
+    set_param("MpuW", "15.7 mm", "MPU board width (Erik measured 20.2 x 15.7); it lies between the ribs (Erik)", after="RibLowY")
+    set_param("RibHiY", "RibLowY + RibW + MpuW + 2 * Clear",
+              "upper rib: just far enough above the lower rib for the MPU board between them (no stock antenna on this board)")
     set_param("RibHiX1", "CaseW - RibLowX0", "right end of the upper rib (clear of the right discs; battery wires pass right of it)")
     PARAMS += [
         ("McuPcbT", "1 mm", "Super Mini board thickness (EST)"),
-        ("BtnW", "2.75 mm", "button size across the board (EST: generic STEP model)"),
-        ("BtnL", "2.25 mm", "button size along the board (EST: generic STEP model)"),
-        ("BtnT", "1.9 mm", "button height above the board (EST: generic STEP model 1.905; Erik: bigger than the XIAO's)"),
+        ("BtnW", "4 mm", "button size across the board (EST: detailed STEP model)"),
+        ("BtnL", "2.4 mm", "button size along the board (EST: detailed STEP model)"),
+        ("BtnT", "1.55 mm", "button height above the board (EST: detailed STEP model 1.544)"),
         ("McuFront", "ShellH - MaskT - PanelT - XiaoGap", "z of the Super Mini's underside (pads, toward the front)"),
         ("BtnBackZ", "McuFront - McuPcbT - BtnT", "z of the button tops (toward the back)"),
         ("BtnRecess", "max(BackWall + 0.2 mm - BtnBackZ, 0 mm)",

@@ -107,6 +107,15 @@ if "supermini" in script.name:
         good = env["XiaoY"] >= env["ChinWall"] + env["Clear"] - 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} board end {env['XiaoY']:.2f} from the bottom edge, clear of the {env['ChinWall']:g} wall")
+        # Erik: the MPU board goes in the middle, between the two foam ribs, with Clear each side.
+        strip = env["RibHiY"] - env["RibLowY"] - env["RibW"]
+        need = env.get("MpuW", 15.7) + 2 * env["Clear"]
+        good = strip >= need - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} strip between the ribs for the MPU board: {strip:.2f} (want {need:.2f} or more)")
+        good = abs(env["PanelY"] - 9.1) < 1e-6   # Erik's chin: the sheet and its template stay as cut
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} panel's bottom edge at {env['PanelY']:.2f} (want 9.10, as the XIAO case)")
         skin_btn = env["BackWall"] - env.get("BtnRecess", 0.0)
         good = skin_btn >= 0.4 - 1e-6
         ok &= good

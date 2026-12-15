@@ -101,15 +101,20 @@ USB-C flush with the bottom edge, rear pinhole over the reset button). The XIAO 
   of the 1.0 bottom wall (`XiaoY` 1.30) and the **USB-C face is 0.32 inside the bottom edge** (the check allows
   0 to 0.5; a plug still seats). The USB-C notch follows it.
 - **Estimated until Erik measures** (each parameter's comment says EST): width `XiaoH` 18, board `McuPcbT` 1.0, board + tallest part
-  behind the panel `XiaoBodyT` 2.3, board + USB-C `XiaoT` 4.2. Buttons from a generic STEP model of the
-  board (Erik, 2026-12-15; a simplified hobbyist model, not committed): 2.75 x 2.25 (`BtnW`, `BtnL`),
-  1.9 above the board (`BtnT`), side by side below the USB-C, centred 8.24 from the board's USB-C end and
-  4.49 from each long edge (`BtnFromEnd`, `BtnFromSide`), so the pinhole is about 9.5 up from the bottom
-  edge, behind the panel's bottom edge. Still unknown: which button is reset (the pinhole is over the one
-  at `PinX`).
-- **That STEP model disagrees on size:** board 18.03 x 23.72 x 1.27, USB-C 1.68 past the board (25.4
-  overall), board + USB-C 4.445, chip 2.54. With all of those the case grows to 7.20 (the USB-C sets it);
-  with the same layout and a 1.0 board it fits at 7.15. Erik's measurements decide.
+  behind the panel `XiaoBodyT` 2.3, board + USB-C `XiaoT` 4.2. Buttons and USB-C from a detailed STEP
+  model of the board (Erik, 2026-12-15; not committed): buttons 4.0 across x 2.4 along (`BtnW`, `BtnL`),
+  1.55 above the board (`BtnT`), side by side below the USB-C, centred 8.6 from the board's USB-C end and
+  4.7 from each long edge (`BtnFromEnd`, `BtnFromSide`), so the pinhole is about 9.9 up from the bottom
+  edge, behind the panel's bottom edge; USB-C 8.94 wide (`UsbW`), 6.8 long with its overhang (`UsbLen`).
+  Still unknown: which button is reset (the pinhole is over the one at `PinX`).
+- **The thickness waits on one measurement**, board underside to USB-C top (`XiaoT`). The detailed model
+  has a 1.6 board, 23.5 long, with a mid-mount USB-C 1.05 past its end and 4.92 tall from the board's
+  underside: the case would be **7.67**. With a 1.2 board, 7.27; with 1.0, 7.15. Nothing collides in any of them.
+- **Panel position kept:** `PanelY` stays 9.1 (the XIAO case's), so the sheet and template are unchanged
+  whatever the Super Mini's USB-C length; it rises only if the USB-C needs it.
+- **MPU bay (Erik):** the MPU board lies in the middle, between the two foam ribs. The upper rib sits
+  `MpuW` (15.7, measured) + 2 x 0.3 above the lower one (`RibHiY`), so the strip between them is 16.3.
+  The MPU itself is not modelled yet (waits for Erik's placement).
 - **The board is modelled** (`FitMcu`: board, USB-C, both buttons), so the interference check covers it.
 - **Buttons:** with the estimates they clear the back wall. If they stand taller than 2.2 above the
   board, a recess is cut in the back wall over them (`BtnRecess`, built only when needed); beyond 2.8 it
@@ -117,14 +122,14 @@ USB-C flush with the bottom edge, rear pinhole over the reset button). The XIAO 
 - **Thickness:** `InnerD` never goes below the XIAO case's, so the case stays 7.15 unless the Super Mini
   needs more; then it grows and the 7.15 check fails. A thicker board, USB-C or parts behind the
   panel are what would do that (a 3.8 board-and-parts height makes it 7.85).
-- **No stock antenna** (it is on the board): `FitAntenna` is gone and the upper rib sits halfway between
-  the lower rib and the battery (`RibHiY`). The chin strip ends 0.1 earlier (the board is 0.2 wider).
+- **No stock antenna** (it is on the board): `FitAntenna` is gone. The chin strip ends 0.1 earlier (the board is 0.2 wider).
 - **Antenna caution:** the Super Mini's antenna is at its top end, about 1.5 below the lower-right
   magnet disc and 1 mm from the steel door. Run the RSSI test (`firmware/rssi`) with the board in
   place on the fridge before printing; moving that disc up is one parameter (`DiscLowYR`).
 - **Checked** with solidcraft-cli 0.61: all checks pass, 0 interferences. The new checks were shown to fail on a
   build without the board, with 3.6 tall buttons and no recess, with a 3.8 board-and-parts height, and with
-  the USB-C face flush (the board's end then touches the bottom wall).
+  the USB-C face flush (the board's end then touches the bottom wall); the MPU strip and panel-position
+  checks failed on the build before the rib moved.
 - **Renders:** `render_acrylic_supermini_inside.png` (from the front, sheet hidden, panel ghosted, Super
   Mini red, adapter green), `render_acrylic_supermini_back.png`, `render_acrylic_supermini_chin.png`.
 - Not drawn in 2D (`layout_acrylic_chin.py` is still the XIAO's).

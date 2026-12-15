@@ -123,32 +123,32 @@
   "command": "parameters.add",
   "params": {
    "name": "UsbW",
-   "expression": "8.9 mm",
-   "comment": "USB-C receptacle width"
+   "expression": "8.94 mm",
+   "comment": "Super Mini USB-C width (EST: detailed STEP model)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "UsbLen",
-   "expression": "7.3 mm",
-   "comment": "USB-C receptacle length including the overhang"
+   "expression": "6.8 mm",
+   "comment": "Super Mini USB-C length including the overhang (EST: detailed STEP model)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "BtnFromEnd",
-   "expression": "8.24 mm",
-   "comment": "button centre from the board's USB-C end (EST: generic STEP model, side by side below the USB-C)"
+   "expression": "8.6 mm",
+   "comment": "button centre from the board's USB-C end (EST: detailed STEP model, side by side below the USB-C)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "BtnFromSide",
-   "expression": "4.49 mm",
-   "comment": "button centre from a long edge (EST: generic STEP model)"
+   "expression": "4.7 mm",
+   "comment": "button centre from a long edge (EST: detailed STEP model)"
   }
  },
  {
@@ -356,8 +356,8 @@
   "command": "parameters.add",
   "params": {
    "name": "PanelY",
-   "expression": "max(UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra",
-   "comment": "panel bottom edge: above the USB-C body, plus ChinExtra"
+   "expression": "max(7.3 mm + Clear, max(UsbOver, ChinWall + Clear) - UsbOver + UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra",
+   "comment": "panel bottom edge: where the XIAO case has it (9.1; the sheet and template stay), higher only if the Super Mini's USB-C needs it"
   }
  },
  {
@@ -779,6 +779,14 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "MpuW",
+   "expression": "15.7 mm",
+   "comment": "MPU board width (Erik measured 20.2 x 15.7); it lies between the ribs (Erik)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "RibHiX0",
    "expression": "RibLowX0",
    "comment": "left end of the upper rib"
@@ -796,8 +804,8 @@
   "command": "parameters.add",
   "params": {
    "name": "RibHiY",
-   "expression": "(ChinBoxTop + RibW + BattY) / 2 - RibW / 2",
-   "comment": "upper rib, halfway between the lower rib and the battery (no stock antenna on this board)"
+   "expression": "RibLowY + RibW + MpuW + 2 * Clear",
+   "comment": "upper rib: just far enough above the lower rib for the MPU board between them (no stock antenna on this board)"
   }
  },
  {
@@ -812,24 +820,24 @@
   "command": "parameters.add",
   "params": {
    "name": "BtnW",
-   "expression": "2.75 mm",
-   "comment": "button size across the board (EST: generic STEP model)"
+   "expression": "4 mm",
+   "comment": "button size across the board (EST: detailed STEP model)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "BtnL",
-   "expression": "2.25 mm",
-   "comment": "button size along the board (EST: generic STEP model)"
+   "expression": "2.4 mm",
+   "comment": "button size along the board (EST: detailed STEP model)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "BtnT",
-   "expression": "1.9 mm",
-   "comment": "button height above the board (EST: generic STEP model 1.905; Erik: bigger than the XIAO's)"
+   "expression": "1.55 mm",
+   "comment": "button height above the board (EST: detailed STEP model 1.544)"
   }
  },
  {
@@ -1765,7 +1773,7 @@
      0
     ],
     [
-     62.15000000000001,
+     62.160000000000004,
      0,
      0
     ]
@@ -1820,7 +1828,7 @@
      7.15
     ],
     [
-     62.15000000000001,
+     62.160000000000004,
      0,
      7.15
     ]
