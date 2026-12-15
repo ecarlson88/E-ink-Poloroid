@@ -1,7 +1,7 @@
 # Bench bring-up (Task 1)
 
 `bench.ino` is a serial menu for testing the panel on the bench. Board: XIAO_ESP32S3, PSRAM "OPI PSRAM",
-Arduino-ESP32 4.0.0 or later. Open the Serial Monitor at 115200 and send one letter (the list is at the
+Arduino-ESP32 4.0.0 or later. For the ESP32-S3 Super Mini see [its section](#esp32-s3-super-mini) below. Open the Serial Monitor at 115200 and send one letter (the list is at the
 top of `bench.ino`). Record what you see in `RESULTS.md`.
 
 ## Wiring (by D number)
@@ -46,3 +46,56 @@ silkscreen on the XIAO's underside, USB-C to the left: top row **D0 D1 D2 D3 D4 
 
 Unconfirmed until the bench says so: the pin map itself (Task 1 checks it), and shake on D6/D7, which
 double as the serial port pins (the chip's start-up messages toggle D6 briefly at power-on).
+
+## ESP32-S3 Super Mini
+
+The stand-in board while a new XIAO is on order (ledger, 2026-12-15). Its chip is the
+ESP32-S3FH4R2 (4 MB flash, 2 MB quad PSRAM; read the marking on the chip). Its charger is a TP4054
+(100 mA, from the seller's schematic) feeding the **B+ / B−** pads on the back.
+
+**Arduino IDE board settings:** board **ESP32S3 Dev Module**; PSRAM **QSPI PSRAM**; Flash Size
+**4MB (32Mb)**; Partition Scheme **Minimal SPIFFS (1.9MB APP with OTA/128KB SPIFFS)** (the magnet
+sketch is 1.43 MB, too big for the default 1.2 MB slot); USB CDC On Boot **Enabled** (else the
+Serial Monitor stays silent). If it will not upload, hold BOOT while plugging in USB.
+
+The pin map is the same as the XIAO's by GPIO number, and the Super Mini's edge silkscreen prints
+those numbers, so every wire goes to an edge pin (none to the small pads in the middle):
+
+| What | XIAO pin | Super Mini pin (silkscreen) |
+|---|---|---|
+| Adapter BUSY | D4 | **5** |
+| Adapter RES | D3 | **4** |
+| Adapter DC | D2 | **3** |
+| Adapter CS | D1 | **2** |
+| Adapter SCLK | D8 | **7** |
+| Adapter SDI | D10 | **9** |
+| Battery sense (middle of the 2 × 1 MΩ divider from B+ to GND) | D0 | **1** |
+| MPU SDA | D6 | **TX** |
+| MPU SCL | D7 | **RX** |
+| MPU INT | D9 | **8** |
+| Not used (dropped edge button) | D5 | 6: leave unconnected |
+| 3V3 / GND | 3V3 / GND | **3V3** / **GND** |
+| Battery + / − | BAT + / BAT − pads | **B+ / B−** pads on the back |
+
+Before soldering the battery:
+
+- **Check the pads' polarity with a meter.** In the seller's picture both pads look labelled "B+".
+  With USB plugged in and no battery, the + pad reads about 4.2 V against GND (the charger's
+  output; it may jump about); the − pad reads 0 V and beeps to GND.
+- **Leave the BOOST jumper open.** Open charges at 100 mA (fine for the 303450, about 5 to 6 hours
+  from empty). The schematic puts 1.5 kΩ beside the 10 kΩ when it is bridged, which asks the TP4054 for
+  far more than the battery's 250 mA limit.
+- Tape or glue the battery leads to the board before handling it, so no pull reaches the pads.
+
+Unknowns to measure (rows in `RESULTS.md`):
+
+- **Sleep current.** The seller says about 43 µA. The board's WS2812 RGB LED sits on 3V3 all the
+  time and such LEDs typically draw a few hundred µA to 1 mA even when dark; if the sleep current
+  is high, removing that LED is the first thing to try. The red LED is driven by GPIO48 (through
+  1 kΩ), so it is off while the chip sleeps.
+- **Lowest battery voltage that still runs Wi-Fi.** The schematic does not show how B+ reaches
+  the 3.3 V regulator (the seller says B+ takes 3.3 to 6 V) or which regulator it is. Run the
+  magnet from a bench supply on B+ and lower it until a Wi-Fi join browns out; if that is near
+  `LOW_BATTERY_MV` (3500), the low-battery warning must rise.
+- **Wi-Fi at the fridge.** The antenna is on the board (some units ship with it soldered on
+  backwards, says espboards.dev); `firmware/rssi` shows the signal where the magnet will sit.

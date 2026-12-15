@@ -39,7 +39,7 @@ static bool epd_begin(void)
 
     spi_bus_config_t bus = {};
     bus.mosi_io_num = PIN_EPD_MOSI;
-    bus.miso_io_num = -1;                   /* D9 is the board's default MISO: leave it free */
+    bus.miso_io_num = -1;                   /* GPIO8 (XIAO D9) is the default MISO: leave it free */
     bus.sclk_io_num = PIN_EPD_SCK;
     bus.quadwp_io_num = -1;
     bus.quadhd_io_num = -1;

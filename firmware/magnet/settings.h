@@ -58,21 +58,25 @@
 /* ---- Hardware code (epd.cpp, net.cpp, battery.cpp, setup_portal.cpp, magnet.ino) ----
  * Unused by the PC tests. Values marked "unconfirmed" are checked in Task 1. */
 
-/* Pin map from the plan, checked against the XIAO_ESP32S3 variant in Arduino-ESP32 4.0.0
- * (pins_arduino.h): D1=GPIO2, D2=GPIO3, D3=GPIO4, D4=GPIO5, D5=GPIO6, D8=GPIO7, D9=GPIO8,
- * D10=GPIO9, D0=GPIO1. D9 is also the board's default SPI MISO, so the panel's SPI bus is
- * started with no MISO pin. */
-#define PIN_EPD_MOSI D10
-#define PIN_EPD_SCK  D8
-#define PIN_EPD_CS   D1
-#define PIN_EPD_DC   D2
-#define PIN_EPD_RST  D3
-#define PIN_EPD_BUSY D4
-#define PIN_BATTERY  D0
-#define PIN_BUTTON   D5
-#define PIN_MPU_INT  D9
-#define PIN_MPU_SDA  D6   /* GPIO43, also UART0 TX: the ROM boot log toggles it (Task 8 Step 3) */
-#define PIN_MPU_SCL  D7   /* GPIO44, UART0 RX */
+/* Pin map from the plan, as GPIO numbers so it builds for either board with the same wiring
+ * by GPIO (Ruling, ledger 2026-12-15):
+ *   XIAO ESP32-S3 (board XIAO_ESP32S3, "OPI PSRAM"): the D names in the comments, checked
+ *     against its pins_arduino.h in Arduino-ESP32 4.0.0.
+ *   ESP32-S3 Super Mini (board "ESP32S3 Dev Module", PSRAM "QSPI PSRAM", flash 4MB, partition
+ *     "Minimal SPIFFS" since the sketch outgrows the default 1.2 MB app slot, USB CDC On Boot
+ *     enabled): its edge silkscreen prints the GPIO number (1 to 13, TX = 43, RX = 44).
+ * GPIO8 is the XIAO's default SPI MISO, so the panel's SPI bus is started with no MISO pin. */
+#define PIN_EPD_MOSI 9    /* XIAO D10 */
+#define PIN_EPD_SCK  7    /* XIAO D8 */
+#define PIN_EPD_CS   2    /* XIAO D1 */
+#define PIN_EPD_DC   3    /* XIAO D2 (a strapping pin, JTAG select; output only after boot) */
+#define PIN_EPD_RST  4    /* XIAO D3 */
+#define PIN_EPD_BUSY 5    /* XIAO D4 */
+#define PIN_BATTERY  1    /* XIAO D0; ADC1 (ADC2 is unusable with Wi-Fi on) */
+#define PIN_BUTTON   6    /* XIAO D5 (unwired: HAS_EDGE_BUTTON 0) */
+#define PIN_MPU_INT  8    /* XIAO D9; an RTC pin, so it can wake from deep sleep */
+#define PIN_MPU_SDA  43   /* XIAO D6, Super Mini TX: UART0 TX, the ROM boot log toggles it (Task 8 Step 3) */
+#define PIN_MPU_SCL  44   /* XIAO D7, Super Mini RX: UART0 RX */
 
 /* Panel SPI clock. Good Display's sample uses 2 MHz; Task 1 Step 5 tries 10 MHz. */
 #ifndef EPD_SPI_HZ

@@ -1,5 +1,6 @@
 /* Bench bring-up for the panel (Task 1 Steps 3 to 7). Board: XIAO_ESP32S3, PSRAM "OPI PSRAM",
- * Arduino-ESP32 4.0.0 or later. Open the Serial Monitor at 115200 and send one letter:
+ * or for the ESP32-S3 Super Mini "ESP32S3 Dev Module", PSRAM "QSPI PSRAM", flash 4MB, partition
+ * "Minimal SPIFFS", USB CDC On Boot enabled; Arduino-ESP32 4.0.0 or later. Open the Serial Monitor at 115200 and send one letter:
  *
  *   c  corner test frame (Step 4: orientation and nibble order; see tools/make_test_frames.py)
  *   t  the corner frame re-sent as 480 lines of 720 along the long side (the bench finding),
@@ -25,7 +26,8 @@
 
 #include "test_frames.h"
 
-static const int PIN_MOSI = D10, PIN_SCK = D8, PIN_CS = D1, PIN_DC = D2, PIN_RST = D3, PIN_BUSY = D4;
+/* GPIO numbers, as firmware/magnet/settings.h: XIAO D10 D8 D1 D2 D3 D4; the Super Mini prints them. */
+static const int PIN_MOSI = 9, PIN_SCK = 7, PIN_CS = 2, PIN_DC = 3, PIN_RST = 4, PIN_BUSY = 5;
 static const size_t FRAME_BYTES = 172800;
 static const size_t CHUNK = 4092;
 static const uint32_t CLOCKS[] = {2000000, 4000000, 8000000, 10000000};
@@ -44,7 +46,7 @@ static void spi_setup(void)
     else {
         spi_bus_config_t bus = {};
         bus.mosi_io_num = PIN_MOSI;
-        bus.miso_io_num = -1;                /* D9 is the default MISO: keep it free for the MPU */
+        bus.miso_io_num = -1;                /* GPIO8 is the XIAO default MISO: keep it free for the MPU */
         bus.sclk_io_num = PIN_SCK;
         bus.quadwp_io_num = -1;
         bus.quadhd_io_num = -1;

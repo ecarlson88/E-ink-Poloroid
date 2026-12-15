@@ -28,5 +28,9 @@ look like are `corner_frame.png` and `swatch_frame.png` next to this file.
 |---|---|
 | Awake time for one daily wake (s), supply current during it | |
 | Battery reading vs multimeter at three charge levels; sag after Wi-Fi | |
+| Super Mini: chip marking (ESP32-S3FH4R2?); B+ pad voltage with USB in and no battery | |
+| Super Mini: deep-sleep current, board alone; with the WS2812 removed if it is high | |
+| Super Mini: lowest B+ voltage at which a Wi-Fi join still works (bench supply) | |
+| Super Mini: RSSI at the fridge (`firmware/rssi`), against the XIAO's | |
 | Sleep current with and without the RTC peripherals powered (edge button) | |
 | Final overall case thickness | |
