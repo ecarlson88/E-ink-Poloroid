@@ -194,6 +194,31 @@ if "supermini" in script.name:
                      [env["PinX"] + (env["TabW"] / 2 + env["SlotW"] / 2) * 0.7071, env["TabFreeY"] + env["TabW"] / 2 - (env["TabW"] / 2 + env["SlotW"] / 2) * 0.7071, env["BackWall"] / 2]),
                     ("hinge relief", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2 - env.get("ReliefD", 0) / 2 + 0.05,
                                                  env["TabFreeY"] + env["TabL"], env["BackWall"] / 2])]
+        # Wire grooves along both pin rows (Erik): as deep as the adapter's pocket, 0.4 or more of wall under them,
+        # the wall-side one clear of the flap's hinge.
+        if "GrooveD" in env:
+            skin = env["BackWall"] - env["GrooveD"]
+            good = skin >= 0.4 - 1e-6 and abs(env["GrooveD"] - env["AdPocket"]) < 1e-9
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} wire grooves {env['GrooveD']:.2f} deep (the adapter pocket's), {skin:.2f} of wall under them (want 0.40 or more)")
+            web = env["GrooveWallY0"] - (env["TabFreeY"] + env["TabL"] + env["ReliefD"] / 2)
+            good = web >= 0.5 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} wall-side groove {web:.2f} above the flap's hinge reliefs (want 0.50 or more)")
+            zin, zfloor = env["BackWall"] - env["GrooveD"] / 2, env["BackWall"] - env["GrooveD"] - 0.05
+            xin = env["XiaoX"] + env["PinRow"]
+            xw = env["XiaoX"] + env["XiaoH"] - env["PinRow"]
+            for n, y in (("pin 2", env["XiaoY"] + 1.2 + 3 * 2.54), ("pin 7", env["XiaoY"] + 1.2 + 8 * 2.54)):
+                rib_pts += [(f"adapter-side groove at {n}", "outside", [xin, y, zin]),
+                            (f"floor under the adapter-side groove at {n}", "inside", [xin, y, zfloor])]
+            y8 = env["XiaoY"] + 1.2 + 8 * 2.54
+            rib_pts += [("wall-side groove at pin 8", "outside", [xw, y8, zin]),
+                        ("floor under the wall-side groove at pin 8", "inside", [xw, y8, zfloor]),
+                        ("back wall beside the flap's hinge (no groove)", "inside",
+                         [xw, env["TabFreeY"] + env["TabL"] - 2, zin])]
+        else:
+            ok = False
+            print("FAIL Super Mini: no wire grooves (GrooveD)")
         if nub:
             rib_pts += [("nub, 0.05 below its top", "inside", [env["PinX"], env["PinY"], env["BackWall"] + nub - 0.05]),
                         ("nub, 0.05 above its top", "outside", [env["PinX"], env["PinY"], env["BackWall"] + nub + 0.05])]

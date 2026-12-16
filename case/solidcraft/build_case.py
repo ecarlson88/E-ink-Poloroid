@@ -338,6 +338,16 @@ if SUPERMINI:
         ("ReliefD", "1.2 mm", "round reliefs at the hinge ends of the side slots (spread the bending stress)"),
         ("NubW", "1.5 mm", "nub on the tab's inside, over the reset button (square)"),
         ("NubGap", "0.3 mm", "nub to button gap at rest, so the flush tab never presses it"),
+        # Wire grooves (Erik): the wires reach the pins from the parts side, so the back wall is thinned along
+        # both pin rows, as deep as the adapter's pocket. The wall-side groove stops above the flap's hinge.
+        ("PinRow", "1.38 mm", "pin-hole centres from the board's long edges (rows 15.24 apart; EST)"),
+        ("GrooveD", "AdPocket", "depth of the wire grooves in the back wall (Erik: as deep as the adapter's pocket)"),
+        ("GrooveInX0", "XiaoX - 1 mm", "adapter-side groove: left edge (wires arrive from the left)"),
+        ("GrooveInX1", "XiaoX + PinRow + 1 mm", "adapter-side groove: right edge, 1 past the hole centres"),
+        ("GrooveInY0", "XiaoY + 5 mm", "adapter-side groove: bottom, below pin 1"),
+        ("GrooveY1", "XiaoY + XiaoW + Clear", "top of both grooves: the board's top end"),
+        ("GrooveWallX0", "XiaoX + XiaoH - PinRow - 2.6 mm", "wall-side groove: left edge (MPU wires arrive across the board)"),
+        ("GrooveWallY0", "TabFreeY + TabL + ReliefD / 2 + 0.6 mm", "wall-side groove: bottom, 0.6 above the flap's hinge reliefs"),
         ("NubH", "max(BtnBackZ - BackWall - NubGap, 0 mm)",
          "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"),
     ]
@@ -490,6 +500,12 @@ if ACRYLIC:
             rect("PinX - NubW / 2", "PinY - NubW / 2", "PinX + NubW / 2", "PinY + NubW / 2")
             c("sketch.finish")
             c("solid.extrude", distance="NubH", operation="join", targets=[SHELL], name="ResetNubJoin")
+        # Wire grooves along both pin rows (Erik): the wires reach the pins from the parts side.
+        c("sketch.create", plane="XY", offset="BackWall", name="WireGrooves")
+        rect("GrooveInX0", "GrooveInY0", "GrooveInX1", "GrooveY1")
+        rect("GrooveWallX0", "GrooveWallY0", "CaseW - Wall", "GrooveY1")
+        c("sketch.finish")
+        c("solid.extrude", distance="GrooveD", direction="negative", operation="cut", targets=[SHELL], name="WireGrooveCut")
     else:
         # Rear pinhole over the XIAO's reset button (mounting A: the buttons face the back).
         c("sketch.create", plane="XY", name="Pinhole")
