@@ -104,12 +104,14 @@ USB-C at the bottom edge, a flexing reset tab in the back over the reset button)
   the one against the side wall in mounting A, which is where the flap is; BOOT is on the TX edge.
 - **Pin columns (Erik's photos):** seen from the case's front (USB-C down), the column facing the adapter
   reads TX, RX, 1, 2 ... 7 from the bottom up; the column against the side wall reads 5V, GND, 3V3, 13 ... 8.
-- **Underside parts (Erik: about 0.5 tall; places EST from his photo):** a group by the B+/B− pads, below the
-  panel, and two parts by the back's pads 47/48, partly behind the panel (`UnderT`, `UnderA*`, `UnderB*`,
+- **Underside parts (Erik: about 0.5 tall):** a group by the B+/B− pads, below the panel (place EST from his
+  photo), and two parts by the back's pads 47/48, 8 to 10 from the board's USB-C end (Erik measured), behind the panel (`UnderT`, `UnderA*`, `UnderB*`,
   modelled in `FitMcu`). They leave 0.15 to the model's 1.0 panel (0.25 to the real 0.9 one); the check
   wants 0.1 or more. Solder joints on the underside behind the panel must stay as low (flush-cut).
+- **USB-C shell** 7.3 long, face to back end (`UsbLen`, Erik): the notch and the flap's free end end 7.6 up;
+  the reset button sits 1.7 in from the flap's tip. The panel stays at 9.1.
 - **Still estimated:** board + its tallest part other than the buttons and USB-C `XiaoBodyT` 2.3; USB-C 8.94
-  wide (`UsbW`) and 6.8 long with its overhang (`UsbLen`; it sets the notch and the flap's free end).
+  wide (`UsbW`).
 - **Thickness:** 7.15 holds; the USB-C (4.4) now sets it exactly (its back flush with the back face).
 - **Reset flap in place of the pinhole (Erik):** a U slot (`SlotW` 0.6) through the back wall frees a tab
   (`TabW` 5 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button, with round reliefs

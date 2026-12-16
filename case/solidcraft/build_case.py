@@ -302,7 +302,7 @@ if SUPERMINI:
     set_param("PanelY", "max(7.3 mm + Clear, max(UsbOver, ChinWall + Clear) - UsbOver + UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra",
               "panel bottom edge: where the XIAO case has it (9.1; the sheet and template stay), higher only if the Super Mini's USB-C needs it")
     set_param("UsbW", "8.94 mm", "Super Mini USB-C width (EST: detailed STEP model)")
-    set_param("UsbLen", "6.8 mm", "Super Mini USB-C length including the overhang (EST: detailed STEP model)")
+    set_param("UsbLen", "7.3 mm", "Super Mini USB-C shell length, face to back end (Erik measured)")
     set_param("MpuW", "15.7 mm", "MPU board width (Erik measured 20.2 x 15.7); it lies between the ribs (Erik)", after="RibLowY")
     set_param("RibHiY", "RibLowY + RibW + MpuW + 2 * Clear",
               "upper rib: just far enough above the lower rib for the MPU board between them (no stock antenna on this board)")
@@ -322,8 +322,8 @@ if SUPERMINI:
         ("UnderAY1", "5.8 mm", "underside parts by B+/B-: y end (EST, photo); below the panel"),
         ("UnderBX0", "10.2 mm", "two underside parts by pads 47/48: x from the 5V/GND edge (EST, photo)"),
         ("UnderBX1", "11.9 mm", "two underside parts by pads 47/48: x end (EST, photo)"),
-        ("UnderBY0", "7.2 mm", "two underside parts by pads 47/48: y from the USB-C end (EST, photo)"),
-        ("UnderBY1", "8.9 mm", "two underside parts by pads 47/48: y end (EST, photo); partly behind the panel"),
+        ("UnderBY0", "8 mm", "two underside parts by pads 47/48: y from the board's USB-C end (Erik measured)"),
+        ("UnderBY1", "10 mm", "two underside parts by pads 47/48: y end (Erik measured); partly behind the panel"),
         ("BtnBackZ", "McuFront - McuPcbT - BtnT", "z of the button tops (toward the back)"),
         ("BtnRecess", "max(BackWall + 0.2 mm - BtnBackZ, 0 mm)",
          "recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)"),

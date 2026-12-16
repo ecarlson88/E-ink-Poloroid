@@ -131,8 +131,8 @@
   "command": "parameters.add",
   "params": {
    "name": "UsbLen",
-   "expression": "6.8 mm",
-   "comment": "Super Mini USB-C length including the overhang (EST: detailed STEP model)"
+   "expression": "7.3 mm",
+   "comment": "Super Mini USB-C shell length, face to back end (Erik measured)"
   }
  },
  {
@@ -908,16 +908,16 @@
   "command": "parameters.add",
   "params": {
    "name": "UnderBY0",
-   "expression": "7.2 mm",
-   "comment": "two underside parts by pads 47/48: y from the USB-C end (EST, photo)"
+   "expression": "8 mm",
+   "comment": "two underside parts by pads 47/48: y from the board's USB-C end (Erik measured)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "UnderBY1",
-   "expression": "8.9 mm",
-   "comment": "two underside parts by pads 47/48: y end (EST, photo); partly behind the panel"
+   "expression": "10 mm",
+   "comment": "two underside parts by pads 47/48: y end (Erik measured); partly behind the panel"
   }
  },
  {
