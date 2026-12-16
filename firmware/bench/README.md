@@ -63,3 +63,23 @@ Unknowns to measure (rows in `RESULTS.md`):
   `LOW_BATTERY_MV` (3500), the low-battery warning must rise.
 - **Wi-Fi at the fridge.** The antenna is on the board (some units ship with it soldered on
   backwards, says espboards.dev); `firmware/rssi` shows the signal where the magnet will sit.
+
+## Measuring the Super Mini's sleep current
+
+Use `firmware/sleeptest/sleeptest.ino`: it needs no serial input, waits 15 s after boot, then deep-sleeps
+for good (reset or power-cycle to run it again). Flash it over USB first.
+
+1. **Unplug USB.** With USB in, the charger feeds the battery and the reading means nothing.
+2. Put the meter **in series in the battery + lead** (break the lead; meter COM toward the board, the
+   µA/mA input toward the battery's +), on its **µA or mA range**, with the leads in the matching jacks.
+3. **Clip a jumper across the meter's two leads** before connecting the battery. Boot draws tens of mA;
+   through the µA range's shunt that would drop the voltage and reset the board in a loop.
+4. Connect the battery. The board boots through the jumper. Within the 15 s, or after it (it is asleep
+   by then), **remove the jumper**: the meter now carries the current. Do not switch ranges with the
+   board running: most meters open the circuit for a moment and the board reboots.
+5. Read the value after it settles (a few seconds). Under ~100 µA: fine. Around 0.5 mA or more: the
+   WS2812 (the white "48" part by pin 10) is the likely cause; it can be removed.
+
+Record it in `RESULTS.md` (Super Mini: deep-sleep current). The board's LDO, the charger chip and the
+LED all count; this is what the battery really sees.
+
