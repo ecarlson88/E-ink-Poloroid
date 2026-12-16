@@ -132,7 +132,19 @@ USB-C at the bottom edge, a flexing reset tab in the back over the reset button)
 - **MPU bay (Erik):** the MPU board lies in the middle, between the two foam ribs. The upper rib sits
   `MpuW` (15.7, measured) + 2 x 0.3 above the lower one (`RibHiY`), so the strip between them is 16.3.
   The MPU itself is not modelled yet (waits for Erik's placement).
-- **The board is modelled** (`FitMcu`: board, USB-C, both buttons), so the interference check covers it.
+- **The board is modelled** (`FitMcu`: board, USB-C, both buttons, underside parts), so the interference check covers it.
+- **Wire grooves (Erik):** the wires reach the pins from the board's parts side (about 2.2 of room to the
+  back wall there), so the back wall is thinned along both pin rows, as deep as the adapter's pocket
+  (`GrooveD` = `AdPocket`, 0.45; 0.55 of wall left): along the adapter-side row from below pin 1 to the
+  board's top end, 1 past the hole centres (`PinRow` 1.38 EST) and 1 beyond the board's edge, where the
+  adapter's wires arrive; and at the wall-side row's top end (pins 9 and 8, where the MPU's wires arrive across
+  the board), stopping 0.6 above the flap's hinge reliefs so the tab keeps the full wall. Render:
+  `render_acrylic_supermini_grooves.png` (board ghosted).
+- **Wire route:** the adapter's wires leave its pads toward its middle, over the strip with the pad labels
+  (about 5 wide beside the inductor), up the adapter's header end and straight along the 3.5 channel between
+  the adapter's top edge (21.8) and the lower rib (25.3), behind the panel (4 of depth), to the board's top
+  end and down its adapter-side row. Across the adapter's face they would meet the inductor and the
+  ribbon connector, and the ribbon's fold beyond it; below it is the chin wall.
 - **Buttons:** with the estimates they clear the back wall. If they stand taller than 2.2 above the
   board, a recess is cut in the back wall over them (`BtnRecess`, built only when needed); beyond 2.8 it
   would leave under 0.4 of wall and the check fails (a decision for Erik: a hole there, or a thicker back).
