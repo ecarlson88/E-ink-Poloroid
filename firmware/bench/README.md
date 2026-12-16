@@ -30,9 +30,12 @@ silkscreen on the XIAO's underside, USB-C to the left: top row **D0 D1 D2 D3 D4 
 |---|---|
 | Battery + | **BAT +** pad (underside) |
 | Battery − | **BAT −** pad (underside, nearer the USB-C) |
-| Battery sense | **D0**: two 1 MΩ resistors in series from BAT + to GND, the middle to D0 |
+| Battery sense | **D0**: two 1 MΩ resistors in series from battery + to battery −, the middle to D0 (put them at the battery's own leads, so one thin wire runs to the board; Erik, 2026-12-16) |
 
 ### MPU6050 (only if shake is fitted)
+
+Erik's board (GY-521 style) has one row: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT. XDA, XCL and AD0 stay
+unconnected (AD0 open gives address 0x68).
 
 | MPU6050 pin | XIAO pin |
 |---|---|
@@ -69,7 +72,7 @@ those numbers, so every wire goes to an edge pin (none to the small pads in the 
 | Adapter CS | D1 | **2** |
 | Adapter SCLK | D8 | **7** |
 | Adapter SDI | D10 | **9** |
-| Battery sense (middle of the 2 × 1 MΩ divider from B+ to GND) | D0 | **1** |
+| Battery sense (middle of the 2 × 1 MΩ divider across the battery leads, at the battery) | D0 | **1** |
 | MPU SDA | D6 | **TX** |
 | MPU SCL | D7 | **RX** |
 | MPU INT | D9 | **8** |
