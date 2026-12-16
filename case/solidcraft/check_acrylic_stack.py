@@ -143,16 +143,21 @@ else:
     ok = False
     print("FAIL foam ribs: parameters missing (" + ", ".join(n for n in need if n not in env) + ")")
 # Super Mini: a flexing tab in the back wall (Erik: "a cutout around the button that flexes in") presses the
-# reset button through a nub on its inside, in place of the pinhole. Hinge at the top; its free end stays
-# 0.8 clear of the USB-C notch; the nub stops 0.2 to 0.5 short of the button so the flush tab never presses it.
+# reset button through a nub on its inside, in place of the pinhole. Hinge at the top; its free end is the top
+# of the USB-C notch (Erik: no thin wall left between them); the nub stops 0.2 to 0.5 short of the button so the
+# flush tab never presses it.
 if "supermini" in script.name:
     need = ("TabW", "TabL", "SlotW", "TabFreeY", "NubW", "NubH", "BtnBackZ")
     if all(n in env for n in need):
         notch_top = env["XiaoY"] - env["UsbOver"] + env["UsbLen"] + env["Clear"]
         web = env["TabFreeY"] - env["SlotW"] - notch_top
-        good = web >= 0.8 - 1e-6
+        good = web <= 1e-6   # the slot under the tab's free end runs into the notch: no sliver of wall
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} wall between the tab's slot and the USB-C notch: {web:.2f} (want 0.80 or more)")
+        print(f"{'ok  ' if good else 'FAIL'} tab's free end {env['TabFreeY']:.2f} opens into the USB-C notch (top {notch_top:.2f}; no thin wall between)")
+        hinge = env["TabFreeY"] + env["TabL"] - env["PinY"]
+        good = hinge >= 7.5 - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} hinge {hinge:.2f} above the button (want 7.5 or more, for a light press)")
         press = env["PinY"] - env["TabFreeY"]
         good = 0.8 - 1e-6 <= press <= env["TabL"] - env["NubW"] / 2
         ok &= good
@@ -163,12 +168,14 @@ if "supermini" in script.name:
         ok &= good
         what = f"nub {nub:.2f} tall" if nub else "no nub (the flat tab presses)"
         print(f"{'ok  ' if good else 'FAIL'} {what}, {gap:.2f} short of the button at rest (want 0.20 to 0.50)")
-        good = env["TabL"] >= 8 - 1e-6
+        good = env.get("ReliefD", 0) >= env["SlotW"] - 1e-6
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} tab {env['TabW']:g} x {env['TabL']:g} (want 8 or longer, so a light press flexes it)")
+        print(f"{'ok  ' if good else 'FAIL'} round reliefs at the hinge ends of the slots: {env.get('ReliefD', 0):g} (want SlotW or more)")
         mid = env["TabFreeY"] + env["TabL"] / 2
         rib_pts += [("flap slot", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, mid, env["BackWall"] / 2]),
-                    ("flap tab", "inside", [env["PinX"], mid, env["BackWall"] / 2])]
+                    ("flap tab", "inside", [env["PinX"], mid, env["BackWall"] / 2]),
+                    ("hinge relief", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2 - env.get("ReliefD", 0) / 2 + 0.05,
+                                                 env["TabFreeY"] + env["TabL"], env["BackWall"] / 2])]
         if nub:
             rib_pts += [("nub, 0.05 below its top", "inside", [env["PinX"], env["PinY"], env["BackWall"] + nub - 0.05]),
                         ("nub, 0.05 above its top", "outside", [env["PinX"], env["PinY"], env["BackWall"] + nub + 0.05])]

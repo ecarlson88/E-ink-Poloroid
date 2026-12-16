@@ -883,17 +883,33 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "TabL",
-   "expression": "10 mm",
-   "comment": "reset tab length, free end to hinge (longer is softer: about 2-3 N to flex it to the button)"
+   "name": "TabFreeY",
+   "expression": "XiaoY - UsbOver + UsbLen + Clear",
+   "comment": "tab's free end: the top of the USB-C notch, which its slot opens into (Erik: no thin wall between them)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
-   "name": "TabFreeY",
-   "expression": "max(PinY - 1.5 mm, XiaoY - UsbOver + UsbLen + Clear + 0.8 mm + SlotW)",
-   "comment": "tab's free end: 1.5 below the button, but keeping 0.8 of wall above the USB-C notch"
+   "name": "TabHinge",
+   "expression": "8.5 mm",
+   "comment": "hinge distance above the button (sets the press: about 2-3 N to flex the tab to it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TabL",
+   "expression": "PinY + TabHinge - TabFreeY",
+   "comment": "reset tab length, free end to hinge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ReliefD",
+   "expression": "1.2 mm",
+   "comment": "round reliefs at the hinge ends of the side slots (spread the bending stress)"
   }
  },
  {
@@ -1504,6 +1520,68 @@
     "Tray"
    ],
    "name": "ResetFlapSlotCut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "name": "HingeReliefs"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "PinX - TabW / 2 - SlotW / 2",
+    "TabFreeY + TabL"
+   ],
+   "diameter": 1.2
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c1"
+   ],
+   "type": "diameter",
+   "value": "ReliefD"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "PinX + TabW / 2 + SlotW / 2",
+    "TabFreeY + TabL"
+   ],
+   "diameter": 1.2
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c2"
+   ],
+   "type": "diameter",
+   "value": "ReliefD"
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "BackWall",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "HingeReliefCut"
   }
  },
  {

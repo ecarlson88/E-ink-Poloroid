@@ -320,9 +320,11 @@ if SUPERMINI:
         # inside over the reset button, in place of the pinhole. Flush with the back face, so the fridge cannot press it.
         ("SlotW", "0.6 mm", "slot round the reset tab (prints with a 0.4 nozzle)"),
         ("TabW", "5 mm", "reset tab width"),
-        ("TabL", "10 mm", "reset tab length, free end to hinge (longer is softer: about 2-3 N to flex it to the button)"),
-        ("TabFreeY", "max(PinY - 1.5 mm, XiaoY - UsbOver + UsbLen + Clear + 0.8 mm + SlotW)",
-         "tab's free end: 1.5 below the button, but keeping 0.8 of wall above the USB-C notch"),
+        ("TabFreeY", "XiaoY - UsbOver + UsbLen + Clear",
+         "tab's free end: the top of the USB-C notch, which its slot opens into (Erik: no thin wall between them)"),
+        ("TabHinge", "8.5 mm", "hinge distance above the button (sets the press: about 2-3 N to flex the tab to it)"),
+        ("TabL", "PinY + TabHinge - TabFreeY", "reset tab length, free end to hinge"),
+        ("ReliefD", "1.2 mm", "round reliefs at the hinge ends of the side slots (spread the bending stress)"),
         ("NubW", "1.5 mm", "nub on the tab's inside, over the reset button (square)"),
         ("NubGap", "0.3 mm", "nub to button gap at rest, so the flush tab never presses it"),
         ("NubH", "max(BtnBackZ - BackWall - NubGap, 0 mm)",
@@ -459,6 +461,12 @@ if ACRYLIC:
         c("sketch.line", points=[[xl0, yb], [xr1, yb], [xr1, yt], [xr0, yt], [xr0, yf], [xl1, yf], [xl1, yt], [xl0, yt]], closed=True)
         c("sketch.finish")
         c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="ResetFlapSlotCut")
+        c("sketch.create", plane="XY", name="HingeReliefs")
+        for i, x in enumerate(("PinX - TabW / 2 - SlotW / 2", "PinX + TabW / 2 + SlotW / 2"), start=1):
+            c("sketch.circle.center", center=[x, yt], diameter=1.2)
+            c("sketch.dimension", entities=[f"c{i}"], type="diameter", value="ReliefD")
+        c("sketch.finish")
+        c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="HingeReliefCut")
         if env["NubH"] >= 0.1:
             c("sketch.create", plane="XY", offset="BackWall", name="ResetNub")
             rect("PinX - NubW / 2", "PinY - NubW / 2", "PinX + NubW / 2", "PinY + NubW / 2")
