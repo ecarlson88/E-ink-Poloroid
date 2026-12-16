@@ -80,7 +80,7 @@ TX, RX, 1 … 7 upward; the column against the side wall reads 5V, GND, 3V3, 13 
 | MPU INT | **10** | (if the MPU lies the other way round, swap SCL and INT in `settings.h` instead of crossing the wires) |
 | Free | TX, RX (a serial port for debugging), 11, 12, 13 | |
 | 3V3 / GND | **3V3** / **GND** | wall-side column, near the USB-C |
-| Battery + / − | BAT + / BAT − pads | **B+ / B−** pads on the back |
+| Battery + / − | **B+ / B−** pads | on the underside, by the USB-C (below the panel) |
 
 Before soldering the battery:
 
