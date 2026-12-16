@@ -285,16 +285,16 @@ if STYLE == "discs":
 if SUPERMINI:
     # ESP32-S3 Super Mini in the XIAO's place. The XIAO parameter names are kept (the layout's formulas use
     # them); the comments say what they mean here. EST: estimated until Erik measures the board.
-    set_param("XiaoW", "22.52 mm", "Super Mini board length (Erik: 22.52 board, 23.5 to the end of the USB-C; to measure)")
-    set_param("XiaoH", "18 mm", "Super Mini width (EST: both sources say 18)")
+    set_param("XiaoW", "23.5 mm", "Super Mini board length (Erik measured, 2026-12-16)")
+    set_param("XiaoH", "18 mm", "Super Mini width (Erik measured)")
     set_param("XiaoBodyT", "2.3 mm", "Super Mini board + its tallest part behind the panel, chip or antenna (EST)")
-    set_param("XiaoT", "4.2 mm", "Super Mini board + USB-C (EST: 1.0 board + 3.2 receptacle)")
-    set_param("UsbOver", "0.98 mm", "USB-C overhang past the Super Mini's end (Erik: 23.5 - 22.52; to measure)")
+    set_param("XiaoT", "4.4 mm", "Super Mini board + USB-C (Erik measured: height at the USB-C)")
+    set_param("UsbOver", "1.5 mm", "USB-C overhang past the Super Mini's end (Erik measured: 25 to the USB-C face - 23.5 board)")
     set_param("XiaoY", "max(UsbOver, ChinWall + Clear)",
               "Super Mini bottom edge: the USB-C face flush with the case's bottom edge, unless that would put the board's end within Clear of the bottom wall; then the face sits back from the edge")
-    set_param("BtnFromEnd", "8.6 mm", "button centre from the board's USB-C end (EST: detailed STEP model, side by side below the USB-C)")
-    set_param("BtnFromSide", "4.7 mm", "button centre from a long edge (EST: detailed STEP model)")
-    set_param("PinX", "XiaoX + XiaoH - BtnFromSide", "rear pinhole x (mounting A mirrors the buttons: Erik checks which one is reset)")
+    set_param("BtnFromEnd", "7.8 mm", "button centre from the board's USB-C end (Erik measured)")
+    set_param("BtnFromSide", "4.5 mm", "button centre from a long edge (Erik measured)")
+    set_param("PinX", "XiaoX + XiaoH - BtnFromSide", "reset button x: RST is on the 5V/GND edge, against the side wall in mounting A (Erik's photos)")
     set_param("InnerD", "max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), "
               "MaskT + PanelT + XiaoGap + XiaoT - BackWall, 7.15 mm - SheetT - BackWall)",
               "inside depth: as the XIAO case, never thinner than its 7.15 overall (the case grows if the Super Mini needs it)")
@@ -308,11 +308,22 @@ if SUPERMINI:
               "upper rib: just far enough above the lower rib for the MPU board between them (no stock antenna on this board)")
     set_param("RibHiX1", "CaseW - RibLowX0", "right end of the upper rib (clear of the right discs; battery wires pass right of it)")
     PARAMS += [
-        ("McuPcbT", "1 mm", "Super Mini board thickness (EST)"),
+        ("McuPcbT", "1.2 mm", "Super Mini board thickness (Erik measured)"),
         ("BtnW", "4 mm", "button size across the board (EST: detailed STEP model)"),
         ("BtnL", "2.4 mm", "button size along the board (EST: detailed STEP model)"),
-        ("BtnT", "1.55 mm", "button height above the board (EST: detailed STEP model 1.544)"),
+        ("BtnT", "1.8 mm", "button height above the board (Erik measured: 3.0 with the 1.2 board)"),
         ("McuFront", "ShellH - MaskT - PanelT - XiaoGap", "z of the Super Mini's underside (pads, toward the front)"),
+        # Small parts on the underside (Erik: "about 0.5 tall"; positions EST from his photo of the board's back).
+        # x from the board's 5V/GND edge (against the side wall), y from its USB-C end.
+        ("UnderT", "0.5 mm", "height of the parts on the board's underside (Erik: about 0.5)"),
+        ("UnderAX0", "7.7 mm", "underside parts by B+/B- (charger side): x from the 5V/GND edge (EST, photo)"),
+        ("UnderAX1", "11.8 mm", "underside parts by B+/B-: x end (EST, photo)"),
+        ("UnderAY0", "2.3 mm", "underside parts by B+/B-: y from the USB-C end (EST, photo)"),
+        ("UnderAY1", "5.8 mm", "underside parts by B+/B-: y end (EST, photo); below the panel"),
+        ("UnderBX0", "10.2 mm", "two underside parts by pads 47/48: x from the 5V/GND edge (EST, photo)"),
+        ("UnderBX1", "11.9 mm", "two underside parts by pads 47/48: x end (EST, photo)"),
+        ("UnderBY0", "7.2 mm", "two underside parts by pads 47/48: y from the USB-C end (EST, photo)"),
+        ("UnderBY1", "8.9 mm", "two underside parts by pads 47/48: y end (EST, photo); partly behind the panel"),
         ("BtnBackZ", "McuFront - McuPcbT - BtnT", "z of the button tops (toward the back)"),
         ("BtnRecess", "max(BackWall + 0.2 mm - BtnBackZ, 0 mm)",
          "recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)"),
@@ -539,6 +550,10 @@ if ACRYLIC:
             c("solid.box", length="BtnW", width="BtnL", height="BtnT",
               corner=[f"{x} - BtnW / 2", "XiaoY + BtnFromEnd - BtnL / 2", "BtnBackZ"],
               operation="join", targets=["FitMcu"], name=f"FitMcuBtn{side}")
+        for grp in ("A", "B"):   # underside parts, toward the front (the panel's back above PanelY)
+            c("solid.box", length=f"Under{grp}X1 - Under{grp}X0", width=f"Under{grp}Y1 - Under{grp}Y0", height="UnderT",
+              corner=[f"XiaoX + XiaoH - Under{grp}X1", f"XiaoY + Under{grp}Y0", "McuFront"],
+              operation="join", targets=["FitMcu"], name=f"FitMcuUnder{grp}")
     else:
         c("solid.box", length="AntW", width="AntH", height="AntT", corner=["AntX", "AntY", "BackWall + AntFoamT"],
           operation="new", name="FitAntennaBox", body_name="FitAntenna")

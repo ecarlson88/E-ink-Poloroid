@@ -96,20 +96,21 @@ The same case as above (65.9 x 97.19 x 7.15; **the sheet and its template are un
 ESP32-S3 Super Mini in the XIAO's place and orientation (mounting A: parts and buttons toward the back,
 USB-C at the bottom edge, a flexing reset tab in the back over the reset button). The XIAO case still builds unchanged (with its pinhole).
 
-- **Board length** `XiaoW` 22.52 and USB-C overhang `UsbOver` 0.98 (Erik: 22.52 board, 23.5 to the end
-  of the USB-C; still to measure). That overhang is shorter than the XIAO's 1.5, so the board sits 0.3 clear
-  of the 1.0 bottom wall (`XiaoY` 1.30) and the **USB-C face is 0.32 inside the bottom edge** (the check allows
-  0 to 0.5; a plug still seats). The USB-C notch follows it.
-- **Estimated until Erik measures** (each parameter's comment says EST): width `XiaoH` 18, board `McuPcbT` 1.0, board + tallest part
-  behind the panel `XiaoBodyT` 2.3, board + USB-C `XiaoT` 4.2. Buttons and USB-C from a detailed STEP
-  model of the board (Erik, 2026-12-15; not committed): buttons 4.0 across x 2.4 along (`BtnW`, `BtnL`),
-  1.55 above the board (`BtnT`), side by side below the USB-C, centred 8.6 from the board's USB-C end and
-  4.7 from each long edge (`BtnFromEnd`, `BtnFromSide`), so the pinhole is about 9.9 up from the bottom
-  edge, behind the panel's bottom edge; USB-C 8.94 wide (`UsbW`), 6.8 long with its overhang (`UsbLen`).
-  Still unknown: which button is reset (the pinhole is over the one at `PinX`).
-- **The thickness waits on one measurement**, board underside to USB-C top (`XiaoT`). The detailed model
-  has a 1.6 board, 23.5 long, with a mid-mount USB-C 1.05 past its end and 4.92 tall from the board's
-  underside: the case would be **7.67**. With a 1.2 board, 7.27; with 1.0, 7.15. Nothing collides in any of them.
+- **Measured by Erik (2026-12-16, HW-747 V0.0.2 board):** board 23.5 long (`XiaoW`), 18 wide (`XiaoH`),
+  1.2 thick (`McuPcbT`); 25 to the USB-C face, so the USB-C overhangs 1.5 (`UsbOver`) and its face is
+  flush with the case's bottom edge (board end 1.5 up, clear of the 1.2 wall); 4.4 at the USB-C, board
+  included (`XiaoT`; assumed all on the parts side, as the photos show); buttons 3.0 tall with the board
+  (`BtnT` 1.8), centred 7.8 from the USB-C end and 4.5 from each long edge. **RST is on the 5V/GND edge**,
+  the one against the side wall in mounting A, which is where the flap is; BOOT is on the TX edge.
+- **Pin columns (Erik's photos):** seen from the case's front (USB-C down), the column facing the adapter
+  reads TX, RX, 1, 2 ... 7 from the bottom up; the column against the side wall reads 5V, GND, 3V3, 13 ... 8.
+- **Underside parts (Erik: about 0.5 tall; places EST from his photo):** a group by the B+/B− pads, below the
+  panel, and two parts by the back's pads 47/48, partly behind the panel (`UnderT`, `UnderA*`, `UnderB*`,
+  modelled in `FitMcu`). They leave 0.15 to the model's 1.0 panel (0.25 to the real 0.9 one); the check
+  wants 0.1 or more. Solder joints on the underside behind the panel must stay as low (flush-cut).
+- **Still estimated:** board + its tallest part other than the buttons and USB-C `XiaoBodyT` 2.3; USB-C 8.94
+  wide (`UsbW`) and 6.8 long with its overhang (`UsbLen`; it sets the notch and the flap's free end).
+- **Thickness:** 7.15 holds; the USB-C (4.4) now sets it exactly (its back flush with the back face).
 - **Reset flap in place of the pinhole (Erik):** a U slot (`SlotW` 0.6) through the back wall frees a tab
   (`TabW` 5 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button, with round reliefs
   (`ReliefD` 1.2) at the slots' hinge ends to spread the bending stress. **U-shaped (Erik):** its free end is
@@ -140,7 +141,8 @@ USB-C at the bottom edge, a flexing reset tab in the back over the reset button)
 - **Antenna caution:** the Super Mini's antenna is at its top end, about 1.5 below the lower-right
   magnet disc and 1 mm from the steel door. Run the RSSI test (`firmware/rssi`) with the board in
   place on the fridge before printing; moving that disc up is one parameter (`DiscLowYR`).
-- **Checked** with solidcraft-cli 0.61: all checks pass, 0 interferences. The new checks were shown to fail on a
+- **Checked** with solidcraft-cli 0.61: all checks pass, 0 interferences (rebuilt with Erik's measurements; the
+  underside-parts check fails, with an overlap, at 0.7 tall). The new checks were shown to fail on a
   build without the board, with 3.6 tall buttons and no recess, with a 3.8 board-and-parts height, and with
   the USB-C face flush (the board's end then touches the bottom wall); the MPU strip and panel-position
   checks failed on the build before the rib moved.

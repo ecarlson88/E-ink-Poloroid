@@ -116,6 +116,18 @@ if "supermini" in script.name:
         good = abs(env["PanelY"] - 9.1) < 1e-6   # Erik's chin: the sheet and its template stay as cut
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} panel's bottom edge at {env['PanelY']:.2f} (want 9.10, as the XIAO case)")
+        # Parts on the board's underside that sit behind the panel: room left to the panel's back (model's 1.0
+        # panel; the real one, PanelTMeas, leaves 0.1 more).
+        if "UnderT" in env:
+            behind = env["XiaoY"] + env["UnderBY1"] > env["PanelY"]
+            room = env["XiaoGap"] - env["UnderT"]
+            good = (not behind) or room >= 0.1 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} underside parts behind the panel: {room:.2f} to its back (want 0.10 or more)"
+                  if behind else "ok   underside parts all below the panel")
+        else:
+            ok = False
+            print("FAIL Super Mini: underside parts not modelled (UnderT)")
         skin_btn = env["BackWall"] - env.get("BtnRecess", 0.0)
         good = skin_btn >= 0.4 - 1e-6
         ok &= good

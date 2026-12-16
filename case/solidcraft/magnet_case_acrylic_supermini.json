@@ -83,8 +83,8 @@
   "command": "parameters.add",
   "params": {
    "name": "XiaoW",
-   "expression": "22.52 mm",
-   "comment": "Super Mini board length (Erik: 22.52 board, 23.5 to the end of the USB-C; to measure)"
+   "expression": "23.5 mm",
+   "comment": "Super Mini board length (Erik measured, 2026-12-16)"
   }
  },
  {
@@ -92,7 +92,7 @@
   "params": {
    "name": "XiaoH",
    "expression": "18 mm",
-   "comment": "Super Mini width (EST: both sources say 18)"
+   "comment": "Super Mini width (Erik measured)"
   }
  },
  {
@@ -107,16 +107,16 @@
   "command": "parameters.add",
   "params": {
    "name": "XiaoT",
-   "expression": "4.2 mm",
-   "comment": "Super Mini board + USB-C (EST: 1.0 board + 3.2 receptacle)"
+   "expression": "4.4 mm",
+   "comment": "Super Mini board + USB-C (Erik measured: height at the USB-C)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "UsbOver",
-   "expression": "0.98 mm",
-   "comment": "USB-C overhang past the Super Mini's end (Erik: 23.5 - 22.52; to measure)"
+   "expression": "1.5 mm",
+   "comment": "USB-C overhang past the Super Mini's end (Erik measured: 25 to the USB-C face - 23.5 board)"
   }
  },
  {
@@ -139,16 +139,16 @@
   "command": "parameters.add",
   "params": {
    "name": "BtnFromEnd",
-   "expression": "8.6 mm",
-   "comment": "button centre from the board's USB-C end (EST: detailed STEP model, side by side below the USB-C)"
+   "expression": "7.8 mm",
+   "comment": "button centre from the board's USB-C end (Erik measured)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "BtnFromSide",
-   "expression": "4.7 mm",
-   "comment": "button centre from a long edge (EST: detailed STEP model)"
+   "expression": "4.5 mm",
+   "comment": "button centre from a long edge (Erik measured)"
   }
  },
  {
@@ -461,7 +461,7 @@
   "params": {
    "name": "PinX",
    "expression": "XiaoX + XiaoH - BtnFromSide",
-   "comment": "rear pinhole x (mounting A mirrors the buttons: Erik checks which one is reset)"
+   "comment": "reset button x: RST is on the 5V/GND edge, against the side wall in mounting A (Erik's photos)"
   }
  },
  {
@@ -812,8 +812,8 @@
   "command": "parameters.add",
   "params": {
    "name": "McuPcbT",
-   "expression": "1 mm",
-   "comment": "Super Mini board thickness (EST)"
+   "expression": "1.2 mm",
+   "comment": "Super Mini board thickness (Erik measured)"
   }
  },
  {
@@ -836,8 +836,8 @@
   "command": "parameters.add",
   "params": {
    "name": "BtnT",
-   "expression": "1.55 mm",
-   "comment": "button height above the board (EST: detailed STEP model 1.544)"
+   "expression": "1.8 mm",
+   "comment": "button height above the board (Erik measured: 3.0 with the 1.2 board)"
   }
  },
  {
@@ -846,6 +846,78 @@
    "name": "McuFront",
    "expression": "ShellH - MaskT - PanelT - XiaoGap",
    "comment": "z of the Super Mini's underside (pads, toward the front)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderT",
+   "expression": "0.5 mm",
+   "comment": "height of the parts on the board's underside (Erik: about 0.5)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderAX0",
+   "expression": "7.7 mm",
+   "comment": "underside parts by B+/B- (charger side): x from the 5V/GND edge (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderAX1",
+   "expression": "11.8 mm",
+   "comment": "underside parts by B+/B-: x end (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderAY0",
+   "expression": "2.3 mm",
+   "comment": "underside parts by B+/B-: y from the USB-C end (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderAY1",
+   "expression": "5.8 mm",
+   "comment": "underside parts by B+/B-: y end (EST, photo); below the panel"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderBX0",
+   "expression": "10.2 mm",
+   "comment": "two underside parts by pads 47/48: x from the 5V/GND edge (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderBX1",
+   "expression": "11.9 mm",
+   "comment": "two underside parts by pads 47/48: x end (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderBY0",
+   "expression": "7.2 mm",
+   "comment": "two underside parts by pads 47/48: y from the USB-C end (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderBY1",
+   "expression": "8.9 mm",
+   "comment": "two underside parts by pads 47/48: y end (EST, photo); partly behind the panel"
   }
  },
  {
@@ -1978,6 +2050,42 @@
     "FitMcu"
    ],
    "name": "FitMcuBtnB"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UnderAX1 - UnderAX0",
+   "width": "UnderAY1 - UnderAY0",
+   "height": "UnderT",
+   "corner": [
+    "XiaoX + XiaoH - UnderAX1",
+    "XiaoY + UnderAY0",
+    "McuFront"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUnderA"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UnderBX1 - UnderBX0",
+   "width": "UnderBY1 - UnderBY0",
+   "height": "UnderT",
+   "corner": [
+    "XiaoX + XiaoH - UnderBX1",
+    "XiaoY + UnderBY0",
+    "McuFront"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUnderB"
   }
  },
  {
