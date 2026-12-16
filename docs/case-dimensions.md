@@ -35,7 +35,7 @@ Handling notes from the datasheet: the edge seal (RTV) runs along the bottom edg
 
 The header and its plastic strip (about 2.5 thick) are likely the thickest part of the adapter. Desoldering the header and soldering wires straight to the pads would save that height. This decision is open.
 
-## 3. Controller: Seeed XIAO ESP32-S3, plain (`xiao-esp32s3/`)
+## 3. Controller: Seeed XIAO ESP32-S3, plain (archived: `archive/docs/datasheets/xiao-esp32s3/`; the board is now the ESP32-S3 Super Mini, measured sizes in `case/solidcraft/build_case.py`)
 
 | Item | Value | Source |
 |---|---|---|

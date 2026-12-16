@@ -204,7 +204,7 @@
   "params": {
    "name": "XiaoGap",
    "expression": "0.65 mm",
-   "comment": "panel back to the XIAO's underside: 0.45 joints + 0.2 clearance (the mask took 0.1)"
+   "comment": "panel back to the board's underside: 0.45 joints + 0.2 clearance (the mask took 0.1)"
   }
  },
  {
@@ -299,14 +299,6 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "PinD",
-   "expression": "1.2 mm",
-   "comment": "pinhole for a paperclip"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "MagSkin",
    "expression": "0.4 mm",
    "comment": "plastic between magnet and fridge"
@@ -357,7 +349,7 @@
   "params": {
    "name": "PanelY",
    "expression": "max(7.3 mm + Clear, max(UsbOver, ChinWall + Clear) - UsbOver + UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra",
-   "comment": "panel bottom edge: where the XIAO case has it (9.1; the sheet and template stay), higher only if the Super Mini's USB-C needs it"
+   "comment": "panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); higher only if the USB-C needs it"
   }
  },
  {
@@ -371,17 +363,9 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "Joint",
-   "expression": "XiaoGap - Clear",
-   "comment": "room left for the battery wire joints on the XIAO's underside pads"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "InnerD",
    "expression": "max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), MaskT + PanelT + XiaoGap + XiaoT - BackWall, 7.15 mm - SheetT - BackWall)",
-   "comment": "inside depth: as the XIAO case, never thinner than its 7.15 overall (the case grows if the Super Mini needs it)"
+   "comment": "inside depth: panel + battery, panel + board, the USB-C ending flush with the back face, and never under 7.15 overall"
   }
  },
  {
@@ -485,7 +469,7 @@
   "params": {
    "name": "LedgeTop",
    "expression": "PanelY - Fold - Clear",
-   "comment": "top edge of the chin strip under the cable fold and the XIAO"
+   "comment": "top edge of the chin strip under the cable fold and the board"
   }
  },
  {
@@ -637,7 +621,7 @@
   "params": {
    "name": "ChinBoxTop",
    "expression": "max(AdY + AdapterW, XiaoY + XiaoW) + Clear",
-   "comment": "top of the wider chin box (adapter and XIAO)"
+   "comment": "top of the wider chin box (adapter and board)"
   }
  },
  {
@@ -685,7 +669,7 @@
   "params": {
    "name": "DiscLowY",
    "expression": "ChinBoxTop + 1 mm + MagD / 2",
-   "comment": "lower disc row (above the adapter and the XIAO)"
+   "comment": "lower disc row (above the adapter and the board)"
   }
  },
  {
@@ -773,7 +757,7 @@
   "params": {
    "name": "RibLowY",
    "expression": "ChinBoxTop",
-   "comment": "lower rib, just above the adapter and the XIAO (wires run above it)"
+   "comment": "lower rib, just above the adapter and the board (wires run above it)"
   }
  },
  {

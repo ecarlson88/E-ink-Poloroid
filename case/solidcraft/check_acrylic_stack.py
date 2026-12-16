@@ -2,7 +2,7 @@
 tape lie on the tray's rim, rib and ledge, so the rim must stop MaskT + TapeT below the sheet
 and the overall thickness stays SheetT + InnerD + BackWall (7.15).
 
-    python3 check_acrylic_stack.py [magnet_case_acrylic.json]    (needs solidcraft-cli on PATH or CLI=...)
+    python3 check_acrylic_stack.py [magnet_case_acrylic_supermini.json]    (needs solidcraft-cli on PATH or CLI=...)
 """
 import json
 import os
@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 here = Path(__file__).parent
-script = Path(sys.argv[1]) if len(sys.argv) > 1 else here / "magnet_case_acrylic.json"
+script = Path(sys.argv[1]) if len(sys.argv) > 1 else here / "magnet_case_acrylic_supermini.json"
 cli = os.environ.get("CLI", "solidcraft-cli")
 cmds = json.loads(script.read_text())
 params = {c["params"]["name"]: c["params"]["expression"] for c in cmds if c["command"] == "parameters.add"}
@@ -89,7 +89,7 @@ else:
     good = fold_room >= 2.5 - 1e-6   # Erik: 2 mm was snug for the cable fold
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} room for the cable fold under the panel: {fold_room:.2f} (want 2.5 or more)")
-# Super Mini variant (build_case.py acrylic supermini): the board is modelled (FitMcu: board, USB-C and
+# Super Mini (build_case.py): the board is modelled (FitMcu: board, USB-C and
 # buttons), so the interference probe covers it; here its USB-C must stay inside the back face (nothing
 # toward the fridge) and its buttons must leave the back wall (or the recess cut for them) at least 0.4.
 if "supermini" in script.name:

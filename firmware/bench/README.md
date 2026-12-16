@@ -1,58 +1,13 @@
 # Bench bring-up (Task 1)
 
-`bench.ino` is a serial menu for testing the panel on the bench. Board: XIAO_ESP32S3, PSRAM "OPI PSRAM",
-Arduino-ESP32 4.0.0 or later. For the ESP32-S3 Super Mini see [its section](#esp32-s3-super-mini) below. Open the Serial Monitor at 115200 and send one letter (the list is at the
-top of `bench.ino`). Record what you see in `RESULTS.md`.
-
-## Wiring (by D number)
-
-These are the pins in `firmware/magnet/settings.h`; the bench sketch uses the panel ones. The
-silkscreen on the XIAO's underside, USB-C to the left: top row **D0 D1 D2 D3 D4 D5 D6**, bottom row
-**VUSB GND 3V3 D10 D9 D8 D7**, and the **BAT − / BAT +** pads in the middle (− nearer the USB-C)
-(checked against Erik's board).
-
-### Display adapter (DESPI-E01 header pads)
-
-| Adapter pad | XIAO pin |
-|---|---|
-| BUSY | **D4** |
-| RES | **D3** |
-| DC | **D2** |
-| CS | **D1** |
-| SCLK | **D8** |
-| SDI | **D10** |
-| 3V3 | **3V3** |
-| GND | **GND** |
-
-### Battery
-
-| What | XIAO pin |
-|---|---|
-| Battery + | **BAT +** pad (underside) |
-| Battery − | **BAT −** pad (underside, nearer the USB-C) |
-| Battery sense | **D0**: two 1 MΩ resistors in series from battery + to battery −, the middle to D0 (put them at the battery's own leads, so one thin wire runs to the board; Erik, 2026-12-16) |
-
-### MPU6050 (only if shake is fitted)
-
-Erik's board (GY-521 style) has one row: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT. XDA, XCL and AD0 stay
-unconnected (AD0 open gives address 0x68).
-
-| MPU6050 pin | XIAO pin |
-|---|---|
-| VCC | **3V3** |
-| GND | **GND** |
-| SDA | **D6** |
-| SCL | **D7** |
-| INT | **D9** |
-
-**Not used:** D5 (the dropped edge button): leave it unconnected. VUSB stays unconnected too.
-
-Unconfirmed until the bench says so: the pin map itself (Task 1 checks it), and shake on D6/D7, which
-double as the serial port pins (the chip's start-up messages toggle D6 briefly at power-on).
+`bench.ino` is a serial menu for testing the panel on the bench, on the ESP32-S3 Super Mini (the board,
+below). Arduino-ESP32 4.0.0 or later. Open the Serial Monitor at 115200 and send one letter (the list
+is at the top of `bench.ino`). Record what you see in `RESULTS.md`. The XIAO's wiring is archived in
+`archive/firmware/bench/xiao-wiring.md` (the XIAO pin map still builds, behind a board check).
 
 ## ESP32-S3 Super Mini
 
-The stand-in board while a new XIAO is on order (ledger, 2026-12-15). Its chip is the
+The board (Erik, 2026-12-16; ledger 2026-12-15/16). Its chip is the
 ESP32-S3FH4R2 (4 MB flash, 2 MB quad PSRAM; read the marking on the chip). Its charger is a TP4054
 (100 mA, from the seller's schematic) feeding the **B+ / B−** pads on the back.
 
@@ -61,8 +16,8 @@ ESP32-S3FH4R2 (4 MB flash, 2 MB quad PSRAM; read the marking on the chip). Its c
 sketch is 1.43 MB, too big for the default 1.2 MB slot); USB CDC On Boot **Enabled** (else the
 Serial Monitor stays silent). If it will not upload, hold BOOT while plugging in USB.
 
-The Super Mini has its own pin map (`settings.h`, picked by the board setting), laid out so no wires
-cross at the board (Erik, 2026-12-16). Every wire goes to an edge pin, by the GPIO number printed
+The pin map (`settings.h`; the XIAO's is kept behind a board check) is laid out so no wires cross at the
+board (Erik, 2026-12-16). Every wire goes to an edge pin, by the GPIO number printed
 beside it. In the case, seen from the front with USB-C down, the column facing the adapter reads
 TX, RX, 1 … 7 upward; the column against the side wall reads 5V, GND, 3V3, 13 … 8.
 
@@ -81,6 +36,9 @@ TX, RX, 1 … 7 upward; the column against the side wall reads 5V, GND, 3V3, 13 
 | Free | TX, RX (a serial port for debugging), 11, 12, 13 | |
 | 3V3 / GND | **3V3** / **GND** | wall-side column, near the USB-C |
 | Battery + / − | **B+ / B−** pads | on the underside, by the USB-C (below the panel) |
+
+Erik's board (GY-521 style) has one row: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT. XDA, XCL and AD0 stay
+unconnected (AD0 open gives address 0x68).
 
 Before soldering the battery:
 
