@@ -456,9 +456,16 @@ if ACRYLIC:
         # sits NubGap above the reset button. Press the tab (magnet off the fridge) to press reset.
         xl0, xl1 = "PinX - TabW / 2 - SlotW", "PinX - TabW / 2"
         xr0, xr1 = "PinX + TabW / 2", "PinX + TabW / 2 + SlotW"
-        yb, yf, yt = "TabFreeY - SlotW", "TabFreeY", "TabFreeY + TabL"
+        yf, yt = "TabFreeY", "TabFreeY + TabL"
+        # U-shaped tab (Erik): its free end is a half circle (radius TabW / 2) whose lowest point is TabFreeY;
+        # the slot follows it, so the wall beside the notch keeps the corners a square end would cut.
+        cy = "TabFreeY + TabW / 2"
         c("sketch.create", plane="XY", name="ResetFlapSlot")
-        c("sketch.line", points=[[xl0, yb], [xr1, yb], [xr1, yt], [xr0, yt], [xr0, yf], [xl1, yf], [xl1, yt], [xl0, yt]], closed=True)
+        c("sketch.line", points=[[xl1, yt], [xl0, yt], [xl0, cy]])
+        c("sketch.arc.three_point", start=[xl0, cy], through=["PinX", f"{yf} - SlotW"], end=[xr1, cy])
+        c("sketch.line", points=[[xr1, cy], [xr1, yt], [xr0, yt], [xr0, cy]])
+        c("sketch.arc.three_point", start=[xr0, cy], through=["PinX", yf], end=[xl1, cy])
+        c("sketch.line", points=[[xl1, cy], [xl1, yt]])
         c("sketch.finish")
         c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="ResetFlapSlotCut")
         c("sketch.create", plane="XY", name="HingeReliefs")

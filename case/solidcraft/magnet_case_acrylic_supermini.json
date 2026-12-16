@@ -1472,12 +1472,44 @@
   "params": {
    "points": [
     [
-     "PinX - TabW / 2 - SlotW",
-     "TabFreeY - SlotW"
+     "PinX - TabW / 2",
+     "TabFreeY + TabL"
     ],
     [
+     "PinX - TabW / 2 - SlotW",
+     "TabFreeY + TabL"
+    ],
+    [
+     "PinX - TabW / 2 - SlotW",
+     "TabFreeY + TabW / 2"
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.arc.three_point",
+  "params": {
+   "start": [
+    "PinX - TabW / 2 - SlotW",
+    "TabFreeY + TabW / 2"
+   ],
+   "through": [
+    "PinX",
+    "TabFreeY - SlotW"
+   ],
+   "end": [
+    "PinX + TabW / 2 + SlotW",
+    "TabFreeY + TabW / 2"
+   ]
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
      "PinX + TabW / 2 + SlotW",
-     "TabFreeY - SlotW"
+     "TabFreeY + TabW / 2"
     ],
     [
      "PinX + TabW / 2 + SlotW",
@@ -1489,22 +1521,41 @@
     ],
     [
      "PinX + TabW / 2",
-     "TabFreeY"
+     "TabFreeY + TabW / 2"
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.arc.three_point",
+  "params": {
+   "start": [
+    "PinX + TabW / 2",
+    "TabFreeY + TabW / 2"
+   ],
+   "through": [
+    "PinX",
+    "TabFreeY"
+   ],
+   "end": [
+    "PinX - TabW / 2",
+    "TabFreeY + TabW / 2"
+   ]
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "PinX - TabW / 2",
+     "TabFreeY + TabW / 2"
     ],
     [
      "PinX - TabW / 2",
-     "TabFreeY"
-    ],
-    [
-     "PinX - TabW / 2",
-     "TabFreeY + TabL"
-    ],
-    [
-     "PinX - TabW / 2 - SlotW",
      "TabFreeY + TabL"
     ]
-   ],
-   "closed": true
+   ]
   }
  },
  {

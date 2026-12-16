@@ -112,9 +112,12 @@ USB-C at the bottom edge, a flexing reset tab in the back over the reset button)
   underside: the case would be **7.67**. With a 1.2 board, 7.27; with 1.0, 7.15. Nothing collides in any of them.
 - **Reset flap in place of the pinhole (Erik):** a U slot (`SlotW` 0.6) through the back wall frees a tab
   (`TabW` 5 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button, with round reliefs
-  (`ReliefD` 1.2) at the slots' hinge ends to spread the bending stress. Its free end is the top of the
-  USB-C notch, which the slot opens into (Erik: no thin wall between them), so the tab is about 11 long and
-  the button 2.5 in from its free end. A nub (`NubW` 1.5 square) on its inside sits `NubGap` 0.3 above the
+  (`ReliefD` 1.2) at the slots' hinge ends to spread the bending stress. **U-shaped (Erik):** its free end is
+  a half circle (radius `TabW` / 2) whose lowest point is the top of the USB-C notch, which the slot opens
+  into (Erik: no thin wall between them); the slot follows the round end, so the wall beside the notch keeps
+  the corners a square end would cut. Left of the tip, where the curved slot meets the notch's flat top, a
+  small pointed wedge of wall remains (attached to the wall beside it). The tab is about 11 long and the
+  button 2.5 in from its free end, near the half circle's centre. A nub (`NubW` 1.5 square) on its inside sits `NubGap` 0.3 above the
   button, so the flush tab never presses it on the fridge. Press the tab (magnet off the fridge): about 2-3 N
   to flex it, plus the button's own. When the button stands within 0.4 of the wall there is no nub (`NubH`
   under 0.1) and the flat tab presses it; within 0.2, the button recess takes over. Checked with the

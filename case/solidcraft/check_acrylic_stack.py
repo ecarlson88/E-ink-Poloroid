@@ -174,6 +174,12 @@ if "supermini" in script.name:
         mid = env["TabFreeY"] + env["TabL"] / 2
         rib_pts += [("flap slot", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, mid, env["BackWall"] / 2]),
                     ("flap tab", "inside", [env["PinX"], mid, env["BackWall"] / 2]),
+                    # Erik: a U-shaped tab (round free end); the wall stays where a square end's corner would be cut
+                    ("wall beside the tab's round end", "inside",
+                     [env["PinX"] + env["TabW"] / 2 - 0.2, env["TabFreeY"] - env["SlotW"] / 2, env["BackWall"] / 2]),
+                    ("tab's round end, near its tip", "inside", [env["PinX"], env["TabFreeY"] + 0.3, env["BackWall"] / 2]),
+                    ("slot round the tab's end, at 45 degrees", "outside",
+                     [env["PinX"] + (env["TabW"] / 2 + env["SlotW"] / 2) * 0.7071, env["TabFreeY"] + env["TabW"] / 2 - (env["TabW"] / 2 + env["SlotW"] / 2) * 0.7071, env["BackWall"] / 2]),
                     ("hinge relief", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2 - env.get("ReliefD", 0) / 2 + 0.05,
                                                  env["TabFreeY"] + env["TabL"], env["BackWall"] / 2])]
         if nub:
