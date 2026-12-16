@@ -84,7 +84,8 @@ TX, RX, 1 … 7 upward; the column against the side wall reads 5V, GND, 3V3, 13 
 
 Before soldering the battery:
 
-- **Check the pads' polarity with a meter.** In the seller's picture both pads look labelled "B+".
+- **Check the pads' polarity with a meter.** Erik's board (HW-747 V0.0.2) prints B+ on the pad nearer the
+  5V/GND edge and B− on the one nearer TX/RX (the seller's picture had both as "B+").
   With USB plugged in and no battery, the + pad reads about 4.2 V against GND (the charger's
   output; it may jump about); the − pad reads 0 V and beeps to GND.
 - **Leave the BOOST jumper open.** Open charges at 100 mA (fine for the 303450, about 5 to 6 hours
