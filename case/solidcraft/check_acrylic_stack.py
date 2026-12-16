@@ -137,10 +137,44 @@ if all(n in env for n in need):
     print(f"{'ok  ' if good else 'FAIL'} ribs clear of the disc pockets (x {env['RibHiX0']:.2f} to {env['RibHiX1']:.2f}; discs end at {disc_edge:.2f})")
     for n in ("Low", "Hi"):
         x, y = (env[f"Rib{n}X0"] + env[f"Rib{n}X1"]) / 2, env[f"Rib{n}Y"] + env["RibW"] / 2
-        rib_pts += [(n, "inside", [x, y, env["RibTopZ"] - 0.05]), (n, "outside", [x, y, env["RibTopZ"] + 0.05])]
+        rib_pts += [(f"{n.lower()} rib: point 0.05 below its top", "inside", [x, y, env["RibTopZ"] - 0.05]),
+                    (f"{n.lower()} rib: point 0.05 above its top", "outside", [x, y, env["RibTopZ"] + 0.05])]
 else:
     ok = False
     print("FAIL foam ribs: parameters missing (" + ", ".join(n for n in need if n not in env) + ")")
+# Super Mini: a flexing tab in the back wall (Erik: "a cutout around the button that flexes in") presses the
+# reset button through a nub on its inside, in place of the pinhole. Hinge at the top; its free end stays
+# 0.8 clear of the USB-C notch; the nub stops 0.2 to 0.5 short of the button so the flush tab never presses it.
+if "supermini" in script.name:
+    need = ("TabW", "TabL", "SlotW", "TabFreeY", "NubW", "NubH", "BtnBackZ")
+    if all(n in env for n in need):
+        notch_top = env["XiaoY"] - env["UsbOver"] + env["UsbLen"] + env["Clear"]
+        web = env["TabFreeY"] - env["SlotW"] - notch_top
+        good = web >= 0.8 - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} wall between the tab's slot and the USB-C notch: {web:.2f} (want 0.80 or more)")
+        press = env["PinY"] - env["TabFreeY"]
+        good = 0.8 - 1e-6 <= press <= env["TabL"] - env["NubW"] / 2
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} button {press:.2f} in from the tab's free end (want 0.80 to {env['TabL'] - env['NubW'] / 2:.2f})")
+        nub = env["NubH"] if env["NubH"] >= 0.1 else 0.0   # build_case.py builds the nub only from 0.1
+        gap = env["BtnBackZ"] - (env["BackWall"] - env.get("BtnRecess", 0.0)) - nub
+        good = 0.2 - 1e-6 <= gap <= 0.5 + 1e-6
+        ok &= good
+        what = f"nub {nub:.2f} tall" if nub else "no nub (the flat tab presses)"
+        print(f"{'ok  ' if good else 'FAIL'} {what}, {gap:.2f} short of the button at rest (want 0.20 to 0.50)")
+        good = env["TabL"] >= 8 - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} tab {env['TabW']:g} x {env['TabL']:g} (want 8 or longer, so a light press flexes it)")
+        mid = env["TabFreeY"] + env["TabL"] / 2
+        rib_pts += [("flap slot", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, mid, env["BackWall"] / 2]),
+                    ("flap tab", "inside", [env["PinX"], mid, env["BackWall"] / 2])]
+        if nub:
+            rib_pts += [("nub, 0.05 below its top", "inside", [env["PinX"], env["PinY"], env["BackWall"] + nub - 0.05]),
+                        ("nub, 0.05 above its top", "outside", [env["PinX"], env["PinY"], env["BackWall"] + nub + 0.05])]
+    else:
+        ok = False
+        print("FAIL Super Mini flap: parameters missing (" + ", ".join(n for n in need if n not in env) + ")")
 with tempfile.TemporaryDirectory() as tmp:
     probe, out = Path(tmp) / "probe.json", Path(tmp) / "res.json"
     extra = [{"command": "inspect.classify_points", "params": {"body": "Tray", "points": [p for _, _, p in rib_pts]}}] if rib_pts else []
@@ -153,7 +187,7 @@ if rib_pts:
     for (n, want, pt), g in zip(rib_pts, got):
         good = g == want
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} {n.lower()} rib: point 0.05 {'below' if want == 'inside' else 'above'} its top is {g} (want {want})")
+        print(f"{'ok  ' if good else 'FAIL'} {n} is {g} (want {want})")
     if len(got) != len(rib_pts):
         ok = False
         print(f"FAIL rib probe returned {res[-2]}")

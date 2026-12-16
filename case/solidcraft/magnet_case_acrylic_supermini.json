@@ -865,6 +865,62 @@
   }
  },
  {
+  "command": "parameters.add",
+  "params": {
+   "name": "SlotW",
+   "expression": "0.6 mm",
+   "comment": "slot round the reset tab (prints with a 0.4 nozzle)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TabW",
+   "expression": "5 mm",
+   "comment": "reset tab width"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TabL",
+   "expression": "10 mm",
+   "comment": "reset tab length, free end to hinge (longer is softer: about 2-3 N to flex it to the button)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TabFreeY",
+   "expression": "max(PinY - 1.5 mm, XiaoY - UsbOver + UsbLen + Clear + 0.8 mm + SlotW)",
+   "comment": "tab's free end: 1.5 below the button, but keeping 0.8 of wall above the USB-C notch"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubW",
+   "expression": "1.5 mm",
+   "comment": "nub on the tab's inside, over the reset button (square)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubGap",
+   "expression": "0.3 mm",
+   "comment": "nub to button gap at rest, so the flush tab never presses it"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubH",
+   "expression": "max(BtnBackZ - BackWall - NubGap, 0 mm)",
+   "comment": "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"
+  }
+ },
+ {
   "command": "sketch.create",
   "params": {
    "plane": "XY",
@@ -1392,27 +1448,47 @@
   "command": "sketch.create",
   "params": {
    "plane": "XY",
-   "name": "Pinhole"
+   "name": "ResetFlapSlot"
   }
  },
  {
-  "command": "sketch.circle.center",
+  "command": "sketch.line",
   "params": {
-   "center": [
-    "PinX",
-    "PinY"
+   "points": [
+    [
+     "PinX - TabW / 2 - SlotW",
+     "TabFreeY - SlotW"
+    ],
+    [
+     "PinX + TabW / 2 + SlotW",
+     "TabFreeY - SlotW"
+    ],
+    [
+     "PinX + TabW / 2 + SlotW",
+     "TabFreeY + TabL"
+    ],
+    [
+     "PinX + TabW / 2",
+     "TabFreeY + TabL"
+    ],
+    [
+     "PinX + TabW / 2",
+     "TabFreeY"
+    ],
+    [
+     "PinX - TabW / 2",
+     "TabFreeY"
+    ],
+    [
+     "PinX - TabW / 2",
+     "TabFreeY + TabL"
+    ],
+    [
+     "PinX - TabW / 2 - SlotW",
+     "TabFreeY + TabL"
+    ]
    ],
-   "diameter": 1.2
-  }
- },
- {
-  "command": "sketch.dimension",
-  "params": {
-   "entities": [
-    "c1"
-   ],
-   "type": "diameter",
-   "value": "PinD"
+   "closed": true
   }
  },
  {
@@ -1427,7 +1503,54 @@
    "targets": [
     "Tray"
    ],
-   "name": "PinholeCut"
+   "name": "ResetFlapSlotCut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "ResetNub"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "PinX - NubW / 2",
+     "PinY - NubW / 2"
+    ],
+    [
+     "PinX + NubW / 2",
+     "PinY - NubW / 2"
+    ],
+    [
+     "PinX + NubW / 2",
+     "PinY + NubW / 2"
+    ],
+    [
+     "PinX - NubW / 2",
+     "PinY + NubW / 2"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "NubH",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "ResetNubJoin"
   }
  },
  {

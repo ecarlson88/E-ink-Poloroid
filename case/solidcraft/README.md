@@ -94,7 +94,7 @@ Spec: `docs/superpowers/specs/2026-11-22-acrylic-front-case-design.md` (written 
 `python3 build_case.py acrylic supermini`; check: `python3 check_acrylic_stack.py magnet_case_acrylic_supermini.json`.
 The same case as above (65.9 x 97.19 x 7.15; **the sheet and its template are unchanged**) with the
 ESP32-S3 Super Mini in the XIAO's place and orientation (mounting A: parts and buttons toward the back,
-USB-C flush with the bottom edge, rear pinhole over the reset button). The XIAO case still builds unchanged.
+USB-C at the bottom edge, a flexing reset tab in the back over the reset button). The XIAO case still builds unchanged (with its pinhole).
 
 - **Board length** `XiaoW` 22.52 and USB-C overhang `UsbOver` 0.98 (Erik: 22.52 board, 23.5 to the end
   of the USB-C; still to measure). That overhang is shorter than the XIAO's 1.5, so the board sits 0.3 clear
@@ -110,6 +110,16 @@ USB-C flush with the bottom edge, rear pinhole over the reset button). The XIAO 
 - **The thickness waits on one measurement**, board underside to USB-C top (`XiaoT`). The detailed model
   has a 1.6 board, 23.5 long, with a mid-mount USB-C 1.05 past its end and 4.92 tall from the board's
   underside: the case would be **7.67**. With a 1.2 board, 7.27; with 1.0, 7.15. Nothing collides in any of them.
+- **Reset flap in place of the pinhole (Erik):** a U slot (`SlotW` 0.6) through the back wall frees a tab
+  (`TabW` 5 x `TabL` 10, the full 1.0 wall) hinged at its top; a nub (`NubW` 1.5 square) on its inside sits
+  `NubGap` 0.3 above the reset button, so the flush tab never presses it on the fridge. Press the tab (magnet
+  off the fridge): about 2-3 N to flex it, plus the button's own. Its free end is 1.5 below the button but
+  keeps 0.8 of wall above the USB-C notch (`TabFreeY`; the button is only ~2.5 above the notch), which
+  puts the button 1.08 in from the free end. When the button stands within 0.4 of the wall there is no nub
+  (`NubH` under 0.1) and the flat tab presses it; within 0.2, the button recess takes over. Checked with the
+  detailed S3 model's, the generic model's and the C3's button sizes and positions: the gap at rest is
+  0.27 to 0.39, inside the 0.2 to 0.5 the check wants. PLA flexes enough for the few presses it gets;
+  PETG lasts longer. Render: `render_acrylic_supermini_flap.png` (inside, board ghosted).
 - **Panel position kept:** `PanelY` stays 9.1 (the XIAO case's), so the sheet and template are unchanged
   whatever the Super Mini's USB-C length; it rises only if the USB-C needs it.
 - **MPU bay (Erik):** the MPU board lies in the middle, between the two foam ribs. The upper rib sits

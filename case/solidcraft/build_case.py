@@ -316,6 +316,17 @@ if SUPERMINI:
         ("BtnBackZ", "McuFront - McuPcbT - BtnT", "z of the button tops (toward the back)"),
         ("BtnRecess", "max(BackWall + 0.2 mm - BtnBackZ, 0 mm)",
          "recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)"),
+        # Reset flap (Erik): a tab cut free on three sides in the back wall, hinged at the top, with a nub on its
+        # inside over the reset button, in place of the pinhole. Flush with the back face, so the fridge cannot press it.
+        ("SlotW", "0.6 mm", "slot round the reset tab (prints with a 0.4 nozzle)"),
+        ("TabW", "5 mm", "reset tab width"),
+        ("TabL", "10 mm", "reset tab length, free end to hinge (longer is softer: about 2-3 N to flex it to the button)"),
+        ("TabFreeY", "max(PinY - 1.5 mm, XiaoY - UsbOver + UsbLen + Clear + 0.8 mm + SlotW)",
+         "tab's free end: 1.5 below the button, but keeping 0.8 of wall above the USB-C notch"),
+        ("NubW", "1.5 mm", "nub on the tab's inside, over the reset button (square)"),
+        ("NubGap", "0.3 mm", "nub to button gap at rest, so the flush tab never presses it"),
+        ("NubH", "max(BtnBackZ - BackWall - NubGap, 0 mm)",
+         "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"),
     ]
 
 UNITLESS = {"PicRatio"}   # SolidCraft reads a bare number as mm unless the unit is given as ""
@@ -435,17 +446,33 @@ if ACRYLIC:
     c("sketch.finish")
     c("solid.extrude", distance="AdPocket", direction="negative", operation="cut", targets=[SHELL], name="AdapterPocketCut")
 
-    # Rear pinhole over the XIAO's reset button (mounting A: the buttons face the back).
-    c("sketch.create", plane="XY", name="Pinhole")
-    c("sketch.circle.center", center=["PinX", "PinY"], diameter=1.2)
-    c("sketch.dimension", entities=["c1"], type="diameter", value="PinD")
-    c("sketch.finish")
-    c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="PinholeCut")
-
     if SUPERMINI:
-        env = {"max": max, "min": min}
+        env = {"max": max, "min": min}   # parameter values, to decide which optional features to build
         for name, expr, _ in PARAMS:
             env[name] = eval(expr.replace(" mm", "").replace("mm", ""), {}, env)
+        # Reset flap (Erik): a U slot through the back wall frees a tab hinged at its top; a nub on its inside
+        # sits NubGap above the reset button. Press the tab (magnet off the fridge) to press reset.
+        xl0, xl1 = "PinX - TabW / 2 - SlotW", "PinX - TabW / 2"
+        xr0, xr1 = "PinX + TabW / 2", "PinX + TabW / 2 + SlotW"
+        yb, yf, yt = "TabFreeY - SlotW", "TabFreeY", "TabFreeY + TabL"
+        c("sketch.create", plane="XY", name="ResetFlapSlot")
+        c("sketch.line", points=[[xl0, yb], [xr1, yb], [xr1, yt], [xr0, yt], [xr0, yf], [xl1, yf], [xl1, yt], [xl0, yt]], closed=True)
+        c("sketch.finish")
+        c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="ResetFlapSlotCut")
+        if env["NubH"] >= 0.1:
+            c("sketch.create", plane="XY", offset="BackWall", name="ResetNub")
+            rect("PinX - NubW / 2", "PinY - NubW / 2", "PinX + NubW / 2", "PinY + NubW / 2")
+            c("sketch.finish")
+            c("solid.extrude", distance="NubH", operation="join", targets=[SHELL], name="ResetNubJoin")
+    else:
+        # Rear pinhole over the XIAO's reset button (mounting A: the buttons face the back).
+        c("sketch.create", plane="XY", name="Pinhole")
+        c("sketch.circle.center", center=["PinX", "PinY"], diameter=1.2)
+        c("sketch.dimension", entities=["c1"], type="diameter", value="PinD")
+        c("sketch.finish")
+        c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="PinholeCut")
+
+    if SUPERMINI:
         if env["BtnRecess"] > 1e-9:   # buttons taller than the room behind them: a pocket in the back wall
             c("sketch.create", plane="XY", offset="BackWall", name="ButtonRecess")
             for x in ("XiaoX + BtnFromSide", "XiaoX + XiaoH - BtnFromSide"):
