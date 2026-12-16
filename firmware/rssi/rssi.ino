@@ -1,6 +1,8 @@
 /* Wi-Fi signal strength test for the antenna placement (Task 7).
  *
- * Board: XIAO_ESP32S3 (Arduino-ESP32 4.0.0 or later), with its antenna plugged into the U.FL.
+ * Board: XIAO_ESP32S3 (Arduino-ESP32 4.0.0 or later), with its antenna plugged into the U.FL;
+ * or the ESP32-S3 Super Mini ("ESP32S3 Dev Module", USB CDC On Boot enabled), whose antenna is
+ * on the board, so only the board's position can be tested.
  * Copy secrets.example.h to secrets.h and fill in your Wi-Fi. Open the Serial Monitor at
  * 115200 baud. Once a second it prints the signal strength (RSSI, in dBm: closer to 0 is
  * better), the average of the last 10 readings, and the worst and best since the last reset.

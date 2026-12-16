@@ -2,7 +2,7 @@
 tape lie on the tray's rim, rib and ledge, so the rim must stop MaskT + TapeT below the sheet
 and the overall thickness stays SheetT + InnerD + BackWall (7.15).
 
-    python3 check_acrylic_stack.py [magnet_case_acrylic.json]    (needs solidcraft-cli on PATH or CLI=...)
+    python3 check_acrylic_stack.py [magnet_case_acrylic_supermini.json]    (needs solidcraft-cli on PATH or CLI=...)
 """
 import json
 import os
@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 here = Path(__file__).parent
-script = Path(sys.argv[1]) if len(sys.argv) > 1 else here / "magnet_case_acrylic.json"
+script = Path(sys.argv[1]) if len(sys.argv) > 1 else here / "magnet_case_acrylic_supermini.json"
 cli = os.environ.get("CLI", "solidcraft-cli")
 cmds = json.loads(script.read_text())
 params = {c["params"]["name"]: c["params"]["expression"] for c in cmds if c["command"] == "parameters.add"}
@@ -89,6 +89,49 @@ else:
     good = fold_room >= 2.5 - 1e-6   # Erik: 2 mm was snug for the cable fold
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} room for the cable fold under the panel: {fold_room:.2f} (want 2.5 or more)")
+# Super Mini (build_case.py): the board is modelled (FitMcu: board, USB-C and
+# buttons), so the interference probe covers it; here its USB-C must stay inside the back face (nothing
+# toward the fridge) and its buttons must leave the back wall (or the recess cut for them) at least 0.4.
+if "supermini" in script.name:
+    mcu = bodies.get("FitMcu")
+    if mcu is None:
+        ok = False
+        print("FAIL Super Mini: no FitMcu body (the board must be modelled for the fit checks)")
+    else:
+        good = mcu["min"][2] >= -1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} Super Mini back (USB-C) at z {mcu['min'][2]:.2f}, inside the back face (want 0 or more)")
+        good = -1e-6 <= mcu["min"][1] <= 0.5   # a plug still seats with the face up to 0.5 inside the edge
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} USB-C face {mcu['min'][1]:.2f} inside the bottom edge (want 0 to 0.5)")
+        good = env["XiaoY"] >= env["ChinWall"] + env["Clear"] - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} board end {env['XiaoY']:.2f} from the bottom edge, clear of the {env['ChinWall']:g} wall")
+        # Erik: the MPU board goes in the middle, between the two foam ribs, with Clear each side.
+        strip = env["RibHiY"] - env["RibLowY"] - env["RibW"]
+        need = env.get("MpuW", 15.7) + 2 * env["Clear"]
+        good = strip >= need - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} strip between the ribs for the MPU board: {strip:.2f} (want {need:.2f} or more)")
+        good = abs(env["PanelY"] - 9.1) < 1e-6   # Erik's chin: the sheet and its template stay as cut
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} panel's bottom edge at {env['PanelY']:.2f} (want 9.10, as the XIAO case)")
+        # Parts on the board's underside that sit behind the panel: room left to the panel's back (model's 1.0
+        # panel; the real one, PanelTMeas, leaves 0.1 more).
+        if "UnderT" in env:
+            behind = env["XiaoY"] + env["UnderBY1"] > env["PanelY"]
+            room = env["XiaoGap"] - env["UnderT"]
+            good = (not behind) or room >= 0.1 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} underside parts behind the panel: {room:.2f} to its back (want 0.10 or more)"
+                  if behind else "ok   underside parts all below the panel")
+        else:
+            ok = False
+            print("FAIL Super Mini: underside parts not modelled (UnderT)")
+        skin_btn = env["BackWall"] - env.get("BtnRecess", 0.0)
+        good = skin_btn >= 0.4 - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} back wall behind the buttons: {skin_btn:.2f} (want 0.40 or more)")
 good = abs(tape - 0.15) < 1e-9   # Erik's tape: 3M 9448A, 0.15 thick
 ok &= good
 print(f"{'ok  ' if good else 'FAIL'} tape thickness {tape:g} (3M 9448A: 0.15)")
@@ -106,10 +149,82 @@ if all(n in env for n in need):
     print(f"{'ok  ' if good else 'FAIL'} ribs clear of the disc pockets (x {env['RibHiX0']:.2f} to {env['RibHiX1']:.2f}; discs end at {disc_edge:.2f})")
     for n in ("Low", "Hi"):
         x, y = (env[f"Rib{n}X0"] + env[f"Rib{n}X1"]) / 2, env[f"Rib{n}Y"] + env["RibW"] / 2
-        rib_pts += [(n, "inside", [x, y, env["RibTopZ"] - 0.05]), (n, "outside", [x, y, env["RibTopZ"] + 0.05])]
+        rib_pts += [(f"{n.lower()} rib: point 0.05 below its top", "inside", [x, y, env["RibTopZ"] - 0.05]),
+                    (f"{n.lower()} rib: point 0.05 above its top", "outside", [x, y, env["RibTopZ"] + 0.05])]
 else:
     ok = False
     print("FAIL foam ribs: parameters missing (" + ", ".join(n for n in need if n not in env) + ")")
+# Super Mini: a flexing tab in the back wall (Erik: "a cutout around the button that flexes in") presses the
+# reset button through a nub on its inside, in place of the pinhole. Hinge at the top; its free end is the top
+# of the USB-C notch (Erik: no thin wall left between them); the nub stops 0.2 to 0.5 short of the button so the
+# flush tab never presses it.
+if "supermini" in script.name:
+    need = ("TabW", "TabL", "SlotW", "TabFreeY", "NubW", "NubH", "BtnBackZ")
+    if all(n in env for n in need):
+        notch_top = env["XiaoY"] - env["UsbOver"] + env["UsbLen"] + env["Clear"]
+        web = env["TabFreeY"] - env["SlotW"] - notch_top
+        good = web <= 1e-6   # the slot under the tab's free end runs into the notch: no sliver of wall
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} tab's free end {env['TabFreeY']:.2f} opens into the USB-C notch (top {notch_top:.2f}; no thin wall between)")
+        hinge = env["TabFreeY"] + env["TabL"] - env["PinY"]
+        good = hinge >= 7.5 - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} hinge {hinge:.2f} above the button (want 7.5 or more, for a light press)")
+        press = env["PinY"] - env["TabFreeY"]
+        good = 0.8 - 1e-6 <= press <= env["TabL"] - env["NubW"] / 2
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} button {press:.2f} in from the tab's free end (want 0.80 to {env['TabL'] - env['NubW'] / 2:.2f})")
+        nub = env["NubH"] if env["NubH"] >= 0.1 else 0.0   # build_case.py builds the nub only from 0.1
+        gap = env["BtnBackZ"] - (env["BackWall"] - env.get("BtnRecess", 0.0)) - nub
+        good = 0.2 - 1e-6 <= gap <= 0.5 + 1e-6
+        ok &= good
+        what = f"nub {nub:.2f} tall" if nub else "no nub (the flat tab presses)"
+        print(f"{'ok  ' if good else 'FAIL'} {what}, {gap:.2f} short of the button at rest (want 0.20 to 0.50)")
+        good = env.get("ReliefD", 0) >= env["SlotW"] - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} round reliefs at the hinge ends of the slots: {env.get('ReliefD', 0):g} (want SlotW or more)")
+        mid = env["TabFreeY"] + env["TabL"] / 2
+        rib_pts += [("flap slot", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, mid, env["BackWall"] / 2]),
+                    ("flap tab", "inside", [env["PinX"], mid, env["BackWall"] / 2]),
+                    # Erik: a U-shaped tab (round free end); the wall stays where a square end's corner would be cut
+                    ("wall beside the tab's round end", "inside",
+                     [env["PinX"] + env["TabW"] / 2 - 0.2, env["TabFreeY"] - env["SlotW"] / 2, env["BackWall"] / 2]),
+                    ("tab's round end, near its tip", "inside", [env["PinX"], env["TabFreeY"] + 0.3, env["BackWall"] / 2]),
+                    ("slot round the tab's end, at 45 degrees", "outside",
+                     [env["PinX"] + (env["TabW"] / 2 + env["SlotW"] / 2) * 0.7071, env["TabFreeY"] + env["TabW"] / 2 - (env["TabW"] / 2 + env["SlotW"] / 2) * 0.7071, env["BackWall"] / 2]),
+                    ("hinge relief", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2 - env.get("ReliefD", 0) / 2 + 0.05,
+                                                 env["TabFreeY"] + env["TabL"], env["BackWall"] / 2])]
+        # Wire grooves along both pin rows (Erik): as deep as the adapter's pocket, 0.4 or more of wall under them,
+        # the wall-side one clear of the flap's hinge.
+        if "GrooveD" in env:
+            skin = env["BackWall"] - env["GrooveD"]
+            good = skin >= 0.4 - 1e-6 and abs(env["GrooveD"] - env["AdPocket"]) < 1e-9
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} wire grooves {env['GrooveD']:.2f} deep (the adapter pocket's), {skin:.2f} of wall under them (want 0.40 or more)")
+            web = env["GrooveWallY0"] - (env["TabFreeY"] + env["TabL"] + env["ReliefD"] / 2)
+            good = web >= 0.5 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} wall-side groove {web:.2f} above the flap's hinge reliefs (want 0.50 or more)")
+            zin, zfloor = env["BackWall"] - env["GrooveD"] / 2, env["BackWall"] - env["GrooveD"] - 0.05
+            xin = env["XiaoX"] + env["PinRow"]
+            xw = env["XiaoX"] + env["XiaoH"] - env["PinRow"]
+            for n, y in (("pin 2", env["XiaoY"] + 1.2 + 3 * 2.54), ("pin 7", env["XiaoY"] + 1.2 + 8 * 2.54)):
+                rib_pts += [(f"adapter-side groove at {n}", "outside", [xin, y, zin]),
+                            (f"floor under the adapter-side groove at {n}", "inside", [xin, y, zfloor])]
+            y8 = env["XiaoY"] + 1.2 + 8 * 2.54
+            rib_pts += [("wall-side groove at pin 8", "outside", [xw, y8, zin]),
+                        ("floor under the wall-side groove at pin 8", "inside", [xw, y8, zfloor]),
+                        ("back wall beside the flap's hinge (no groove)", "inside",
+                         [xw, env["TabFreeY"] + env["TabL"] - 2, zin])]
+        else:
+            ok = False
+            print("FAIL Super Mini: no wire grooves (GrooveD)")
+        if nub:
+            rib_pts += [("nub, 0.05 below its top", "inside", [env["PinX"], env["PinY"], env["BackWall"] + nub - 0.05]),
+                        ("nub, 0.05 above its top", "outside", [env["PinX"], env["PinY"], env["BackWall"] + nub + 0.05])]
+    else:
+        ok = False
+        print("FAIL Super Mini flap: parameters missing (" + ", ".join(n for n in need if n not in env) + ")")
 with tempfile.TemporaryDirectory() as tmp:
     probe, out = Path(tmp) / "probe.json", Path(tmp) / "res.json"
     extra = [{"command": "inspect.classify_points", "params": {"body": "Tray", "points": [p for _, _, p in rib_pts]}}] if rib_pts else []
@@ -122,7 +237,7 @@ if rib_pts:
     for (n, want, pt), g in zip(rib_pts, got):
         good = g == want
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} {n.lower()} rib: point 0.05 {'below' if want == 'inside' else 'above'} its top is {g} (want {want})")
+        print(f"{'ok  ' if good else 'FAIL'} {n} is {g} (want {want})")
     if len(got) != len(rib_pts):
         ok = False
         print(f"FAIL rib probe returned {res[-2]}")

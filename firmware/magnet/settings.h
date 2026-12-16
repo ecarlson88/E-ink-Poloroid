@@ -58,21 +58,44 @@
 /* ---- Hardware code (epd.cpp, net.cpp, battery.cpp, setup_portal.cpp, magnet.ino) ----
  * Unused by the PC tests. Values marked "unconfirmed" are checked in Task 1. */
 
-/* Pin map from the plan, checked against the XIAO_ESP32S3 variant in Arduino-ESP32 4.0.0
- * (pins_arduino.h): D1=GPIO2, D2=GPIO3, D3=GPIO4, D4=GPIO5, D5=GPIO6, D8=GPIO7, D9=GPIO8,
- * D10=GPIO9, D0=GPIO1. D9 is also the board's default SPI MISO, so the panel's SPI bus is
- * started with no MISO pin. */
-#define PIN_EPD_MOSI D10
-#define PIN_EPD_SCK  D8
-#define PIN_EPD_CS   D1
-#define PIN_EPD_DC   D2
-#define PIN_EPD_RST  D3
-#define PIN_EPD_BUSY D4
-#define PIN_BATTERY  D0
-#define PIN_BUTTON   D5
-#define PIN_MPU_INT  D9
-#define PIN_MPU_SDA  D6   /* GPIO43, also UART0 TX: the ROM boot log toggles it (Task 8 Step 3) */
-#define PIN_MPU_SCL  D7   /* GPIO44, UART0 RX */
+/* Pin map, as GPIO numbers. Two maps (Ruling, ledger 2026-12-16):
+ *   XIAO ESP32-S3 (board XIAO_ESP32S3, "OPI PSRAM"): the plan's map, the D names in the comments,
+ *     checked against its pins_arduino.h in Arduino-ESP32 4.0.0.
+ *   ESP32-S3 Super Mini (board "ESP32S3 Dev Module", PSRAM "QSPI PSRAM", flash 4MB, partition
+ *     "Minimal SPIFFS" since the sketch outgrows the default 1.2 MB app slot, USB CDC On Boot
+ *     enabled; its edge silkscreen prints the GPIO number): laid out so no wires cross at the board
+ *     (Erik). In the case, seen from the front with USB-C down, the column facing the adapter reads
+ *     TX, RX, 1 ... 7 upward and the one against the side wall 5V, GND, 3V3, 13 ... 8. The adapter's
+ *     wires leave its pads inboard, side by side over its label strip, and run up, right along the
+ *     adapter's top and down the board's inner column, so BUSY (nearest the pads) lands at the top.
+ *     The MPU's wires reach the wall column's top end over the board's parts side. TX and RX stay
+ *     free (a serial port for debugging; nothing on the pin the ROM boot log toggles).
+ * The panel's SPI bus is started with no MISO pin. */
+#if defined(ARDUINO_XIAO_ESP32S3)
+#define PIN_EPD_MOSI 9    /* XIAO D10 */
+#define PIN_EPD_SCK  7    /* XIAO D8 (also its default SPI MISO) */
+#define PIN_EPD_CS   2    /* XIAO D1 */
+#define PIN_EPD_DC   3    /* XIAO D2 (a strapping pin, JTAG select; output only after boot) */
+#define PIN_EPD_RST  4    /* XIAO D3 */
+#define PIN_EPD_BUSY 5    /* XIAO D4 */
+#define PIN_BATTERY  1    /* XIAO D0; ADC1 (ADC2 is unusable with Wi-Fi on) */
+#define PIN_BUTTON   6    /* XIAO D5 (unwired: HAS_EDGE_BUTTON 0) */
+#define PIN_MPU_INT  8    /* XIAO D9; an RTC pin, so it can wake from deep sleep */
+#define PIN_MPU_SDA  43   /* XIAO D6: UART0 TX, the ROM boot log toggles it (Task 8 Step 3) */
+#define PIN_MPU_SCL  44   /* XIAO D7: UART0 RX */
+#else   /* ESP32-S3 Super Mini */
+#define PIN_EPD_BUSY 7    /* inner column, top */
+#define PIN_EPD_RST  6
+#define PIN_EPD_DC   5
+#define PIN_EPD_CS   4
+#define PIN_EPD_SCK  3    /* a strapping pin (JTAG select, only with an eFuse set); an output only after boot */
+#define PIN_EPD_MOSI 2    /* the adapter's SDI */
+#define PIN_BATTERY  1    /* inner column, below the adapter's six; ADC1 (ADC2 is unusable with Wi-Fi on) */
+#define PIN_MPU_SCL  8    /* wall column, top; order follows the MPU's row (SCL, SDA, ..., INT):  */
+#define PIN_MPU_SDA  9    /*   if the MPU lies the other way round, swap the numbers of SCL and INT */
+#define PIN_MPU_INT  10   /* an RTC pin, so it can wake from deep sleep */
+#define PIN_BUTTON   13   /* unwired (HAS_EDGE_BUTTON 0) */
+#endif
 
 /* Panel SPI clock. Good Display's sample uses 2 MHz; Task 1 Step 5 tries 10 MHz. */
 #ifndef EPD_SPI_HZ

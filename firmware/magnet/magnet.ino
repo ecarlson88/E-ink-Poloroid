@@ -1,6 +1,8 @@
 /* The fridge magnet (Tasks 4 to 6, and the edge button of Task 5).
  *
- * Board: XIAO_ESP32S3 in Arduino-ESP32 4.0.0 or later, PSRAM "OPI PSRAM". Copy
+ * Board: XIAO_ESP32S3 in Arduino-ESP32 4.0.0 or later, PSRAM "OPI PSRAM"; or for the ESP32-S3
+ * Super Mini, "ESP32S3 Dev Module", PSRAM "QSPI PSRAM", flash 4MB, partition "Minimal SPIFFS"
+ * (the sketch outgrows the default 1.2 MB app slot), USB CDC On Boot enabled. Copy
  * secrets.example.h to secrets.h first. Every decision is made by logic.c (tested on the PC:
  * firmware/test/test_logic.c); this file only reads the hardware and acts on the answers.
  *

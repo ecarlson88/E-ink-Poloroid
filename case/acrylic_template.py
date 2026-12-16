@@ -1,6 +1,6 @@
 """Printable 1:1 template for hand-cutting and painting the acrylic front (acrylic-front case).
 Reads the sheet and window sizes from case/solidcraft/acrylic_sheet.svg (written by
-`build_case.py acrylic`), so it always matches the CAD.
+`case/solidcraft/build_case.py`), so it always matches the CAD.
 
     python3 case/acrylic_template.py     -> case/acrylic_template.pdf (US Letter; also fits A4) and .png
 
