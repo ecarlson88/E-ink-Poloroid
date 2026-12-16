@@ -287,7 +287,7 @@ if SUPERMINI:
     # them); the comments say what they mean here. EST: estimated until Erik measures the board.
     set_param("XiaoW", "23.5 mm", "Super Mini board length (Erik measured, 2026-12-16)")
     set_param("XiaoH", "18 mm", "Super Mini width (Erik measured)")
-    set_param("XiaoBodyT", "2.3 mm", "Super Mini board + its tallest part behind the panel, chip or antenna (EST)")
+    set_param("XiaoBodyT", "2.2 mm", "Super Mini board + its tallest part other than the buttons and USB-C: the antenna (Erik measured)")
     set_param("XiaoT", "4.4 mm", "Super Mini board + USB-C (Erik measured: height at the USB-C)")
     set_param("UsbOver", "1.5 mm", "USB-C overhang past the Super Mini's end (Erik measured: 25 to the USB-C face - 23.5 board)")
     set_param("XiaoY", "max(UsbOver, ChinWall + Clear)",

@@ -99,8 +99,8 @@
   "command": "parameters.add",
   "params": {
    "name": "XiaoBodyT",
-   "expression": "2.3 mm",
-   "comment": "Super Mini board + its tallest part behind the panel, chip or antenna (EST)"
+   "expression": "2.2 mm",
+   "comment": "Super Mini board + its tallest part other than the buttons and USB-C: the antenna (Erik measured)"
   }
  },
  {

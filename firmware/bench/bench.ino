@@ -26,8 +26,12 @@
 
 #include "test_frames.h"
 
-/* GPIO numbers, as firmware/magnet/settings.h: XIAO D10 D8 D1 D2 D3 D4; the Super Mini prints them. */
+/* GPIO numbers, as firmware/magnet/settings.h (MOSI SCK CS DC RST BUSY): XIAO D10 D8 D1 D2 D3 D4; the Super Mini prints them. */
+#if defined(ARDUINO_XIAO_ESP32S3)
 static const int PIN_MOSI = 9, PIN_SCK = 7, PIN_CS = 2, PIN_DC = 3, PIN_RST = 4, PIN_BUSY = 5;
+#else   /* ESP32-S3 Super Mini: the same as firmware/magnet/settings.h */
+static const int PIN_MOSI = 2, PIN_SCK = 3, PIN_CS = 4, PIN_DC = 5, PIN_RST = 6, PIN_BUSY = 7;
+#endif
 static const size_t FRAME_BYTES = 172800;
 static const size_t CHUNK = 4092;
 static const uint32_t CLOCKS[] = {2000000, 4000000, 8000000, 10000000};

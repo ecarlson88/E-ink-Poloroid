@@ -110,8 +110,8 @@ USB-C at the bottom edge, a flexing reset tab in the back over the reset button)
   wants 0.1 or more. Solder joints on the underside behind the panel must stay as low (flush-cut).
 - **USB-C shell** 7.3 long, face to back end (`UsbLen`, Erik): the notch and the flap's free end end 7.6 up;
   the reset button sits 1.7 in from the flap's tip. The panel stays at 9.1.
-- **Still estimated:** board + its tallest part other than the buttons and USB-C `XiaoBodyT` 2.3; USB-C 8.94
-  wide (`UsbW`).
+- **Board + antenna** (its tallest part other than the buttons and USB-C) 2.2 (`XiaoBodyT`, Erik).
+- **Still estimated:** USB-C 8.94 wide (`UsbW`).
 - **Thickness:** 7.15 holds; the USB-C (4.4) now sets it exactly (its back flush with the back face).
 - **Reset flap in place of the pinhole (Erik):** a U slot (`SlotW` 0.6) through the back wall frees a tab
   (`TabW` 5 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button, with round reliefs

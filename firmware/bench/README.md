@@ -61,23 +61,25 @@ ESP32-S3FH4R2 (4 MB flash, 2 MB quad PSRAM; read the marking on the chip). Its c
 sketch is 1.43 MB, too big for the default 1.2 MB slot); USB CDC On Boot **Enabled** (else the
 Serial Monitor stays silent). If it will not upload, hold BOOT while plugging in USB.
 
-The pin map is the same as the XIAO's by GPIO number, and the Super Mini's edge silkscreen prints
-those numbers, so every wire goes to an edge pin (none to the small pads in the middle):
+The Super Mini has its own pin map (`settings.h`, picked by the board setting), laid out so no wires
+cross at the board (Erik, 2026-12-16). Every wire goes to an edge pin, by the GPIO number printed
+beside it. In the case, seen from the front with USB-C down, the column facing the adapter reads
+TX, RX, 1 … 7 upward; the column against the side wall reads 5V, GND, 3V3, 13 … 8.
 
-| What | XIAO pin | Super Mini pin (silkscreen) |
+| What | Super Mini pin (silkscreen) | Where |
 |---|---|---|
-| Adapter BUSY | D4 | **5** |
-| Adapter RES | D3 | **4** |
-| Adapter DC | D2 | **3** |
-| Adapter CS | D1 | **2** |
-| Adapter SCLK | D8 | **7** |
-| Adapter SDI | D10 | **9** |
-| Battery sense (middle of the 2 × 1 MΩ divider across the battery leads, at the battery) | D0 | **1** |
-| MPU SDA | D6 | **TX** |
-| MPU SCL | D7 | **RX** |
-| MPU INT | D9 | **8** |
-| Not used (dropped edge button) | D5 | 6: leave unconnected |
-| 3V3 / GND | 3V3 / GND | **3V3** / **GND** |
+| Adapter BUSY | **7** | adapter-side column, top |
+| Adapter RES | **6** | |
+| Adapter DC | **5** | |
+| Adapter CS | **4** | |
+| Adapter SCLK | **3** | |
+| Adapter SDI | **2** | |
+| Battery sense (middle of the 2 × 1 MΩ divider at the battery's leads) | **1** | below the adapter's six |
+| MPU SCL | **8** | wall-side column, top |
+| MPU SDA | **9** | |
+| MPU INT | **10** | (if the MPU lies the other way round, swap SCL and INT in `settings.h` instead of crossing the wires) |
+| Free | TX, RX (a serial port for debugging), 11, 12, 13 | |
+| 3V3 / GND | **3V3** / **GND** | wall-side column, near the USB-C |
 | Battery + / − | BAT + / BAT − pads | **B+ / B−** pads on the back |
 
 Before soldering the battery:
