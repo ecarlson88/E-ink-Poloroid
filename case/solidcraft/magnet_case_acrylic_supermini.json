@@ -123,8 +123,8 @@
   "command": "parameters.add",
   "params": {
    "name": "UsbW",
-   "expression": "8.94 mm",
-   "comment": "Super Mini USB-C width (EST: detailed STEP model)"
+   "expression": "8.8 mm",
+   "comment": "Super Mini USB-C shell width (Erik measured)"
   }
  },
  {
@@ -1068,8 +1068,8 @@
   "command": "parameters.add",
   "params": {
    "name": "ChipFromEnd",
-   "expression": "15.4 mm",
-   "comment": "ESP chip centre from the board's USB-C end (EST: Erik's photo, +-0.5); centred across the board"
+   "expression": "15 mm",
+   "comment": "ESP chip centre from the board's USB-C end (Erik measured); centred across the board (photo)"
   }
  },
  {
@@ -1084,8 +1084,8 @@
   "command": "parameters.add",
   "params": {
    "name": "PadD",
-   "expression": "3.8 mm",
-   "comment": "chip pad diameter: the largest round pad that keeps 0.8 inside the chip (and 0.4 from the flap's slot)"
+   "expression": "4.2 mm",
+   "comment": "chip pad diameter: the largest round pad that keeps 0.4 from the flap's slot (and 0.5 inside the chip)"
   }
  },
  {
@@ -1124,16 +1124,16 @@
   "command": "parameters.add",
   "params": {
    "name": "AntX0",
-   "expression": "3.6 mm",
-   "comment": "chip antenna's near end from the board's TX edge (EST: Erik's photo)"
+   "expression": "3.5 mm",
+   "comment": "chip antenna's near end from the board's TX (pin 7) edge (Erik measured)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "AntX1",
-   "expression": "10.3 mm",
-   "comment": "chip antenna's far end from the board's TX edge (EST: Erik's photo)"
+   "expression": "XiaoH - 7.7 mm",
+   "comment": "chip antenna's far end from the board's TX edge (Erik measured: 7.7 from the pin 8 edge)"
   }
  },
  {
@@ -2458,7 +2458,7 @@
      0
     ],
     [
-     62.11000000000001,
+     62.07500000000001,
      0,
      0
     ]
@@ -2513,7 +2513,7 @@
      7.15
     ],
     [
-     62.11000000000001,
+     62.07500000000001,
      0,
      7.15
     ]

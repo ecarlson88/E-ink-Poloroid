@@ -238,9 +238,9 @@ if "supermini" in script.name:
             cx, cy = env["XiaoX"] + env["XiaoH"] / 2, env["XiaoY"] + env["ChipFromEnd"]
             reach = abs(env["PadX"] - cx) + abs(env["PadY"] - cy) + env["PadD"] / 2 * 2 ** 0.5   # chip turned 45 degrees
             margin = env["ChipW"] / 2 ** 0.5 - reach
-            good = margin >= 0.8 - 1e-6
+            good = margin >= 0.5 - 1e-6   # the chip's place is measured (Erik, 2026-12-18)
             ok &= good
-            print(f"{'ok  ' if good else 'FAIL'} chip pad {margin:.2f} inside the chip's outline (want 0.80 or more: the chip's place is from a photo)")
+            print(f"{'ok  ' if good else 'FAIL'} chip pad {margin:.2f} inside the chip's outline (want 0.50 or more: the chip's place is measured)")
             sx0, sy1 = env["PinX"] - env["TabW"] / 2 - env["SlotW"], env["TabFreeY"] + env["TabL"]   # left slot, square top end
             dx = max(sx0 - env["PadX"], 0.0)
             dy = max(env["PadY"] - sy1, 0.0)

@@ -76,8 +76,8 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
 - **Board:** 23.5 long (`XiaoW`), 18 wide (`XiaoH`), 1.2 thick (`McuPcbT`); 25 to the USB-C face, so the
   USB-C overhangs 1.5 (`UsbOver`) and its face is **flush with the case's bottom edge** (board end 1.5 up,
   clear of the 1.0 wall). 4.4 at the USB-C, board included (`XiaoT`; taken as all on the parts side);
-  board + antenna, its tallest other part, 2.2 (`XiaoBodyT`). USB-C shell 7.3 long (`UsbLen`), 8.94 wide
-  (`UsbW`, EST); its notch leaves 0.2 each side (`UsbClear`; Erik: 0.1 narrower than 0.3). **Mounting A:** upright at the right, parts and buttons facing the back; `XiaoGap` 0.65
+  board + antenna, its tallest other part, 2.2 (`XiaoBodyT`). USB-C shell 7.3 long (`UsbLen`), 8.8 wide
+  (`UsbW`, measured); its notch leaves 0.2 each side (`UsbClear`; Erik: 0.1 narrower than 0.3). **Mounting A:** upright at the right, parts and buttons facing the back; `XiaoGap` 0.65
   between its underside and the panel's back.
 - **Thickness:** 7.15 holds; the USB-C (4.4) sets it exactly (its back flush with the back face).
   `InnerD` never goes below 7.15 overall; a taller board or USB-C grows the case and the 7.15 check fails.
@@ -113,13 +113,13 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   wall-side row's top end across the board's parts side.
 - **Chip pad and stop posts (Erik, 2026-12-18):** the first print let the board drop onto its buttons
   (nothing held it at its drawn height), so the USB-C stood about 0.4 proud of the back and the reset
-  button sat on the flap's nub. Now the board's ESP chip rests on a 3.8 mm round pad (`PadD`) on the
+  button sat on the flap's nub. Now the board's ESP chip rests on a 4.2 mm round pad (`PadD`) on the
   back wall, 1.3 tall (`PadTopZ` = `McuFront` - `ChipBoardT`; `ChipBoardT` 2.1, board + chip, Erik
   measured), which holds it with the USB-C flush and the buttons 0.4 clear of the wall. The pad is moved
-  1.1 (`PadShift`) from the chip's centre toward the TX side, onto solid wall beside the flap (0.6 from
-  its slot), and stays 0.81 inside the 6.5 chip's outline (its place, `ChipFromEnd` 15.4, is from
-  a photo). 3.8 is the largest round pad that keeps 0.8 inside the chip; 4.0 fails it. Two posts
-  0.3 past the board's top end (`StopY0`) stop it when a plug is pushed in: one at the TX corner (3 x 2),
+  1.1 (`PadShift`) from the chip's centre toward the TX side, onto solid wall beside the flap (0.4 from
+  its slot), and stays 0.53 inside the 6.5 chip's outline (`ChipFromEnd` 15, measured). 4.2 is the
+  largest round pad that keeps 0.4 of wall to the slot. Two posts
+  0.3 past the board's top end (`StopY0`) stop it when a plug is pushed in: one at the TX corner (2.9 x 2),
   one from the wall step at the 5V/GND corner (3.45 x 1.2, kept 0.59 from the lower-right disc pocket),
   both clear of the antenna, with their tops 0.3 behind the panel (`StopTopZ`), so they catch the board's
   whole edge even if it moves forward. The wires cross the board's top end between them. Unplugging
