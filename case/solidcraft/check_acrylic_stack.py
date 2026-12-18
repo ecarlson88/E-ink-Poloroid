@@ -50,7 +50,7 @@ if strip is None:
     ok = False
     print("FAIL chin strip: no ChinStrip body (the ledge must be a separate part to print without supports)")
 else:
-    notch_x0 = env["UsbCX"] - env["UsbW"] / 2 - env["Clear"]
+    notch_x0 = env["UsbCX"] - env["UsbW"] / 2 - env.get("UsbClear", env["Clear"])
     for what, got, want in (("chin strip bottom", strip["min"][2], env["ShellH"] - mask - tape - env["LedgeT"]),
                             ("chin strip top", strip["max"][2], env["ShellH"] - mask - tape)):
         good = abs(got - want) < 0.01
@@ -104,6 +104,11 @@ if "supermini" in script.name:
         good = -1e-6 <= mcu["min"][1] <= 0.5   # a plug still seats with the face up to 0.5 inside the edge
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} USB-C face {mcu['min'][1]:.2f} inside the bottom edge (want 0 to 0.5)")
+        good = abs(env.get("UsbClear", env["Clear"]) - 0.2) < 1e-9   # Erik (2026-12-18): 0.1 narrower each side
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} USB-C notch {env.get('UsbClear', env['Clear']):.2f} each side of the receptacle (want 0.20)")
+        usb_pts = [("bottom wall 0.25 beside the USB-C", "inside", [env["UsbCX"] - env["UsbW"] / 2 - 0.25, env["ChinWall"] / 2, 3.0]),
+                    ("USB-C notch 0.15 beside the receptacle", "outside", [env["UsbCX"] + env["UsbW"] / 2 + 0.15, env["ChinWall"] / 2, 3.0])]
         good = env["XiaoY"] >= env["ChinWall"] + env["Clear"] - 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} board end {env['XiaoY']:.2f} from the bottom edge, clear of the {env['ChinWall']:g} wall")
@@ -137,7 +142,7 @@ ok &= good
 print(f"{'ok  ' if good else 'FAIL'} tape thickness {tape:g} (3M 9448A: 0.15)")
 # Foam ribs (Erik): rib tops sit FoamT - FoamSquash behind the real panel's back, so 1 mm foam is squeezed.
 need = ("RibTopZ", "RibLowX0", "RibLowX1", "RibLowY", "RibHiX0", "RibHiX1", "RibHiY", "RibW")
-rib_pts = []
+rib_pts = list(globals().get("usb_pts", []))
 if all(n in env for n in need):
     want_top = env["ShellH"] - mask - env["PanelTMeas"] - env["FoamT"] + env["FoamSquash"]
     good = abs(env["RibTopZ"] - want_top) < 1e-6 and env["FoamSquash"] > 0
@@ -180,9 +185,9 @@ if "supermini" in script.name:
         ok &= good
         what = f"nub {nub:.2f} tall" if nub else "no nub (the flat tab presses)"
         print(f"{'ok  ' if good else 'FAIL'} {what}, {gap:.2f} short of the button at rest (want 0.20 to 0.50)")
-        good = env.get("ReliefD", 0) >= env["SlotW"] - 1e-6
+        good = "ReliefD" not in env   # Erik (2026-12-18): square slot ends at the hinge, no round reliefs
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} round reliefs at the hinge ends of the slots: {env.get('ReliefD', 0):g} (want SlotW or more)")
+        print(f"{'ok  ' if good else 'FAIL'} slots end square at the hinge (no round reliefs)")
         mid = env["TabFreeY"] + env["TabL"] / 2
         rib_pts += [("flap slot", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, mid, env["BackWall"] / 2]),
                     ("flap tab", "inside", [env["PinX"], mid, env["BackWall"] / 2]),
@@ -192,8 +197,10 @@ if "supermini" in script.name:
                     ("tab's round end, near its tip", "inside", [env["PinX"], env["TabFreeY"] + 0.3, env["BackWall"] / 2]),
                     ("slot round the tab's end, at 45 degrees", "outside",
                      [env["PinX"] + (env["TabW"] / 2 + env["SlotW"] / 2) * 0.7071, env["TabFreeY"] + env["TabW"] / 2 - (env["TabW"] / 2 + env["SlotW"] / 2) * 0.7071, env["BackWall"] / 2]),
-                    ("hinge relief", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2 - env.get("ReliefD", 0) / 2 + 0.05,
-                                                 env["TabFreeY"] + env["TabL"], env["BackWall"] / 2])]
+                    ("wall just past the slot's square hinge end", "inside",
+                     [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, env["TabFreeY"] + env["TabL"] + 0.1, env["BackWall"] / 2]),
+                    ("slot just short of its hinge end", "outside",
+                     [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, env["TabFreeY"] + env["TabL"] - 0.1, env["BackWall"] / 2])]
         # Wire grooves along both pin rows (Erik): as deep as the adapter's pocket, 0.4 or more of wall under them,
         # the wall-side one clear of the flap's hinge.
         if "GrooveD" in env:
@@ -201,10 +208,10 @@ if "supermini" in script.name:
             good = skin >= 0.4 - 1e-6 and abs(env["GrooveD"] - env["AdPocket"]) < 1e-9
             ok &= good
             print(f"{'ok  ' if good else 'FAIL'} wire grooves {env['GrooveD']:.2f} deep (the adapter pocket's), {skin:.2f} of wall under them (want 0.40 or more)")
-            web = env["GrooveWallY0"] - (env["TabFreeY"] + env["TabL"] + env["ReliefD"] / 2)
+            web = env["GrooveWallY0"] - (env["TabFreeY"] + env["TabL"])
             good = web >= 0.5 - 1e-6
             ok &= good
-            print(f"{'ok  ' if good else 'FAIL'} wall-side groove {web:.2f} above the flap's hinge reliefs (want 0.50 or more)")
+            print(f"{'ok  ' if good else 'FAIL'} wall-side groove {web:.2f} above the flap's slot ends (want 0.50 or more)")
             zin, zfloor = env["BackWall"] - env["GrooveD"] / 2, env["BackWall"] - env["GrooveD"] - 0.05
             xin = env["XiaoX"] + env["PinRow"]
             xw = env["XiaoX"] + env["XiaoH"] - env["PinRow"]
@@ -234,12 +241,13 @@ if "supermini" in script.name:
             good = margin >= 0.8 - 1e-6
             ok &= good
             print(f"{'ok  ' if good else 'FAIL'} chip pad {margin:.2f} inside the chip's outline (want 0.80 or more: the chip's place is from a photo)")
-            rx, ry = env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, env["TabFreeY"] + env["TabL"]
-            d_relief = ((env["PadX"] - rx) ** 2 + (env["PadY"] - ry) ** 2) ** 0.5 - env["PadD"] / 2 - env["ReliefD"] / 2
-            d_slot = env["PinX"] - env["TabW"] / 2 - env["SlotW"] - (env["PadX"] + env["PadD"] / 2)
-            good = min(d_relief, d_slot) >= 0.4 - 1e-6
+            sx0, sy1 = env["PinX"] - env["TabW"] / 2 - env["SlotW"], env["TabFreeY"] + env["TabL"]   # left slot, square top end
+            dx = max(sx0 - env["PadX"], 0.0)
+            dy = max(env["PadY"] - sy1, 0.0)
+            d_slot = (dx * dx + dy * dy) ** 0.5 - env["PadD"] / 2
+            good = d_slot >= 0.4 - 1e-6
             ok &= good
-            print(f"{'ok  ' if good else 'FAIL'} chip pad on solid wall: {d_relief:.2f} from the hinge relief, {d_slot:.2f} from the slot (want 0.40 or more)")
+            print(f"{'ok  ' if good else 'FAIL'} chip pad on solid wall: {d_slot:.2f} from the flap's slot (want 0.40 or more)")
             panel_back = env["ShellH"] - mask - env["PanelT"]
             fwd_pcb_back = env["McuFront"] + env["XiaoGap"] - env["McuPcbT"]   # board pushed fully forward, onto the panel
             catch = env["StopTopZ"] - fwd_pcb_back

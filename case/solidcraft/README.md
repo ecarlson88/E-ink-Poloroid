@@ -77,7 +77,7 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   USB-C overhangs 1.5 (`UsbOver`) and its face is **flush with the case's bottom edge** (board end 1.5 up,
   clear of the 1.0 wall). 4.4 at the USB-C, board included (`XiaoT`; taken as all on the parts side);
   board + antenna, its tallest other part, 2.2 (`XiaoBodyT`). USB-C shell 7.3 long (`UsbLen`), 8.94 wide
-  (`UsbW`, EST). **Mounting A:** upright at the right, parts and buttons facing the back; `XiaoGap` 0.65
+  (`UsbW`, EST); its notch leaves 0.2 each side (`UsbClear`; Erik: 0.1 narrower than 0.3). **Mounting A:** upright at the right, parts and buttons facing the back; `XiaoGap` 0.65
   between its underside and the panel's back.
 - **Thickness:** 7.15 holds; the USB-C (4.4) sets it exactly (its back flush with the back face).
   `InnerD` never goes below 7.15 overall; a taller board or USB-C grows the case and the 7.15 check fails.
@@ -93,8 +93,8 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   (`UnderT`, `UnderA*`, `UnderB*`, in `FitMcu`): 0.15 to the model's 1.0 panel (0.25 to the real 0.9).
   Solder joints on the underside behind the panel must stay as low: flush-cut.
 - **Reset flap (Erik), in place of a pinhole:** a U slot (`SlotW` 0.6) through the back wall frees a tab
-  (`TabW` 5 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button, with round reliefs
-  (`ReliefD` 1.2) at the slots' hinge ends. Its free end is a half circle whose lowest point is the top of
+  (`TabW` 5 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button; the slots end square at the hinge
+  (Erik, 2026-12-18: the round reliefs were too fine a detail to print). Its free end is a half circle whose lowest point is the top of
   the USB-C notch (7.6 up), which the slot opens into; a small pointed wedge of wall remains where the
   curved slot meets the notch's flat top. The button sits 1.7 in from the tab's tip; a 0.1 nub (`NubH`,
   `NubW` 1.5) on the tab's inside stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
@@ -104,7 +104,7 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   wall), so the back wall is thinned along both pin rows, as deep as the adapter's pocket (`GrooveD` =
   `AdPocket`, 0.45; 0.55 of wall left): along the adapter-side row from below pin 1 to the board's top,
   1 past the hole centres (`PinRow` 1.38 EST) and 1 beyond the board's edge; and at the wall-side row's
-  top end (pins 9 and 8), stopping 0.6 above the flap's hinge reliefs so the tab keeps the full wall.
+  top end (pins 9 and 8), stopping 1.2 above the flap's slot ends so the tab keeps the full wall.
 - **Wire route:** the adapter's wires leave its pads toward its middle, over the strip with the pad labels
   (about 5 wide beside the inductor), up the adapter's header end and straight along the 3.5 channel
   between the adapter's top edge (21.8) and the lower rib (25.3), behind the panel (4 of depth), to the
@@ -116,9 +116,9 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   button sat on the flap's nub. Now the board's ESP chip rests on a 3.8 mm round pad (`PadD`) on the
   back wall, 1.3 tall (`PadTopZ` = `McuFront` - `ChipBoardT`; `ChipBoardT` 2.1, board + chip, Erik
   measured), which holds it with the USB-C flush and the buttons 0.4 clear of the wall. The pad is moved
-  1.1 (`PadShift`) from the chip's centre toward the TX side, onto solid wall beside the flap (0.44 from
-  its hinge relief), and stays 0.81 inside the 6.5 chip's outline (its place, `ChipFromEnd` 15.4, is from
-  a photo). 3.8 is the largest round pad that keeps both margins (0.4 and 0.8); 4.0 fails both. Two posts
+  1.1 (`PadShift`) from the chip's centre toward the TX side, onto solid wall beside the flap (0.6 from
+  its slot), and stays 0.81 inside the 6.5 chip's outline (its place, `ChipFromEnd` 15.4, is from
+  a photo). 3.8 is the largest round pad that keeps 0.8 inside the chip; 4.0 fails it. Two posts
   0.3 past the board's top end (`StopY0`) stop it when a plug is pushed in: one at the TX corner (3 x 2),
   one from the wall step at the 5V/GND corner (3.45 x 1.2, kept 0.59 from the lower-right disc pocket),
   both clear of the antenna, with their tops 0.3 behind the panel (`StopTopZ`), so they catch the board's
@@ -130,11 +130,11 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
 
 ## Checks
 
-`check_acrylic_stack.py` (68 checks, all pass): overall 7.15, sheet and lip, chin strip, case size, the
+`check_acrylic_stack.py` (72 checks, all pass): overall 7.15, sheet and lip, chin strip, case size, the
 adapter pocket's skin, the inductor below the panel and behind the paint, the cable fold room, the
 USB-C inside the back face and flush with the bottom edge, the MPU strip, the panel at 9.1, the
 underside parts' room, the back wall behind the buttons, tape, rib tops, the flap (free end into the
-notch, hinge distance, button position, nub gap, reliefs), the grooves (depth, skin, clear of the
+notch, hinge distance, button position, nub gap, square slot ends), the grooves (depth, skin, clear of the
 hinge), the chip pad (height, inside the chip, on solid wall) and the stop posts (top, catch, clear of the
 antenna and the disc), point probes (ribs, flap slot and tab, nub, grooves and their floors) and **0 interferences**
 between the tray, strip, sheet, adapter, panel, battery and board. Most checks were shown to fail on a

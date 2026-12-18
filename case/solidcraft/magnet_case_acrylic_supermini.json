@@ -138,6 +138,14 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "UsbClear",
+   "expression": "0.2 mm",
+   "comment": "USB-C notch: gap each side of the receptacle (Erik: 0.1 narrower than Clear)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "BtnFromEnd",
    "expression": "7.8 mm",
    "comment": "button centre from the board's USB-C end (Erik measured)"
@@ -963,14 +971,6 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "ReliefD",
-   "expression": "1.2 mm",
-   "comment": "round reliefs at the hinge ends of the side slots (spread the bending stress)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "NubW",
    "expression": "1.5 mm",
    "comment": "nub on the tab's inside, over the reset button (square)"
@@ -1044,8 +1044,8 @@
   "command": "parameters.add",
   "params": {
    "name": "GrooveWallY0",
-   "expression": "TabFreeY + TabL + ReliefD / 2 + 0.6 mm",
-   "comment": "wall-side groove: bottom, 0.6 above the flap's hinge reliefs"
+   "expression": "TabFreeY + TabL + 1.2 mm",
+   "comment": "wall-side groove: bottom, 1.2 above the flap's slot ends"
   }
  },
  {
@@ -1085,7 +1085,7 @@
   "params": {
    "name": "PadD",
    "expression": "3.8 mm",
-   "comment": "chip pad diameter: the largest round pad that keeps 0.4 from the flap's hinge relief and 0.8 inside the chip"
+   "comment": "chip pad diameter: the largest round pad that keeps 0.8 inside the chip (and 0.4 from the flap's slot)"
   }
  },
  {
@@ -1093,7 +1093,7 @@
   "params": {
    "name": "PadShift",
    "expression": "1.1 mm",
-   "comment": "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot and relief"
+   "comment": "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot"
   }
  },
  {
@@ -1833,68 +1833,6 @@
   "command": "sketch.create",
   "params": {
    "plane": "XY",
-   "name": "HingeReliefs"
-  }
- },
- {
-  "command": "sketch.circle.center",
-  "params": {
-   "center": [
-    "PinX - TabW / 2 - SlotW / 2",
-    "TabFreeY + TabL"
-   ],
-   "diameter": 1.2
-  }
- },
- {
-  "command": "sketch.dimension",
-  "params": {
-   "entities": [
-    "c1"
-   ],
-   "type": "diameter",
-   "value": "ReliefD"
-  }
- },
- {
-  "command": "sketch.circle.center",
-  "params": {
-   "center": [
-    "PinX + TabW / 2 + SlotW / 2",
-    "TabFreeY + TabL"
-   ],
-   "diameter": 1.2
-  }
- },
- {
-  "command": "sketch.dimension",
-  "params": {
-   "entities": [
-    "c2"
-   ],
-   "type": "diameter",
-   "value": "ReliefD"
-  }
- },
- {
-  "command": "sketch.finish",
-  "params": {}
- },
- {
-  "command": "solid.extrude",
-  "params": {
-   "distance": "BackWall",
-   "operation": "cut",
-   "targets": [
-    "Tray"
-   ],
-   "name": "HingeReliefCut"
-  }
- },
- {
-  "command": "sketch.create",
-  "params": {
-   "plane": "XY",
    "offset": "BackWall",
    "name": "ResetNub"
   }
@@ -2136,19 +2074,19 @@
   "params": {
    "points": [
     [
-     "UsbCX - UsbW / 2 - Clear",
+     "UsbCX - UsbW / 2 - UsbClear",
      "-1 mm"
     ],
     [
-     "UsbCX + UsbW / 2 + Clear",
+     "UsbCX + UsbW / 2 + UsbClear",
      "-1 mm"
     ],
     [
-     "UsbCX + UsbW / 2 + Clear",
+     "UsbCX + UsbW / 2 + UsbClear",
      "XiaoY - UsbOver + UsbLen + Clear"
     ],
     [
-     "UsbCX - UsbW / 2 - Clear",
+     "UsbCX - UsbW / 2 - UsbClear",
      "XiaoY - UsbOver + UsbLen + Clear"
     ]
    ],
@@ -2520,7 +2458,7 @@
      0
     ],
     [
-     62.160000000000004,
+     62.11000000000001,
      0,
      0
     ]
@@ -2575,7 +2513,7 @@
      7.15
     ],
     [
-     62.160000000000004,
+     62.11000000000001,
      0,
      7.15
     ]
