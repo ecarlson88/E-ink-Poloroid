@@ -74,6 +74,12 @@ if ad is None or panel is None:
     ok = False
     print("FAIL fit bodies: FitAdapter and FitPanel must be modelled")
 else:
+    # Erik (2026-12-18): the adapter's pocket was tight; 0.2 longer and wider (0.3 each side of the board)
+    good = abs(env.get("AdGap", 0) - 0.3) < 1e-9 and env["AdX"] - env["AdGap"] >= env["Wall"] - 1e-6 \
+        and env["AdY"] - env["AdGap"] >= env["ChinWall"] - 1e-6
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} adapter pocket {env['AdapterH'] + 2 * env['AdGap']:.2f} x {env['AdapterW'] + 2 * env['AdGap']:.2f} "
+          f"({env['AdGap']:.2f} each side of the board; want 0.30, inside the walls)")
     skin = ad["min"][2]
     good = skin >= 0.4 - 1e-6
     ok &= good

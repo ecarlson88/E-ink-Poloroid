@@ -596,8 +596,8 @@
   "command": "parameters.add",
   "params": {
    "name": "AdGap",
-   "expression": "0.2 mm",
-   "comment": "adapter pocket oversize, per side"
+   "expression": "0.3 mm",
+   "comment": "adapter pocket oversize, per side (Erik: 0.2 was tight; at 0.3 it meets the left and chin walls)"
   }
  },
  {

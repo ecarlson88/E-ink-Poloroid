@@ -110,7 +110,7 @@ PARAMS = [
     ('IndFromEdge', '1.7 mm', "inductor from the board's long (bottom) edge"),
     ('IndFromEnd', '7.5 mm', "inductor from the board's header end (left)"),
     ('IndClear', '0.2 mm', 'inductor face to the mask on the back of the sheet'),
-    ('AdGap', '0.2 mm', 'adapter pocket oversize, per side'),
+    ('AdGap', '0.3 mm', 'adapter pocket oversize, per side (Erik: 0.2 was tight; at 0.3 it meets the left and chin walls)'),
     ('AdX', 'Wall + Clear', 'adapter left edge (header end)'),
     ('AdY', 'ChinWall + Clear', 'adapter bottom edge'),
     ('AdPocket', 'MaskT + IndClear + IndT + BoardT - InnerD', 'adapter pocket depth into the back wall (the inductor reaches to IndClear behind the mask)'),
