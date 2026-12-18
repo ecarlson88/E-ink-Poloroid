@@ -176,11 +176,11 @@ PARAMS = [
     ('NubH', 'max(BtnBackZ - BackWall - NubGap, 0 mm)', "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"),
     # Chip pad and stop posts (Erik): the board rests on a pad under its ESP chip, so it sits at its drawn height
     # (USB-C flush, buttons clear of the wall), and two posts past its top end stop it when a plug is pushed in.
-    ('ChipBoardT', '1.9 mm', 'Super Mini board + ESP chip (Erik: about 1.9; to confirm)'),
+    ('ChipBoardT', '2.1 mm', 'Super Mini board + ESP chip (Erik measured)'),
     ('ChipFromEnd', '15.4 mm', "ESP chip centre from the board's USB-C end (EST: Erik's photo, +-0.5); centred across the board"),
-    ('ChipW', '7 mm', 'ESP32-S3 QFN56 body, turned 45 degrees on the board'),
-    ('PadD', '3 mm', 'chip pad diameter'),
-    ('PadShift', '1.5 mm', "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot and relief"),
+    ('ChipW', '6.5 mm', 'ESP chip body, square, turned 45 degrees on the board (Erik measured: about 6.5)'),
+    ('PadD', '3.8 mm', "chip pad diameter: the largest round pad that keeps 0.4 from the flap's hinge relief and 0.8 inside the chip"),
+    ('PadShift', '1.1 mm', "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot and relief"),
     ('PadX', 'XiaoX + XiaoH / 2 - PadShift', 'chip pad centre x'),
     ('PadY', 'XiaoY + ChipFromEnd', 'chip pad centre y'),
     ('PadTopZ', 'McuFront - ChipBoardT', 'chip pad top: on the chip with the board at its drawn height'),

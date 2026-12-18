@@ -113,11 +113,12 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   wall-side row's top end across the board's parts side.
 - **Chip pad and stop posts (Erik, 2026-12-18):** the first print let the board drop onto its buttons
   (nothing held it at its drawn height), so the USB-C stood about 0.4 proud of the back and the reset
-  button sat on the flap's nub. Now the board's ESP chip rests on a 3 mm round pad (`PadD`) on the back
-  wall, 1.5 tall (`PadTopZ` = `McuFront` - `ChipBoardT`; `ChipBoardT` 1.9, board + chip, Erik: to
-  confirm), which holds it with the USB-C flush and the buttons 0.4 clear of the wall. The pad is moved
-  1.5 (`PadShift`) from the chip's centre toward the TX side, onto solid wall beside the flap's slot and
-  relief, still 1.3 inside the chip's outline (its place, `ChipFromEnd` 15.4, is from a photo). Two posts
+  button sat on the flap's nub. Now the board's ESP chip rests on a 3.8 mm round pad (`PadD`) on the
+  back wall, 1.3 tall (`PadTopZ` = `McuFront` - `ChipBoardT`; `ChipBoardT` 2.1, board + chip, Erik
+  measured), which holds it with the USB-C flush and the buttons 0.4 clear of the wall. The pad is moved
+  1.1 (`PadShift`) from the chip's centre toward the TX side, onto solid wall beside the flap (0.44 from
+  its hinge relief), and stays 0.81 inside the 6.5 chip's outline (its place, `ChipFromEnd` 15.4, is from
+  a photo). 3.8 is the largest round pad that keeps both margins (0.4 and 0.8); 4.0 fails both. Two posts
   0.3 past the board's top end (`StopY0`) stop it when a plug is pushed in: one at the TX corner (3 x 2),
   one from the wall step at the 5V/GND corner (3.45 x 1.2, kept 0.59 from the lower-right disc pocket),
   both clear of the antenna, with their tops 0.3 behind the panel (`StopTopZ`), so they catch the board's
