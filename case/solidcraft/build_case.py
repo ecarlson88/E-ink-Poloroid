@@ -174,6 +174,25 @@ PARAMS = [
     ('GrooveWallX0', 'XiaoX + XiaoH - PinRow - 2.6 mm', 'wall-side groove: left edge (MPU wires arrive across the board)'),
     ('GrooveWallY0', 'TabFreeY + TabL + ReliefD / 2 + 0.6 mm', "wall-side groove: bottom, 0.6 above the flap's hinge reliefs"),
     ('NubH', 'max(BtnBackZ - BackWall - NubGap, 0 mm)', "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"),
+    # Chip pad and stop posts (Erik): the board rests on a pad under its ESP chip, so it sits at its drawn height
+    # (USB-C flush, buttons clear of the wall), and two posts past its top end stop it when a plug is pushed in.
+    ('ChipBoardT', '1.9 mm', 'Super Mini board + ESP chip (Erik: about 1.9; to confirm)'),
+    ('ChipFromEnd', '15.4 mm', "ESP chip centre from the board's USB-C end (EST: Erik's photo, +-0.5); centred across the board"),
+    ('ChipW', '7 mm', 'ESP32-S3 QFN56 body, turned 45 degrees on the board'),
+    ('PadD', '3 mm', 'chip pad diameter'),
+    ('PadShift', '1.5 mm', "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot and relief"),
+    ('PadX', 'XiaoX + XiaoH / 2 - PadShift', 'chip pad centre x'),
+    ('PadY', 'XiaoY + ChipFromEnd', 'chip pad centre y'),
+    ('PadTopZ', 'McuFront - ChipBoardT', 'chip pad top: on the chip with the board at its drawn height'),
+    ('AntX0', '3.6 mm', "chip antenna's near end from the board's TX edge (EST: Erik's photo)"),
+    ('AntX1', '10.3 mm', "chip antenna's far end from the board's TX edge (EST: Erik's photo)"),
+    ('StopY0', 'XiaoY + XiaoW + Clear', "stop posts: Clear past the board's top end"),
+    ('StopTopZ', 'ShellH - MaskT - PanelT - Clear', "stop posts' top: Clear behind the panel's back (catches the board's whole edge)"),
+    ('StopLX0', 'XiaoX', "left stop post: from the board's TX edge"),
+    ('StopLX1', 'XiaoX + AntX0 - 0.6 mm', 'left stop post: to 0.6 short of the antenna'),
+    ('StopLL', '2 mm', 'left stop post depth along the board'),
+    ('StopRX0', 'XiaoX + XiaoH - 3.45 mm', 'right stop post: from here to the side wall (joins the wall step, clear of the antenna)'),
+    ('StopRL', '1.2 mm', 'right stop post depth along the board (keeps 0.5 from the lower-right disc pocket)'),
 ]
 
 cmds = []
@@ -308,6 +327,20 @@ rect("GrooveInX0", "GrooveInY0", "GrooveInX1", "GrooveY1")
 rect("GrooveWallX0", "GrooveWallY0", "CaseW - Wall", "GrooveY1")
 c("sketch.finish")
 c("solid.extrude", distance="GrooveD", direction="negative", operation="cut", targets=[SHELL], name="WireGrooveCut")
+# Chip pad (Erik): the board's ESP chip rests on it, so the board sits at its drawn height. A little off the
+# chip's centre, toward the TX side, so it stands on solid wall beside the reset flap.
+c("sketch.create", plane="XY", offset="BackWall", name="ChipPad")
+c("sketch.circle.center", center=["PadX", "PadY"], diameter=3)
+c("sketch.dimension", entities=["c1"], type="diameter", value="PadD")
+c("sketch.finish")
+c("solid.extrude", distance="PadTopZ - BackWall", operation="join", targets=[SHELL], name="ChipPadJoin")
+# Stop posts (Erik): past the board's top end, one each side of its antenna; pushing a plug in pushes the board
+# against them. The right one joins the side wall's step. The wires cross the top end between them.
+c("sketch.create", plane="XY", offset="BackWall", name="StopPosts")
+rect("StopLX0", "StopY0", "StopLX1", "StopY0 + StopLL")
+rect("StopRX0", "StopY0", "CaseW - Wall", "StopY0 + StopRL")
+c("sketch.finish")
+c("solid.extrude", distance="StopTopZ - BackWall", operation="join", targets=[SHELL], name="StopPostsJoin")
 
 if v["BtnRecess"] > 1e-9:   # buttons taller than the room behind them: a pocket in the back wall
     c("sketch.create", plane="XY", offset="BackWall", name="ButtonRecess")
@@ -359,6 +392,10 @@ for side, x in (("A", "XiaoX + XiaoH - BtnFromSide"), ("B", "XiaoX + BtnFromSide
     c("solid.box", length="BtnW", width="BtnL", height="BtnT",
       corner=[f"{x} - BtnW / 2", "XiaoY + BtnFromEnd - BtnL / 2", "BtnBackZ"],
       operation="join", targets=["FitMcu"], name=f"FitMcuBtn{side}")
+# The parts envelope is the antenna's height; over the pad there is only the chip. The chip rests on the pad:
+# the fit body stops 0.01 short of it so the interference check does not count the touch.
+c("solid.cylinder", base=["PadX", "PadY", "McuFront - XiaoBodyT - 0.1 mm"], radius="PadD / 2 + 0.1 mm",
+  height="max(XiaoBodyT - ChipBoardT, 0 mm) + 0.11 mm", operation="cut", targets=["FitMcu"], name="FitMcuChip")
 for grp in ("A", "B"):   # underside parts, toward the front (the panel's back above PanelY)
     c("solid.box", length=f"Under{grp}X1 - Under{grp}X0", width=f"Under{grp}Y1 - Under{grp}Y0", height="UnderT",
       corner=[f"XiaoX + XiaoH - Under{grp}X1", f"XiaoY + Under{grp}Y0", "McuFront"],

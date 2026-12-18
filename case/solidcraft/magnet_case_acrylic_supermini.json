@@ -1057,6 +1057,142 @@
   }
  },
  {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipBoardT",
+   "expression": "1.9 mm",
+   "comment": "Super Mini board + ESP chip (Erik: about 1.9; to confirm)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipFromEnd",
+   "expression": "15.4 mm",
+   "comment": "ESP chip centre from the board's USB-C end (EST: Erik's photo, +-0.5); centred across the board"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipW",
+   "expression": "7 mm",
+   "comment": "ESP32-S3 QFN56 body, turned 45 degrees on the board"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadD",
+   "expression": "3 mm",
+   "comment": "chip pad diameter"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadShift",
+   "expression": "1.5 mm",
+   "comment": "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot and relief"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadX",
+   "expression": "XiaoX + XiaoH / 2 - PadShift",
+   "comment": "chip pad centre x"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadY",
+   "expression": "XiaoY + ChipFromEnd",
+   "comment": "chip pad centre y"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadTopZ",
+   "expression": "McuFront - ChipBoardT",
+   "comment": "chip pad top: on the chip with the board at its drawn height"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntX0",
+   "expression": "3.6 mm",
+   "comment": "chip antenna's near end from the board's TX edge (EST: Erik's photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntX1",
+   "expression": "10.3 mm",
+   "comment": "chip antenna's far end from the board's TX edge (EST: Erik's photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopY0",
+   "expression": "XiaoY + XiaoW + Clear",
+   "comment": "stop posts: Clear past the board's top end"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopTopZ",
+   "expression": "ShellH - MaskT - PanelT - Clear",
+   "comment": "stop posts' top: Clear behind the panel's back (catches the board's whole edge)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLX0",
+   "expression": "XiaoX",
+   "comment": "left stop post: from the board's TX edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLX1",
+   "expression": "XiaoX + AntX0 - 0.6 mm",
+   "comment": "left stop post: to 0.6 short of the antenna"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLL",
+   "expression": "2 mm",
+   "comment": "left stop post depth along the board"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopRX0",
+   "expression": "XiaoX + XiaoH - 3.45 mm",
+   "comment": "right stop post: from here to the side wall (joins the wall step, clear of the antenna)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopRL",
+   "expression": "1.2 mm",
+   "comment": "right stop post depth along the board (keeps 0.5 from the lower-right disc pocket)"
+  }
+ },
+ {
   "command": "sketch.create",
   "params": {
    "plane": "XY",
@@ -1878,6 +2014,120 @@
   "command": "sketch.create",
   "params": {
    "plane": "XY",
+   "offset": "BackWall",
+   "name": "ChipPad"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "PadX",
+    "PadY"
+   ],
+   "diameter": 3
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c1"
+   ],
+   "type": "diameter",
+   "value": "PadD"
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "PadTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "ChipPadJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "StopPosts"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "StopLX0",
+     "StopY0"
+    ],
+    [
+     "StopLX1",
+     "StopY0"
+    ],
+    [
+     "StopLX1",
+     "StopY0 + StopLL"
+    ],
+    [
+     "StopLX0",
+     "StopY0 + StopLL"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "StopRX0",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0 + StopRL"
+    ],
+    [
+     "StopRX0",
+     "StopY0 + StopRL"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "StopTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "StopPostsJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
    "name": "UsbNotch"
   }
  },
@@ -2170,6 +2420,23 @@
     "FitMcu"
    ],
    "name": "FitMcuBtnB"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "PadX",
+    "PadY",
+    "McuFront - XiaoBodyT - 0.1 mm"
+   ],
+   "radius": "PadD / 2 + 0.1 mm",
+   "height": "XiaoBodyT - ChipBoardT + 0.11 mm",
+   "operation": "cut",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuChip"
   }
  },
  {

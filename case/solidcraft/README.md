@@ -15,7 +15,7 @@ the rest come from datasheets (`docs/case-dimensions.md`) or are marked EST. The
 | `acrylic_sheet.svg` | Sheet and mask window, seen from the back; `../acrylic_template.py` makes the PDF from it |
 | `front_sheet_acrylic.stl` | The acrylic sheet (for fit checks; it is hand-cut, not printed) |
 | `check_acrylic_stack.py` | The checks (sizes, stack, fit, flap, grooves, probes, interference) |
-| `render_acrylic_supermini_*.png` | Renders: `inside` (front, sheet hidden, panel ghosted, board red, adapter green), `back`, `chin`, `flap`, `flap_back`, `grooves` |
+| `render_acrylic_supermini_*.png` | Renders: `inside` (front, sheet hidden, panel ghosted, board red, adapter green), `back`, `chin`, `flap`, `flap_back`, `grooves`, `pad` (the chip pad and stop posts, board see-through) |
 
 **Build and check** (from this folder):
 
@@ -111,18 +111,31 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   board's top end and down its adapter-side row. Across the adapter's face they would meet the inductor,
   the ribbon connector and the ribbon's fold; below it is the chin wall. The MPU's wires reach the
   wall-side row's top end across the board's parts side.
+- **Chip pad and stop posts (Erik, 2026-12-18):** the first print let the board drop onto its buttons
+  (nothing held it at its drawn height), so the USB-C stood about 0.4 proud of the back and the reset
+  button sat on the flap's nub. Now the board's ESP chip rests on a 3 mm round pad (`PadD`) on the back
+  wall, 1.5 tall (`PadTopZ` = `McuFront` - `ChipBoardT`; `ChipBoardT` 1.9, board + chip, Erik: to
+  confirm), which holds it with the USB-C flush and the buttons 0.4 clear of the wall. The pad is moved
+  1.5 (`PadShift`) from the chip's centre toward the TX side, onto solid wall beside the flap's slot and
+  relief, still 1.3 inside the chip's outline (its place, `ChipFromEnd` 15.4, is from a photo). Two posts
+  0.3 past the board's top end (`StopY0`) stop it when a plug is pushed in: one at the TX corner (3 x 2),
+  one from the wall step at the 5V/GND corner (3.45 x 1.2, kept 0.59 from the lower-right disc pocket),
+  both clear of the antenna, with their tops 0.3 behind the panel (`StopTopZ`), so they catch the board's
+  whole edge even if it moves forward. The wires cross the board's top end between them. Unplugging
+  pulls the board's end against the bottom wall (the board is wider than the notch).
 - **Antenna caution:** the Super Mini's antenna is at its top end, about 1.5 below the lower-right disc
   and 1 mm from the steel door. Run the RSSI test (`firmware/rssi`) with the board in place on the
   fridge before printing; moving that disc up is one parameter (`DiscLowYR`).
 
 ## Checks
 
-`check_acrylic_stack.py` (54 checks, all pass): overall 7.15, sheet and lip, chin strip, case size, the
+`check_acrylic_stack.py` (68 checks, all pass): overall 7.15, sheet and lip, chin strip, case size, the
 adapter pocket's skin, the inductor below the panel and behind the paint, the cable fold room, the
 USB-C inside the back face and flush with the bottom edge, the MPU strip, the panel at 9.1, the
 underside parts' room, the back wall behind the buttons, tape, rib tops, the flap (free end into the
 notch, hinge distance, button position, nub gap, reliefs), the grooves (depth, skin, clear of the
-hinge), point probes (ribs, flap slot and tab, nub, grooves and their floors) and **0 interferences**
+hinge), the chip pad (height, inside the chip, on solid wall) and the stop posts (top, catch, clear of the
+antenna and the disc), point probes (ribs, flap slot and tab, nub, grooves and their floors) and **0 interferences**
 between the tray, strip, sheet, adapter, panel, battery and board. Most checks were shown to fail on a
 broken build when it was added (see `docs/ledger.md`).
 

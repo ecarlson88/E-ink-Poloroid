@@ -219,6 +219,61 @@ if "supermini" in script.name:
         else:
             ok = False
             print("FAIL Super Mini: no wire grooves (GrooveD)")
+        # Erik: a raised pad under the ESP chip holds the board at its height (USB-C flush, buttons clear), and
+        # posts past the board's top end stop it when a plug is pushed in.
+        need = ("ChipBoardT", "ChipFromEnd", "ChipW", "PadD", "PadX", "PadY", "PadTopZ",
+                "StopTopZ", "StopY0", "StopLX0", "StopLX1", "StopLL", "StopRX0", "StopRL", "AntX0", "AntX1")
+        if all(n in env for n in need):
+            good = abs(env["PadTopZ"] - (env["McuFront"] - env["ChipBoardT"])) < 1e-6 and env["PadTopZ"] > env["BackWall"]
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} chip pad {env['PadTopZ'] - env['BackWall']:.2f} tall, its top on the chip "
+                  f"(board + chip {env['ChipBoardT']:g})")
+            cx, cy = env["XiaoX"] + env["XiaoH"] / 2, env["XiaoY"] + env["ChipFromEnd"]
+            reach = abs(env["PadX"] - cx) + abs(env["PadY"] - cy) + env["PadD"] / 2 * 2 ** 0.5   # chip turned 45 degrees
+            margin = env["ChipW"] / 2 ** 0.5 - reach
+            good = margin >= 0.8 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} chip pad {margin:.2f} inside the chip's outline (want 0.80 or more: the chip's place is from a photo)")
+            rx, ry = env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, env["TabFreeY"] + env["TabL"]
+            d_relief = ((env["PadX"] - rx) ** 2 + (env["PadY"] - ry) ** 2) ** 0.5 - env["PadD"] / 2 - env["ReliefD"] / 2
+            d_slot = env["PinX"] - env["TabW"] / 2 - env["SlotW"] - (env["PadX"] + env["PadD"] / 2)
+            good = min(d_relief, d_slot) >= 0.4 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} chip pad on solid wall: {d_relief:.2f} from the hinge relief, {d_slot:.2f} from the slot (want 0.40 or more)")
+            panel_back = env["ShellH"] - mask - env["PanelT"]
+            fwd_pcb_back = env["McuFront"] + env["XiaoGap"] - env["McuPcbT"]   # board pushed fully forward, onto the panel
+            catch = env["StopTopZ"] - fwd_pcb_back
+            good = env["StopTopZ"] <= panel_back - env["Clear"] + 1e-6 and catch >= 0.5 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} stop posts: top {env['StopTopZ']:.2f}, {panel_back - env['StopTopZ']:.2f} behind the panel; "
+                  f"catch the board's edge by {catch:.2f} even pushed forward (want 0.50 or more)")
+            good = abs(env["StopY0"] - (env["XiaoY"] + env["XiaoW"] + env["Clear"])) < 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} stop posts {env['StopY0'] - env['XiaoY'] - env['XiaoW']:.2f} past the board's top end")
+            ant0, ant1 = env["XiaoX"] + env["AntX0"], env["XiaoX"] + env["AntX1"]
+            good = env["StopLX1"] <= ant0 - 0.5 + 1e-6 and env["StopRX0"] >= ant1 + 0.5 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} stop posts beside the antenna ({ant0:.2f} to {ant1:.2f}): left ends {env['StopLX1']:.2f}, right starts {env['StopRX0']:.2f}")
+            dcx, dcy, dr = env["CaseW"] - env["DiscInset"], env["DiscLowYR"], (env["MagD"] + env["MagGap"]) / 2
+            nx = min(max(dcx, env["StopRX0"]), env["CaseW"] - env["Wall"])
+            ny = min(max(dcy, env["StopY0"]), env["StopY0"] + env["StopRL"])
+            web = ((dcx - nx) ** 2 + (dcy - ny) ** 2) ** 0.5 - dr
+            good = web >= 0.5 - 1e-6
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} right stop post {web:.2f} from the lower-right disc pocket (want 0.50 or more)")
+            zs = env["StopTopZ"]
+            lx, rx2 = (env["StopLX0"] + env["StopLX1"]) / 2, (env["StopRX0"] + env["XiaoX"] + env["XiaoH"]) / 2
+            rib_pts += [("chip pad, 0.05 below its top", "inside", [env["PadX"], env["PadY"], env["PadTopZ"] - 0.05]),
+                        ("chip pad, 0.05 above its top", "outside", [env["PadX"], env["PadY"], env["PadTopZ"] + 0.05]),
+                        ("left stop post, 0.05 below its top", "inside", [lx, env["StopY0"] + env["StopLL"] / 2, zs - 0.05]),
+                        ("left stop post, 0.05 above its top", "outside", [lx, env["StopY0"] + env["StopLL"] / 2, zs + 0.05]),
+                        ("right stop post, 0.05 below its top", "inside", [rx2, env["StopY0"] + env["StopRL"] / 2, zs - 0.05]),
+                        ("right stop post, 0.05 above its top", "outside", [rx2, env["StopY0"] + env["StopRL"] / 2, zs + 0.05]),
+                        ("wire gap between the posts, past the antenna", "outside",
+                         [(ant0 + ant1) / 2, env["StopY0"] + 0.5, env["BackWall"] + 0.5])]
+        else:
+            ok = False
+            print("FAIL Super Mini: no chip pad or stop posts (" + ", ".join(n for n in need if n not in env) + ")")
         if nub:
             rib_pts += [("nub, 0.05 below its top", "inside", [env["PinX"], env["PinY"], env["BackWall"] + nub - 0.05]),
                         ("nub, 0.05 above its top", "outside", [env["PinX"], env["PinY"], env["BackWall"] + nub + 0.05])]
@@ -244,7 +299,7 @@ if rib_pts:
 hits = inter.get("interferences", [])
 good = not hits and not inter.get("unchecked")
 ok &= good
-print(f"{'ok  ' if good else 'FAIL'} interference: {len(hits)} overlaps" + "".join(f"\n     {h.get('a')} / {h.get('b')}: {h.get('volume', 0):.3f} mm3" for h in hits))
+print(f"{'ok  ' if good else 'FAIL'} interference: {len(hits)} overlaps" + "".join(f"\n     {h.get('a')} / {h.get('b')}: {h.get('volume_mm3', h.get('volume', 0)):.3f} mm3" for h in hits))
 rim = env["ShellH"] - mask - tape
 print(f"mask {mask:g} + tape {tape:g} between the rim ({rim:.2f}) and the sheet")
 sys.exit(0 if ok and tape > 0 else 1)
