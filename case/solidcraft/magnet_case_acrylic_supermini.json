@@ -123,8 +123,8 @@
   "command": "parameters.add",
   "params": {
    "name": "UsbW",
-   "expression": "8.94 mm",
-   "comment": "Super Mini USB-C width (EST: detailed STEP model)"
+   "expression": "8.8 mm",
+   "comment": "Super Mini USB-C shell width (Erik measured)"
   }
  },
  {
@@ -133,6 +133,14 @@
    "name": "UsbLen",
    "expression": "7.3 mm",
    "comment": "Super Mini USB-C shell length, face to back end (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbClear",
+   "expression": "0.2 mm",
+   "comment": "USB-C notch: gap each side of the receptacle (Erik: 0.1 narrower than Clear)"
   }
  },
  {
@@ -588,8 +596,8 @@
   "command": "parameters.add",
   "params": {
    "name": "AdGap",
-   "expression": "0.2 mm",
-   "comment": "adapter pocket oversize, per side"
+   "expression": "0.3 mm",
+   "comment": "adapter pocket oversize, per side (Erik: 0.2 was tight; at 0.3 it meets the left and chin walls)"
   }
  },
  {
@@ -963,14 +971,6 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "ReliefD",
-   "expression": "1.2 mm",
-   "comment": "round reliefs at the hinge ends of the side slots (spread the bending stress)"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "NubW",
    "expression": "1.5 mm",
    "comment": "nub on the tab's inside, over the reset button (square)"
@@ -1044,8 +1044,8 @@
   "command": "parameters.add",
   "params": {
    "name": "GrooveWallY0",
-   "expression": "TabFreeY + TabL + ReliefD / 2 + 0.6 mm",
-   "comment": "wall-side groove: bottom, 0.6 above the flap's hinge reliefs"
+   "expression": "TabFreeY + TabL + 1.2 mm",
+   "comment": "wall-side groove: bottom, 1.2 above the flap's slot ends"
   }
  },
  {
@@ -1054,6 +1054,142 @@
    "name": "NubH",
    "expression": "max(BtnBackZ - BackWall - NubGap, 0 mm)",
    "comment": "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipBoardT",
+   "expression": "2.1 mm",
+   "comment": "Super Mini board + ESP chip (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipFromEnd",
+   "expression": "15 mm",
+   "comment": "ESP chip centre from the board's USB-C end (Erik measured); centred across the board (photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipW",
+   "expression": "6.5 mm",
+   "comment": "ESP chip body, square, turned 45 degrees on the board (Erik measured: about 6.5)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadD",
+   "expression": "4.2 mm",
+   "comment": "chip pad diameter: the largest round pad that keeps 0.4 from the flap's slot (and 0.5 inside the chip)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadShift",
+   "expression": "1.1 mm",
+   "comment": "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadX",
+   "expression": "XiaoX + XiaoH / 2 - PadShift",
+   "comment": "chip pad centre x"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadY",
+   "expression": "XiaoY + ChipFromEnd",
+   "comment": "chip pad centre y"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadTopZ",
+   "expression": "McuFront - ChipBoardT",
+   "comment": "chip pad top: on the chip with the board at its drawn height"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntX0",
+   "expression": "3.5 mm",
+   "comment": "chip antenna's near end from the board's TX (pin 7) edge (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntX1",
+   "expression": "XiaoH - 7.7 mm",
+   "comment": "chip antenna's far end from the board's TX edge (Erik measured: 7.7 from the pin 8 edge)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopY0",
+   "expression": "XiaoY + XiaoW + Clear",
+   "comment": "stop posts: Clear past the board's top end"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopTopZ",
+   "expression": "ShellH - MaskT - PanelT - Clear",
+   "comment": "stop posts' top: Clear behind the panel's back (catches the board's whole edge)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLX0",
+   "expression": "XiaoX",
+   "comment": "left stop post: from the board's TX edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLX1",
+   "expression": "XiaoX + AntX0 - 0.6 mm",
+   "comment": "left stop post: to 0.6 short of the antenna"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLL",
+   "expression": "2 mm",
+   "comment": "left stop post depth along the board"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopRX0",
+   "expression": "XiaoX + XiaoH - 3.45 mm",
+   "comment": "right stop post: from here to the side wall (joins the wall step, clear of the antenna)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopRL",
+   "expression": "1.2 mm",
+   "comment": "right stop post depth along the board (keeps 0.5 from the lower-right disc pocket)"
   }
  },
  {
@@ -1697,68 +1833,6 @@
   "command": "sketch.create",
   "params": {
    "plane": "XY",
-   "name": "HingeReliefs"
-  }
- },
- {
-  "command": "sketch.circle.center",
-  "params": {
-   "center": [
-    "PinX - TabW / 2 - SlotW / 2",
-    "TabFreeY + TabL"
-   ],
-   "diameter": 1.2
-  }
- },
- {
-  "command": "sketch.dimension",
-  "params": {
-   "entities": [
-    "c1"
-   ],
-   "type": "diameter",
-   "value": "ReliefD"
-  }
- },
- {
-  "command": "sketch.circle.center",
-  "params": {
-   "center": [
-    "PinX + TabW / 2 + SlotW / 2",
-    "TabFreeY + TabL"
-   ],
-   "diameter": 1.2
-  }
- },
- {
-  "command": "sketch.dimension",
-  "params": {
-   "entities": [
-    "c2"
-   ],
-   "type": "diameter",
-   "value": "ReliefD"
-  }
- },
- {
-  "command": "sketch.finish",
-  "params": {}
- },
- {
-  "command": "solid.extrude",
-  "params": {
-   "distance": "BackWall",
-   "operation": "cut",
-   "targets": [
-    "Tray"
-   ],
-   "name": "HingeReliefCut"
-  }
- },
- {
-  "command": "sketch.create",
-  "params": {
-   "plane": "XY",
    "offset": "BackWall",
    "name": "ResetNub"
   }
@@ -1878,6 +1952,120 @@
   "command": "sketch.create",
   "params": {
    "plane": "XY",
+   "offset": "BackWall",
+   "name": "ChipPad"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "PadX",
+    "PadY"
+   ],
+   "diameter": 3
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c1"
+   ],
+   "type": "diameter",
+   "value": "PadD"
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "PadTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "ChipPadJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "StopPosts"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "StopLX0",
+     "StopY0"
+    ],
+    [
+     "StopLX1",
+     "StopY0"
+    ],
+    [
+     "StopLX1",
+     "StopY0 + StopLL"
+    ],
+    [
+     "StopLX0",
+     "StopY0 + StopLL"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "StopRX0",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0 + StopRL"
+    ],
+    [
+     "StopRX0",
+     "StopY0 + StopRL"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "StopTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "StopPostsJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
    "name": "UsbNotch"
   }
  },
@@ -1886,19 +2074,19 @@
   "params": {
    "points": [
     [
-     "UsbCX - UsbW / 2 - Clear",
+     "UsbCX - UsbW / 2 - UsbClear",
      "-1 mm"
     ],
     [
-     "UsbCX + UsbW / 2 + Clear",
+     "UsbCX + UsbW / 2 + UsbClear",
      "-1 mm"
     ],
     [
-     "UsbCX + UsbW / 2 + Clear",
+     "UsbCX + UsbW / 2 + UsbClear",
      "XiaoY - UsbOver + UsbLen + Clear"
     ],
     [
-     "UsbCX - UsbW / 2 - Clear",
+     "UsbCX - UsbW / 2 - UsbClear",
      "XiaoY - UsbOver + UsbLen + Clear"
     ]
    ],
@@ -2173,6 +2361,23 @@
   }
  },
  {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "PadX",
+    "PadY",
+    "McuFront - XiaoBodyT - 0.1 mm"
+   ],
+   "radius": "PadD / 2 + 0.1 mm",
+   "height": "max(XiaoBodyT - ChipBoardT, 0 mm) + 0.11 mm",
+   "operation": "cut",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuChip"
+  }
+ },
+ {
   "command": "solid.box",
   "params": {
    "length": "UnderAX1 - UnderAX0",
@@ -2253,7 +2458,7 @@
      0
     ],
     [
-     62.160000000000004,
+     62.07500000000001,
      0,
      0
     ]
@@ -2308,7 +2513,7 @@
      7.15
     ],
     [
-     62.160000000000004,
+     62.07500000000001,
      0,
      7.15
     ]

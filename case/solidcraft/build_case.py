@@ -47,8 +47,9 @@ PARAMS = [
     ('XiaoBodyT', '2.2 mm', 'Super Mini board + its tallest part other than the buttons and USB-C: the antenna (Erik measured)'),
     ('XiaoT', '4.4 mm', 'Super Mini board + USB-C (Erik measured: height at the USB-C)'),
     ('UsbOver', '1.5 mm', "USB-C overhang past the Super Mini's end (Erik measured: 25 to the USB-C face - 23.5 board)"),
-    ('UsbW', '8.94 mm', 'Super Mini USB-C width (EST: detailed STEP model)'),
+    ('UsbW', '8.8 mm', 'Super Mini USB-C shell width (Erik measured)'),
     ('UsbLen', '7.3 mm', 'Super Mini USB-C shell length, face to back end (Erik measured)'),
+    ('UsbClear', '0.2 mm', 'USB-C notch: gap each side of the receptacle (Erik: 0.1 narrower than Clear)'),
     ('BtnFromEnd', '7.8 mm', "button centre from the board's USB-C end (Erik measured)"),
     ('BtnFromSide', '4.5 mm', 'button centre from a long edge (Erik measured)'),
     ('MagD', '8 mm', 'magnet disc diameter'),
@@ -109,7 +110,7 @@ PARAMS = [
     ('IndFromEdge', '1.7 mm', "inductor from the board's long (bottom) edge"),
     ('IndFromEnd', '7.5 mm', "inductor from the board's header end (left)"),
     ('IndClear', '0.2 mm', 'inductor face to the mask on the back of the sheet'),
-    ('AdGap', '0.2 mm', 'adapter pocket oversize, per side'),
+    ('AdGap', '0.3 mm', 'adapter pocket oversize, per side (Erik: 0.2 was tight; at 0.3 it meets the left and chin walls)'),
     ('AdX', 'Wall + Clear', 'adapter left edge (header end)'),
     ('AdY', 'ChinWall + Clear', 'adapter bottom edge'),
     ('AdPocket', 'MaskT + IndClear + IndT + BoardT - InnerD', 'adapter pocket depth into the back wall (the inductor reaches to IndClear behind the mask)'),
@@ -161,7 +162,6 @@ PARAMS = [
     ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear', "tab's free end: the top of the USB-C notch, which its slot opens into (Erik: no thin wall between them)"),
     ('TabHinge', '8.5 mm', 'hinge distance above the button (sets the press: about 2-3 N to flex the tab to it)'),
     ('TabL', 'PinY + TabHinge - TabFreeY', 'reset tab length, free end to hinge'),
-    ('ReliefD', '1.2 mm', 'round reliefs at the hinge ends of the side slots (spread the bending stress)'),
     ('NubW', '1.5 mm', "nub on the tab's inside, over the reset button (square)"),
     ('NubGap', '0.3 mm', 'nub to button gap at rest, so the flush tab never presses it'),
     # Wire grooves (Erik): the wires reach the pins from the parts side, so the back wall is thinned along both pin rows
@@ -172,8 +172,27 @@ PARAMS = [
     ('GrooveInY0', 'XiaoY + 5 mm', 'adapter-side groove: bottom, below pin 1'),
     ('GrooveY1', 'XiaoY + XiaoW + Clear', "top of both grooves: the board's top end"),
     ('GrooveWallX0', 'XiaoX + XiaoH - PinRow - 2.6 mm', 'wall-side groove: left edge (MPU wires arrive across the board)'),
-    ('GrooveWallY0', 'TabFreeY + TabL + ReliefD / 2 + 0.6 mm', "wall-side groove: bottom, 0.6 above the flap's hinge reliefs"),
+    ('GrooveWallY0', 'TabFreeY + TabL + 1.2 mm', "wall-side groove: bottom, 1.2 above the flap's slot ends"),
     ('NubH', 'max(BtnBackZ - BackWall - NubGap, 0 mm)', "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"),
+    # Chip pad and stop posts (Erik): the board rests on a pad under its ESP chip, so it sits at its drawn height
+    # (USB-C flush, buttons clear of the wall), and two posts past its top end stop it when a plug is pushed in.
+    ('ChipBoardT', '2.1 mm', 'Super Mini board + ESP chip (Erik measured)'),
+    ('ChipFromEnd', '15 mm', "ESP chip centre from the board's USB-C end (Erik measured); centred across the board (photo)"),
+    ('ChipW', '6.5 mm', 'ESP chip body, square, turned 45 degrees on the board (Erik measured: about 6.5)'),
+    ('PadD', '4.2 mm', "chip pad diameter: the largest round pad that keeps 0.4 from the flap's slot (and 0.5 inside the chip)"),
+    ('PadShift', '1.1 mm', "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot"),
+    ('PadX', 'XiaoX + XiaoH / 2 - PadShift', 'chip pad centre x'),
+    ('PadY', 'XiaoY + ChipFromEnd', 'chip pad centre y'),
+    ('PadTopZ', 'McuFront - ChipBoardT', 'chip pad top: on the chip with the board at its drawn height'),
+    ('AntX0', '3.5 mm', "chip antenna's near end from the board's TX (pin 7) edge (Erik measured)"),
+    ('AntX1', 'XiaoH - 7.7 mm', "chip antenna's far end from the board's TX edge (Erik measured: 7.7 from the pin 8 edge)"),
+    ('StopY0', 'XiaoY + XiaoW + Clear', "stop posts: Clear past the board's top end"),
+    ('StopTopZ', 'ShellH - MaskT - PanelT - Clear', "stop posts' top: Clear behind the panel's back (catches the board's whole edge)"),
+    ('StopLX0', 'XiaoX', "left stop post: from the board's TX edge"),
+    ('StopLX1', 'XiaoX + AntX0 - 0.6 mm', 'left stop post: to 0.6 short of the antenna'),
+    ('StopLL', '2 mm', 'left stop post depth along the board'),
+    ('StopRX0', 'XiaoX + XiaoH - 3.45 mm', 'right stop post: from here to the side wall (joins the wall step, clear of the antenna)'),
+    ('StopRL', '1.2 mm', 'right stop post depth along the board (keeps 0.5 from the lower-right disc pocket)'),
 ]
 
 cmds = []
@@ -291,12 +310,6 @@ c("sketch.arc.three_point", start=[xr0, cy], through=["PinX", yf], end=[xl1, cy]
 c("sketch.line", points=[[xl1, cy], [xl1, yt]])
 c("sketch.finish")
 c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="ResetFlapSlotCut")
-c("sketch.create", plane="XY", name="HingeReliefs")
-for i, x in enumerate(("PinX - TabW / 2 - SlotW / 2", "PinX + TabW / 2 + SlotW / 2"), start=1):
-    c("sketch.circle.center", center=[x, yt], diameter=1.2)
-    c("sketch.dimension", entities=[f"c{i}"], type="diameter", value="ReliefD")
-c("sketch.finish")
-c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="HingeReliefCut")
 if v["NubH"] >= 0.1:   # else the flat tab presses the button
     c("sketch.create", plane="XY", offset="BackWall", name="ResetNub")
     rect("PinX - NubW / 2", "PinY - NubW / 2", "PinX + NubW / 2", "PinY + NubW / 2")
@@ -308,6 +321,20 @@ rect("GrooveInX0", "GrooveInY0", "GrooveInX1", "GrooveY1")
 rect("GrooveWallX0", "GrooveWallY0", "CaseW - Wall", "GrooveY1")
 c("sketch.finish")
 c("solid.extrude", distance="GrooveD", direction="negative", operation="cut", targets=[SHELL], name="WireGrooveCut")
+# Chip pad (Erik): the board's ESP chip rests on it, so the board sits at its drawn height. A little off the
+# chip's centre, toward the TX side, so it stands on solid wall beside the reset flap.
+c("sketch.create", plane="XY", offset="BackWall", name="ChipPad")
+c("sketch.circle.center", center=["PadX", "PadY"], diameter=3)
+c("sketch.dimension", entities=["c1"], type="diameter", value="PadD")
+c("sketch.finish")
+c("solid.extrude", distance="PadTopZ - BackWall", operation="join", targets=[SHELL], name="ChipPadJoin")
+# Stop posts (Erik): past the board's top end, one each side of its antenna; pushing a plug in pushes the board
+# against them. The right one joins the side wall's step. The wires cross the top end between them.
+c("sketch.create", plane="XY", offset="BackWall", name="StopPosts")
+rect("StopLX0", "StopY0", "StopLX1", "StopY0 + StopLL")
+rect("StopRX0", "StopY0", "CaseW - Wall", "StopY0 + StopRL")
+c("sketch.finish")
+c("solid.extrude", distance="StopTopZ - BackWall", operation="join", targets=[SHELL], name="StopPostsJoin")
 
 if v["BtnRecess"] > 1e-9:   # buttons taller than the room behind them: a pocket in the back wall
     c("sketch.create", plane="XY", offset="BackWall", name="ButtonRecess")
@@ -320,7 +347,7 @@ if v["BtnRecess"] > 1e-9:   # buttons taller than the room behind them: a pocket
 # USB-C notch through the back and bottom walls (and the ledge): the receptacle's face is flush with
 # the bottom edge and its body ends at the back face.
 c("sketch.create", plane="XY", name="UsbNotch")
-rect("UsbCX - UsbW / 2 - Clear", "-1 mm", "UsbCX + UsbW / 2 + Clear", "XiaoY - UsbOver + UsbLen + Clear")
+rect("UsbCX - UsbW / 2 - UsbClear", "-1 mm", "UsbCX + UsbW / 2 + UsbClear", "XiaoY - UsbOver + UsbLen + Clear")
 c("sketch.finish")
 c("solid.extrude", distance="ShellH + SheetT", operation="cut", targets=[SHELL], name="UsbNotchCut")
 
@@ -359,6 +386,10 @@ for side, x in (("A", "XiaoX + XiaoH - BtnFromSide"), ("B", "XiaoX + BtnFromSide
     c("solid.box", length="BtnW", width="BtnL", height="BtnT",
       corner=[f"{x} - BtnW / 2", "XiaoY + BtnFromEnd - BtnL / 2", "BtnBackZ"],
       operation="join", targets=["FitMcu"], name=f"FitMcuBtn{side}")
+# The parts envelope is the antenna's height; over the pad there is only the chip. The chip rests on the pad:
+# the fit body stops 0.01 short of it so the interference check does not count the touch.
+c("solid.cylinder", base=["PadX", "PadY", "McuFront - XiaoBodyT - 0.1 mm"], radius="PadD / 2 + 0.1 mm",
+  height="max(XiaoBodyT - ChipBoardT, 0 mm) + 0.11 mm", operation="cut", targets=["FitMcu"], name="FitMcuChip")
 for grp in ("A", "B"):   # underside parts, toward the front (the panel's back above PanelY)
     c("solid.box", length=f"Under{grp}X1 - Under{grp}X0", width=f"Under{grp}Y1 - Under{grp}Y0", height="UnderT",
       corner=[f"XiaoX + XiaoH - Under{grp}X1", f"XiaoY + Under{grp}Y0", "McuFront"],
@@ -371,7 +402,7 @@ for grp in ("A", "B"):   # underside parts, toward the front (the panel's back a
 # the bottom edge, at both the back face and the tray's top.
 W, H, R = v["CaseW"], v["CaseH"], v["CornerR"]
 k = R * (1 - 1 / math.sqrt(2))                     # 45 degree point on a corner arc
-notch_hi = v["UsbCX"] + v["UsbW"] / 2 + v["Clear"]
+notch_hi = v["UsbCX"] + v["UsbW"] / 2 + v["UsbClear"]
 
 
 def outline(z):
