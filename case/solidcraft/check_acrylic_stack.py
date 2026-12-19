@@ -261,9 +261,21 @@ if "supermini" in script.name:
             ok &= good
             print(f"{'ok  ' if good else 'FAIL'} stop posts: top {env['StopTopZ']:.2f}, {panel_back - env['StopTopZ']:.2f} behind the panel; "
                   f"catch the board's edge by {catch:.2f} even pushed forward (want 0.50 or more)")
-            good = abs(env["StopY0"] - (env["XiaoY"] + env["XiaoW"] + env["Clear"])) < 1e-6
+            # Erik (2026-12-19): snug along its length, between the posts and the bottom: bottom stops hold the board's
+            # end where the USB-C face is flush with the edge, and the posts leave StopGap (0.1) in all.
+            bot = env.get("BotStopY1", env["ChinWall"])
+            play = env["StopY0"] - env["XiaoW"] - bot
+            good = abs(bot - env["XiaoY"]) < 1e-6 and 0.05 - 1e-6 <= play <= 0.1 + 1e-6
             ok &= good
-            print(f"{'ok  ' if good else 'FAIL'} stop posts {env['StopY0'] - env['XiaoY'] - env['XiaoW']:.2f} past the board's top end")
+            print(f"{'ok  ' if good else 'FAIL'} board's travel along its length: {play:.2f} (want 0.05 to 0.10), "
+                  f"bottom stops at {bot:.2f} (want {env['XiaoY']:.2f}: the USB-C face flush when pushed down)")
+            if "BotStopY1" in env:
+                notch0, notch1 = env["UsbCX"] - env["UsbW"] / 2 - env["UsbClear"], env["UsbCX"] + env["UsbW"] / 2 + env["UsbClear"]
+                ym = (env["ChinWall"] + env["BotStopY1"]) / 2
+                rib_pts += [("left bottom stop", "inside", [(env["XiaoX"] + notch0) / 2, ym, env["StopTopZ"] - 0.05]),
+                            ("right bottom stop", "inside", [(notch1 + env["XiaoX"] + env["XiaoH"]) / 2, ym, env["StopTopZ"] - 0.05]),
+                            ("above the left bottom stop", "outside", [(env["XiaoX"] + notch0) / 2, ym, env["StopTopZ"] + 0.05]),
+                            ("USB-C notch past the bottom stops", "outside", [env["UsbCX"], ym, 2.0])]
             ant0, ant1 = env["XiaoX"] + env["AntX0"], env["XiaoX"] + env["AntX1"]
             good = env["StopLX1"] <= ant0 - 0.5 + 1e-6 and env["StopRX0"] >= ant1 + 0.5 - 1e-6
             ok &= good

@@ -119,18 +119,20 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   1.1 (`PadShift`) from the chip's centre toward the TX side, onto solid wall beside the flap (0.4 from
   its slot), and stays 0.53 inside the 6.5 chip's outline (`ChipFromEnd` 15, measured). 4.2 is the
   largest round pad that keeps 0.4 of wall to the slot. Two posts
-  0.3 past the board's top end (`StopY0`) stop it when a plug is pushed in: one at the TX corner (2.9 x 2),
+  0.1 past the board's top end (`StopY0`, `StopGap`) stop it when a plug is pushed in: one at the TX corner (2.9 x 2),
   one from the wall step at the 5V/GND corner (3.45 x 1.2, kept 0.59 from the lower-right disc pocket),
   both clear of the antenna, with their tops 0.3 behind the panel (`StopTopZ`), so they catch the board's
-  whole edge even if it moves forward. The wires cross the board's top end between them. Unplugging
-  pulls the board's end against the bottom wall (the board is wider than the notch).
+  whole edge even if it moves forward. The wires cross the board's top end between them. Two bottom
+  stops (Erik, 2026-12-19: snug), one each side of the USB-C notch, fill the 0.5 between the board's
+  end and the bottom wall (`BotStopY1` = `XiaoY`), so the board has 0.1 of travel along its length and
+  the USB-C face is flush with the edge when it is pulled down.
 - **Antenna caution:** the Super Mini's antenna is at its top end, about 1.5 below the lower-right disc
   and 1 mm from the steel door. Run the RSSI test (`firmware/rssi`) with the board in place on the
   fridge before printing; moving that disc up is one parameter (`DiscLowYR`).
 
 ## Checks
 
-`check_acrylic_stack.py` (72 checks, all pass): overall 7.15, sheet and lip, chin strip, case size, the
+`check_acrylic_stack.py` (77 checks, all pass): overall 7.15, sheet and lip, chin strip, case size, the
 adapter pocket's skin, the inductor below the panel and behind the paint, the cable fold room, the
 USB-C inside the back face and flush with the bottom edge, the MPU strip, the panel at 9.1, the
 underside parts' room, the back wall behind the buttons, tape, rib tops, the flap (free end into the
