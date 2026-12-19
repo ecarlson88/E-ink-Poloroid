@@ -507,14 +507,6 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "StripStep",
-   "expression": "0.4 mm",
-   "comment": "step cut into the bottom and left walls that the chin strip rests on"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "StripGap",
    "expression": "0.1 mm",
    "comment": "fit gap between the chin strip and its step"
@@ -532,8 +524,8 @@
   "command": "parameters.add",
   "params": {
    "name": "StripChamfer",
-   "expression": "max(CornerR - Wall + StripStep, 0.2 mm)",
-   "comment": "chamfer on the strip's outer corner (keeps the step inside a rounded case corner)"
+   "expression": "0.2 mm",
+   "comment": "chamfer on the strip's outer corner (the step's corner stays off the lip's inside corner)"
   }
  },
  {
@@ -1532,12 +1524,12 @@
   "params": {
    "points": [
     [
-     "Wall - StripStep + 0 mm + StripChamfer",
-     "ChinWall - StripStep + 0 mm"
+     "SheetLip + 0 mm + StripChamfer",
+     "SheetLip + 0 mm"
     ],
     [
      "StripEnd",
-     "ChinWall - StripStep + 0 mm"
+     "SheetLip + 0 mm"
     ],
     [
      "StripEnd",
@@ -1552,12 +1544,12 @@
      "StopY"
     ],
     [
-     "Wall - StripStep + 0 mm",
+     "SheetLip + 0 mm",
      "StopY"
     ],
     [
-     "Wall - StripStep + 0 mm",
-     "ChinWall - StripStep + 0 mm + StripChamfer"
+     "SheetLip + 0 mm",
+     "SheetLip + 0 mm + StripChamfer"
     ]
    ],
    "closed": true
@@ -1592,12 +1584,12 @@
   "params": {
    "points": [
     [
-     "Wall - StripStep + StripGap + StripChamfer",
-     "ChinWall - StripStep + StripGap"
+     "SheetLip + StripGap + StripChamfer",
+     "SheetLip + StripGap"
     ],
     [
      "StripEnd",
-     "ChinWall - StripStep + StripGap"
+     "SheetLip + StripGap"
     ],
     [
      "StripEnd",
@@ -1612,12 +1604,12 @@
      "StopY"
     ],
     [
-     "Wall - StripStep + StripGap",
+     "SheetLip + StripGap",
      "StopY"
     ],
     [
-     "Wall - StripStep + StripGap",
-     "ChinWall - StripStep + StripGap + StripChamfer"
+     "SheetLip + StripGap",
+     "SheetLip + StripGap + StripChamfer"
     ]
    ],
    "closed": true

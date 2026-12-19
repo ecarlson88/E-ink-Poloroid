@@ -98,10 +98,9 @@ PARAMS = [
     ('FpcExitW', '20.256 mm', 'panel cable width where it leaves the panel (datasheet)'),
     ('StopY', 'PanelY - Clear', "top edge of the chin strip left of the cable fold: stops the panel's bottom edge"),
     ('StopEnd', 'PanelX + (PanelW - FpcExitW) / 2 - Clear', 'right end of the panel stop (the cable fold starts here)'),
-    ('StripStep', '0.4 mm', 'step cut into the bottom and left walls that the chin strip rests on'),
     ('StripGap', '0.1 mm', 'fit gap between the chin strip and its step'),
     ('StripEnd', 'UsbCX - UsbW / 2 - Clear', 'right end of the chin strip and its step (the USB-C notch)'),
-    ('StripChamfer', 'max(CornerR - Wall + StripStep, 0.2 mm)', "chamfer on the strip's outer corner (keeps the step inside a rounded case corner)"),
+    ('StripChamfer', '0.2 mm', "chamfer on the strip's outer corner (the step's corner stays off the lip's inside corner)"),
     ('BondZ', 'ShellH - MaskT - TapeT', 'tray rim height: the mask and the tape lie on the rim, rib and ledge'),
     # DESPI-E01 adapter (Erik measured), flat along the bottom, parts facing the front
     ('BoardT', '1.6 mm', 'adapter board thickness'),
@@ -268,10 +267,10 @@ c("solid.extrude", distance="MagT", direction="negative", operation="cut", targe
 # Chin strip: a separate flat part (printed on the bed, so no overhang in the tray) under the sheet
 # across the chin: tape area. Left of the cable fold it rises to just under the panel and stops its
 # bottom edge (it lies at the panel's depth); under the fold and the board it stays low. A hole clears
-# the adapter's inductor. It rests on a step cut into the bottom and left walls (the step faces up, so
-# it prints); outer corner chamfered so the step stays inside the case's corner. Glue it to the step.
+# the adapter's inductor. It rests on a step cut into the bottom and left walls out to the lip (Erik), so it
+# alone carries the sheet in the chin (the step faces up, so it prints). Glue it to the step.
 def chin_outline(inset):
-    x0, y0 = f"Wall - StripStep + {inset}", f"ChinWall - StripStep + {inset}"
+    x0, y0 = f"SheetLip + {inset}", f"SheetLip + {inset}"   # Erik: the step runs out to the lip
     c("sketch.line", points=[[f"{x0} + StripChamfer", y0], ["StripEnd", y0], ["StripEnd", "LedgeTop"],
                              ["StopEnd", "LedgeTop"], ["StopEnd", "StopY"],
                              [x0, "StopY"], [x0, f"{y0} + StripChamfer"]], closed=True)

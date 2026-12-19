@@ -116,10 +116,22 @@ if "supermini" in script.name:
         usb_pts = [("bottom wall 0.25 beside the USB-C", "inside", [env["UsbCX"] - env["UsbW"] / 2 - 0.25, env["ChinWall"] / 2, 3.0]),
                     ("USB-C notch 0.15 beside the receptacle", "outside", [env["UsbCX"] + env["UsbW"] / 2 + 0.15, env["ChinWall"] / 2, 3.0])]
         # Erik (2026-12-19): the 1.0 bottom wall printed poorly by the USB-C; 1.5, the USB-C recessed to suit.
-        step_wall = env["ChinWall"] - env["StripStep"]
-        good = env["ChinWall"] >= 1.5 - 1e-6 and step_wall >= 1.0 - 1e-6
+        good = env["ChinWall"] >= 1.5 - 1e-6
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} bottom wall {env['ChinWall']:.2f}, {step_wall:.2f} at the chin strip's step (want 1.50 and 1.00 or more)")
+        print(f"{'ok  ' if good else 'FAIL'} bottom wall {env['ChinWall']:.2f} (want 1.50 or more)")
+        # Erik (2026-12-19): the chin strip's step runs out to the lip, so the strip alone carries the sheet in the chin
+        # (no tray rim beside it) and has more area to glue; the lip still frames the sheet.
+        if strip is not None:
+            lip = env["SheetLip"] + env.get("StripGap", 0.1)
+            good = abs(strip["min"][1] - lip) < 0.01 and abs(strip["min"][0] - lip) < 0.01
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} chin strip out to the lip: from x {strip['min'][0]:.2f}, y {strip['min'][1]:.2f} (want {lip:.2f}, the lip + fit gap)")
+        zs = env["BondZ"] - env["LedgeT"] / 2
+        usb_pts += [("bottom lip beside the chin strip", "inside", [20, env["SheetLip"] - 0.1, zs]),
+                    ("step at the bottom, just inside the lip (no tray rim)", "outside", [20, env["SheetLip"] + 0.05, zs]),
+                    ("step at the left, just inside the lip (no tray rim)", "outside", [env["SheetLip"] + 0.05, 5.0, zs]),
+                    ("left lip beside the chin strip", "inside", [env["SheetLip"] - 0.1, 5.0, zs]),
+                    ("bottom wall under the step", "inside", [20, env["SheetLip"] + 0.05, env["BondZ"] - env["LedgeT"] - 0.1])]
         good = env["XiaoY"] >= env["ChinWall"] + env["Clear"] - 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} board end {env['XiaoY']:.2f} from the bottom edge, clear of the {env['ChinWall']:g} wall")
