@@ -56,9 +56,11 @@ else:
         good = abs(got - want) < 0.01
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} {what}: {got:.3f} (want {want:.3f})")
-    good = strip["max"][0] <= notch_x0 + 1e-6
+    # Erik (2026-12-19): the wall between the strip's step and the USB-C notch was a 0.1 fin; keep 1.0 of it.
+    fin = notch_x0 - strip["max"][0]   # the step ends where the strip does
+    good = fin >= 1.0 - 1e-6
     ok &= good
-    print(f"{'ok  ' if good else 'FAIL'} chin strip ends at x {strip['max'][0]:.2f}, left of the USB-C notch ({notch_x0:.2f})")
+    print(f"{'ok  ' if good else 'FAIL'} chin strip ends at x {strip['max'][0]:.2f}; {fin:.2f} of wall between its step and the USB-C notch ({notch_x0:.2f}; want 1.00 or more)")
 # Erik (adapter in the chin): case 1.5 wider each side (wider sheet) and the chin 1.5 taller than
 # the 62.9 x 95.7 version; the adapter (FitAdapter, modelled for this check) lies in a back-wall
 # pocket with its inductor wholly below the panel (FitPanel), and nothing overlaps.
@@ -116,10 +118,24 @@ if "supermini" in script.name:
         usb_pts = [("bottom wall 0.25 beside the USB-C", "inside", [env["UsbCX"] - env["UsbW"] / 2 - 0.25, env["ChinWall"] / 2, 3.0]),
                     ("USB-C notch 0.15 beside the receptacle", "outside", [env["UsbCX"] + env["UsbW"] / 2 + 0.15, env["ChinWall"] / 2, 3.0])]
         # Erik (2026-12-19): the 1.0 bottom wall printed poorly by the USB-C; 1.5, the USB-C recessed to suit.
-        step_wall = env["ChinWall"] - env["StripStep"]
-        good = env["ChinWall"] >= 1.5 - 1e-6 and step_wall >= 1.0 - 1e-6
+        good = env["ChinWall"] >= 1.5 - 1e-6
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} bottom wall {env['ChinWall']:.2f}, {step_wall:.2f} at the chin strip's step (want 1.50 and 1.00 or more)")
+        print(f"{'ok  ' if good else 'FAIL'} bottom wall {env['ChinWall']:.2f} (want 1.50 or more)")
+        # Erik (2026-12-19): the chin strip's step runs out to the lip, so the strip alone carries the sheet in the chin
+        # (no tray rim beside it) and has more area to glue; the lip still frames the sheet.
+        if strip is not None:
+            lip = env["SheetLip"] + env.get("StripGap", 0.1)
+            good = abs(strip["min"][1] - lip) < 0.01 and abs(strip["min"][0] - lip) < 0.01
+            ok &= good
+            print(f"{'ok  ' if good else 'FAIL'} chin strip out to the lip: from x {strip['min'][0]:.2f}, y {strip['min'][1]:.2f} (want {lip:.2f}, the lip + fit gap)")
+        zs = env["BondZ"] - env["LedgeT"] / 2
+        usb_pts += [("bottom lip beside the chin strip", "inside", [20, env["SheetLip"] - 0.1, zs]),
+                    ("step at the bottom, just inside the lip (no tray rim)", "outside", [20, env["SheetLip"] + 0.05, zs]),
+                    ("step at the left, just inside the lip (no tray rim)", "outside", [env["SheetLip"] + 0.05, 5.0, zs]),
+                    ("left lip beside the chin strip", "inside", [env["SheetLip"] - 0.1, 5.0, zs]),
+                    ("bottom wall under the step", "inside", [20, env["SheetLip"] + 0.05, env["BondZ"] - env["LedgeT"] - 0.1]),
+                    ("wall between the chin strip's step and the USB-C notch", "inside",
+                     [env["UsbCX"] - env["UsbW"] / 2 - env["UsbClear"] - 0.5, (env["SheetLip"] + env["ChinWall"]) / 2, zs])]
         good = env["XiaoY"] >= env["ChinWall"] + env["Clear"] - 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} board end {env['XiaoY']:.2f} from the bottom edge, clear of the {env['ChinWall']:g} wall")
@@ -179,17 +195,24 @@ if "supermini" in script.name:
     if all(n in env for n in need):
         notch_top = env["XiaoY"] - env["UsbOver"] + env["UsbLen"] + env["Clear"]
         web = env["TabFreeY"] - env["SlotW"] - notch_top
-        good = web <= 1e-6   # the slot under the tab's free end runs into the notch: no sliver of wall
+        good = web >= 0.8 - 1e-6   # Erik (2026-12-19): no cut into the notch; 0.6 wall, then 0.8 with the 0.4 slot
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} tab's free end {env['TabFreeY']:.2f} opens into the USB-C notch (top {notch_top:.2f}; no thin wall between)")
+        print(f"{'ok  ' if good else 'FAIL'} wall {web:.2f} between the USB-C notch (top {notch_top:.2f}) and the slot under the tab's free end (want 0.80 or more)")
         hinge = env["TabFreeY"] + env["TabL"] - env["PinY"]
         good = hinge >= 7.5 - 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} hinge {hinge:.2f} above the button (want 7.5 or more, for a light press)")
-        press = env["PinY"] - env["TabFreeY"]
-        good = 0.8 - 1e-6 <= press <= env["TabL"] - env["NubW"] / 2
+        nub_y = env.get("NubY", env["PinY"])
+        plunger = 1.6   # Erik (2026-12-18): the button's plunger is 1.6 across
+        over = min(nub_y + env["NubW"] / 2, env["PinY"] + plunger / 2) - max(nub_y - env["NubW"] / 2, env["PinY"] - plunger / 2)
+        good = over >= 0.8 - 1e-6
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} button {press:.2f} in from the tab's free end (want 0.80 to {env['TabL'] - env['NubW'] / 2:.2f})")
+        print(f"{'ok  ' if good else 'FAIL'} nub overlaps the 1.6 plunger by {over:.2f} along the board (want 0.80 or more)")
+        r = env["TabW"] / 2
+        corner = ((env["NubW"] / 2) ** 2 + (env["TabFreeY"] + r - (nub_y - env["NubW"] / 2)) ** 2) ** 0.5
+        good = corner <= r - 0.1 + 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} nub's lower corners {r - corner:.2f} inside the tab's round end (want 0.10 or more)")
         nub = env["NubH"] if env["NubH"] >= 0.1 else 0.0   # build_case.py builds the nub only from 0.1
         gap = env["BtnBackZ"] - (env["BackWall"] - env.get("BtnRecess", 0.0)) - nub
         good = 0.2 - 1e-6 <= gap <= 0.5 + 1e-6
@@ -202,6 +225,7 @@ if "supermini" in script.name:
         mid = env["TabFreeY"] + env["TabL"] / 2
         rib_pts += [("flap slot", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, mid, env["BackWall"] / 2]),
                     ("flap tab", "inside", [env["PinX"], mid, env["BackWall"] / 2]),
+                    ("wall between the USB-C notch and the tab's slot", "inside", [env["PinX"] + 0.3, notch_top + web / 2, env["BackWall"] / 2]),
                     # Erik: a U-shaped tab (round free end); the wall stays where a square end's corner would be cut
                     ("wall beside the tab's round end", "inside",
                      [env["PinX"] + env["TabW"] / 2 - 0.2, env["TabFreeY"] - env["SlotW"] / 2, env["BackWall"] / 2]),
@@ -292,6 +316,11 @@ if "supermini" in script.name:
             good = web >= 0.5 - 1e-6
             ok &= good
             print(f"{'ok  ' if good else 'FAIL'} right stop post {web:.2f} from the lower-right disc pocket (want 0.50 or more)")
+            # Erik (2026-12-19): the right post ran 0.2 past the side wall's step (ChinBoxTop) as a low ledge; the
+            # wall now comes down to the post's face, up to the rim.
+            wx = env["CaseW"] - env["Wall"] - env["SideExtra"] / 2
+            rib_pts += [("side wall down to the right post's face, near the rim", "inside", [wx, env["StopY0"] + 0.1, env["BondZ"] - 0.1]),
+                        ("past the right post's face (open)", "outside", [wx, env["StopY0"] - 0.05, env["BondZ"] - 0.1])]
             zs = env["StopTopZ"]
             lx, rx2 = (env["StopLX0"] + env["StopLX1"]) / 2, (env["StopRX0"] + env["XiaoX"] + env["XiaoH"]) / 2
             rib_pts += [("chip pad, 0.05 below its top", "inside", [env["PadX"], env["PadY"], env["PadTopZ"] - 0.05]),

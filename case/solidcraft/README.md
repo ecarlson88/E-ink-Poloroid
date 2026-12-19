@@ -47,11 +47,13 @@ Coordinates: x right and y up seen from the front, z from the back face (on the 
   The panel's bottom edge is 9.1 from the case's bottom (`PanelY`).
 - **Tray:** one FDM print, back on the bed. Walls 2.15 (`Wall` = 1.2 rim + gap + lip), bottom 1.5
   (`ChinWall`; Erik: 1.0 printed poorly by the USB-C), back 1.0. No overhangs (pockets and grooves open upward); not yet checked in a slicer.
-- **Chin strip:** a separate flat part, 47.83 x 8.1 x 0.8 (`LedgeT`), glued (CA) onto a 0.4 step
-  (`StripStep`, 0.1 fit gap) in the bottom and left walls, from the left wall to the USB-C notch. Left of
+- **Chin strip:** a separate flat part, 47.95 x 7.9 x 0.8 (`LedgeT`), glued (CA) onto a step cut into the
+  bottom and left walls out to the lip (Erik, 2026-12-19: the strip alone carries the sheet in the chin, with
+  more area to glue; 0.1 fit gap), from the left wall to 1.0 short of the USB-C notch (`StripEnd`; Erik:
+  the wall left between the step and the notch had been a 0.1 fin). Left of
   the cable fold its top edge is 0.3 below the panel (`StopY`), so it stops the panel's bottom edge;
   under the fold and the board it is lower (`LedgeTop`). A hole clears the inductor.
-- **Adapter (DESPI-E01, header removed):** flat along the bottom, 1.3 up and 2.45 in from the left edge,
+- **Adapter (DESPI-E01, header removed):** flat along the bottom, 1.8 up and 2.45 in from the left edge,
   parts facing the **front**, ribbon connector at its right end. Its 5 x 5 x 3.7 inductor (1.7 from the
   long edge, 7.5 from the header end, Erik measured) sits below the panel, 0.2 behind the paint
   (`IndClear`). The board lies in a 0.45 pocket in the back wall (`AdPocket`; 0.55 of wall under it).
@@ -92,12 +94,12 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   photo), and two parts 8 to 10 from the board's USB-C end (Erik measured), behind the panel
   (`UnderT`, `UnderA*`, `UnderB*`, in `FitMcu`): 0.15 to the model's 1.0 panel (0.25 to the real 0.9).
   Solder joints on the underside behind the panel must stay as low: flush-cut.
-- **Reset flap (Erik), in place of a pinhole:** a U slot (`SlotW` 0.6) through the back wall frees a tab
-  (`TabW` 5 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button; the slots end square at the hinge
-  (Erik, 2026-12-18: the round reliefs were too fine a detail to print). Its free end is a half circle whose lowest point is the top of
-  the USB-C notch (7.6 up), which the slot opens into; a small pointed wedge of wall remains where the
-  curved slot meets the notch's flat top. The button sits 1.7 in from the tab's tip; a 0.1 nub (`NubH`,
-  `NubW` 1.5) on the tab's inside stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
+- **Reset flap (Erik), in place of a pinhole:** a U slot (`SlotW` 0.4; Erik 2026-12-19: a 0.2 nozzle if a 0.4 one fuses it) through the back wall frees a tab
+  (`TabW` 4 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button; the slots end square at the hinge
+  (Erik, 2026-12-18: the round reliefs were too fine a detail to print). Its free end is a half circle 1.2 above the
+  top of the USB-C notch (7.9 up), leaving a 0.8 wall between the notch and the slot round the tip (Erik, 2026-12-19:
+  no cut into the notch). The tip sits 0.5 below the button's centre, so the 0.1 nub (`NubH`, `NubW` 1.2 square, centred
+  `NubY` 0.3 above the button) presses the upper 1.1 of the 1.6 plunger; it stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
   the fridge. Press the tab (magnet off the fridge): about 2-3 N to flex it, plus the button's own. PLA
   flexes enough for the few presses it gets; PETG lasts longer.
 - **Wire grooves (Erik):** the wires reach the pins from the parts side (about 2.2 of room to the back
@@ -120,7 +122,8 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   its slot), and stays 0.53 inside the 6.5 chip's outline (`ChipFromEnd` 15, measured). 4.2 is the
   largest round pad that keeps 0.4 of wall to the slot. Two posts
   0.1 past the board's top end (`StopY0`, `StopGap`) stop it when a plug is pushed in: one at the TX corner (2.9 x 2),
-  one from the wall step at the 5V/GND corner (3.45 x 1.2, kept 0.59 from the lower-right disc pocket),
+  one from the wall step at the 5V/GND corner (3.45 x 1.2; the thicker side wall comes down to its face, up
+  to the rim, so the post shows no low ledge past it, Erik; kept 0.59 from the lower-right disc pocket),
   both clear of the antenna, with their tops 0.3 behind the panel (`StopTopZ`), so they catch the board's
   whole edge even if it moves forward. The wires cross the board's top end between them. Two bottom
   stops (Erik, 2026-12-19: snug), one each side of the USB-C notch, fill the 0.5 between the board's
@@ -132,7 +135,7 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
 
 ## Checks
 
-`check_acrylic_stack.py` (78 checks, all pass): overall 7.15, sheet and lip, chin strip, case size, the
+`check_acrylic_stack.py` (89 checks, all pass): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
 adapter pocket's skin, the inductor below the panel and behind the paint, the cable fold room, the
 USB-C inside the back face and 0 to 0.5 inside the bottom edge, the bottom wall, the MPU strip, the panel at 9.1, the
 underside parts' room, the back wall behind the buttons, tape, rib tops, the flap (free end into the

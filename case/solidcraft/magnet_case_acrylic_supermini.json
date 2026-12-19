@@ -507,14 +507,6 @@
  {
   "command": "parameters.add",
   "params": {
-   "name": "StripStep",
-   "expression": "0.4 mm",
-   "comment": "step cut into the bottom and left walls that the chin strip rests on"
-  }
- },
- {
-  "command": "parameters.add",
-  "params": {
    "name": "StripGap",
    "expression": "0.1 mm",
    "comment": "fit gap between the chin strip and its step"
@@ -524,16 +516,16 @@
   "command": "parameters.add",
   "params": {
    "name": "StripEnd",
-   "expression": "UsbCX - UsbW / 2 - Clear",
-   "comment": "right end of the chin strip and its step (the USB-C notch)"
+   "expression": "UsbCX - UsbW / 2 - UsbClear - 1 mm",
+   "comment": "right end of the chin strip and its step: 1.0 short of the USB-C notch, so the wall between them is no thin fin (Erik)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "StripChamfer",
-   "expression": "max(CornerR - Wall + StripStep, 0.2 mm)",
-   "comment": "chamfer on the strip's outer corner (keeps the step inside a rounded case corner)"
+   "expression": "0.2 mm",
+   "comment": "chamfer on the strip's outer corner (the step's corner stays off the lip's inside corner)"
   }
  },
  {
@@ -932,24 +924,24 @@
   "command": "parameters.add",
   "params": {
    "name": "SlotW",
-   "expression": "0.6 mm",
-   "comment": "slot round the reset tab (prints with a 0.4 nozzle)"
+   "expression": "0.4 mm",
+   "comment": "slot round the reset tab (Erik 2026-12-19: 0.4; a 0.2 nozzle if a 0.4 one fuses it)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "TabW",
-   "expression": "5 mm",
-   "comment": "reset tab width"
+   "expression": "4 mm",
+   "comment": "reset tab width (Erik 2026-12-19: slimmer; the plunger is 1.6)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "TabFreeY",
-   "expression": "XiaoY - UsbOver + UsbLen + Clear",
-   "comment": "tab's free end: the top of the USB-C notch, which its slot opens into (Erik: no thin wall between them)"
+   "expression": "XiaoY - UsbOver + UsbLen + Clear + 1.2 mm",
+   "comment": "tab's free end, 1.2 above the USB-C notch: a SlotW slot and the wall under it (0.8 with the 0.4 slot; Erik 2026-12-19: no cut into the notch)"
   }
  },
  {
@@ -972,8 +964,16 @@
   "command": "parameters.add",
   "params": {
    "name": "NubW",
-   "expression": "1.5 mm",
+   "expression": "1.2 mm",
    "comment": "nub on the tab's inside, over the reset button (square)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubY",
+   "expression": "max(PinY, TabFreeY + 0.2 mm + NubW / 2)",
+   "comment": "nub centre: on the tab's round end, pressing the upper part of the 1.6 plunger"
   }
  },
  {
@@ -1532,12 +1532,12 @@
   "params": {
    "points": [
     [
-     "Wall - StripStep + 0 mm + StripChamfer",
-     "ChinWall - StripStep + 0 mm"
+     "SheetLip + 0 mm + StripChamfer",
+     "SheetLip + 0 mm"
     ],
     [
      "StripEnd",
-     "ChinWall - StripStep + 0 mm"
+     "SheetLip + 0 mm"
     ],
     [
      "StripEnd",
@@ -1552,12 +1552,12 @@
      "StopY"
     ],
     [
-     "Wall - StripStep + 0 mm",
+     "SheetLip + 0 mm",
      "StopY"
     ],
     [
-     "Wall - StripStep + 0 mm",
-     "ChinWall - StripStep + 0 mm + StripChamfer"
+     "SheetLip + 0 mm",
+     "SheetLip + 0 mm + StripChamfer"
     ]
    ],
    "closed": true
@@ -1592,12 +1592,12 @@
   "params": {
    "points": [
     [
-     "Wall - StripStep + StripGap + StripChamfer",
-     "ChinWall - StripStep + StripGap"
+     "SheetLip + StripGap + StripChamfer",
+     "SheetLip + StripGap"
     ],
     [
      "StripEnd",
-     "ChinWall - StripStep + StripGap"
+     "SheetLip + StripGap"
     ],
     [
      "StripEnd",
@@ -1612,12 +1612,12 @@
      "StopY"
     ],
     [
-     "Wall - StripStep + StripGap",
+     "SheetLip + StripGap",
      "StopY"
     ],
     [
-     "Wall - StripStep + StripGap",
-     "ChinWall - StripStep + StripGap + StripChamfer"
+     "SheetLip + StripGap",
+     "SheetLip + StripGap + StripChamfer"
     ]
    ],
    "closed": true
@@ -1859,19 +1859,19 @@
    "points": [
     [
      "PinX - NubW / 2",
-     "PinY - NubW / 2"
+     "NubY - NubW / 2"
     ],
     [
      "PinX + NubW / 2",
-     "PinY - NubW / 2"
+     "NubY - NubW / 2"
     ],
     [
      "PinX + NubW / 2",
-     "PinY + NubW / 2"
+     "NubY + NubW / 2"
     ],
     [
      "PinX - NubW / 2",
-     "PinY + NubW / 2"
+     "NubY + NubW / 2"
     ]
    ],
    "closed": true
@@ -2076,6 +2076,53 @@
     "Tray"
    ],
    "name": "StopPostsJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "SideWallToPost"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "CaseW - Wall - SideExtra",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "ChinBoxTop"
+    ],
+    [
+     "CaseW - Wall - SideExtra",
+     "ChinBoxTop"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "BondZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "SideWallToPostJoin"
   }
  },
  {

@@ -98,10 +98,9 @@ PARAMS = [
     ('FpcExitW', '20.256 mm', 'panel cable width where it leaves the panel (datasheet)'),
     ('StopY', 'PanelY - Clear', "top edge of the chin strip left of the cable fold: stops the panel's bottom edge"),
     ('StopEnd', 'PanelX + (PanelW - FpcExitW) / 2 - Clear', 'right end of the panel stop (the cable fold starts here)'),
-    ('StripStep', '0.4 mm', 'step cut into the bottom and left walls that the chin strip rests on'),
     ('StripGap', '0.1 mm', 'fit gap between the chin strip and its step'),
-    ('StripEnd', 'UsbCX - UsbW / 2 - Clear', 'right end of the chin strip and its step (the USB-C notch)'),
-    ('StripChamfer', 'max(CornerR - Wall + StripStep, 0.2 mm)', "chamfer on the strip's outer corner (keeps the step inside a rounded case corner)"),
+    ('StripEnd', 'UsbCX - UsbW / 2 - UsbClear - 1 mm', 'right end of the chin strip and its step: 1.0 short of the USB-C notch, so the wall between them is no thin fin (Erik)'),
+    ('StripChamfer', '0.2 mm', "chamfer on the strip's outer corner (the step's corner stays off the lip's inside corner)"),
     ('BondZ', 'ShellH - MaskT - TapeT', 'tray rim height: the mask and the tape lie on the rim, rib and ledge'),
     # DESPI-E01 adapter (Erik measured), flat along the bottom, parts facing the front
     ('BoardT', '1.6 mm', 'adapter board thickness'),
@@ -157,12 +156,13 @@ PARAMS = [
     ('BtnBackZ', 'McuFront - McuPcbT - BtnT', 'z of the button tops (toward the back)'),
     ('BtnRecess', 'max(BackWall + 0.2 mm - BtnBackZ, 0 mm)', 'recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)'),
     # Reset flap (Erik): a U-shaped tab cut free in the back wall, hinged at the top, a nub over the reset button
-    ('SlotW', '0.6 mm', 'slot round the reset tab (prints with a 0.4 nozzle)'),
-    ('TabW', '5 mm', 'reset tab width'),
-    ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear', "tab's free end: the top of the USB-C notch, which its slot opens into (Erik: no thin wall between them)"),
+    ('SlotW', '0.4 mm', 'slot round the reset tab (Erik 2026-12-19: 0.4; a 0.2 nozzle if a 0.4 one fuses it)'),
+    ('TabW', '4 mm', 'reset tab width (Erik 2026-12-19: slimmer; the plunger is 1.6)'),
+    ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear + 1.2 mm', "tab's free end, 1.2 above the USB-C notch: a SlotW slot and the wall under it (0.8 with the 0.4 slot; Erik 2026-12-19: no cut into the notch)"),
     ('TabHinge', '8.5 mm', 'hinge distance above the button (sets the press: about 2-3 N to flex the tab to it)'),
     ('TabL', 'PinY + TabHinge - TabFreeY', 'reset tab length, free end to hinge'),
-    ('NubW', '1.5 mm', "nub on the tab's inside, over the reset button (square)"),
+    ('NubW', '1.2 mm', "nub on the tab's inside, over the reset button (square)"),
+    ('NubY', 'max(PinY, TabFreeY + 0.2 mm + NubW / 2)', "nub centre: on the tab's round end, pressing the upper part of the 1.6 plunger"),
     ('NubGap', '0.3 mm', 'nub to button gap at rest, so the flush tab never presses it'),
     ('StopGap', '0.1 mm', "board's travel along its length, between the bottom stops and the posts (Erik: snug)"),
     # Wire grooves (Erik): the wires reach the pins from the parts side, so the back wall is thinned along both pin rows
@@ -268,10 +268,10 @@ c("solid.extrude", distance="MagT", direction="negative", operation="cut", targe
 # Chin strip: a separate flat part (printed on the bed, so no overhang in the tray) under the sheet
 # across the chin: tape area. Left of the cable fold it rises to just under the panel and stops its
 # bottom edge (it lies at the panel's depth); under the fold and the board it stays low. A hole clears
-# the adapter's inductor. It rests on a step cut into the bottom and left walls (the step faces up, so
-# it prints); outer corner chamfered so the step stays inside the case's corner. Glue it to the step.
+# the adapter's inductor. It rests on a step cut into the bottom and left walls out to the lip (Erik), so it
+# alone carries the sheet in the chin (the step faces up, so it prints). Glue it to the step.
 def chin_outline(inset):
-    x0, y0 = f"Wall - StripStep + {inset}", f"ChinWall - StripStep + {inset}"
+    x0, y0 = f"SheetLip + {inset}", f"SheetLip + {inset}"   # Erik: the step runs out to the lip
     c("sketch.line", points=[[f"{x0} + StripChamfer", y0], ["StripEnd", y0], ["StripEnd", "LedgeTop"],
                              ["StopEnd", "LedgeTop"], ["StopEnd", "StopY"],
                              [x0, "StopY"], [x0, f"{y0} + StripChamfer"]], closed=True)
@@ -314,7 +314,7 @@ c("sketch.finish")
 c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="ResetFlapSlotCut")
 if v["NubH"] >= 0.1:   # else the flat tab presses the button
     c("sketch.create", plane="XY", offset="BackWall", name="ResetNub")
-    rect("PinX - NubW / 2", "PinY - NubW / 2", "PinX + NubW / 2", "PinY + NubW / 2")
+    rect("PinX - NubW / 2", "NubY - NubW / 2", "PinX + NubW / 2", "NubY + NubW / 2")
     c("sketch.finish")
     c("solid.extrude", distance="NubH", operation="join", targets=[SHELL], name="ResetNubJoin")
 # Wire grooves along both pin rows (Erik): the wires reach the pins from the parts side.
@@ -337,6 +337,13 @@ rect("StopLX0", "StopY0", "StopLX1", "StopY0 + StopLL")
 rect("StopRX0", "StopY0", "CaseW - Wall", "StopY0 + StopRL")
 c("sketch.finish")
 c("solid.extrude", distance="StopTopZ - BackWall", operation="join", targets=[SHELL], name="StopPostsJoin")
+# The side wall's thicker part (above ChinBoxTop) comes down to the right post's face, up to the rim, so the
+# post does not stick out past it as a low ledge (Erik). Clear of the panel, which ends inside the wall.
+if v["ChinBoxTop"] > v["StopY0"]:
+    c("sketch.create", plane="XY", offset="BackWall", name="SideWallToPost")
+    rect("CaseW - Wall - SideExtra", "StopY0", "CaseW - Wall", "ChinBoxTop")
+    c("sketch.finish")
+    c("solid.extrude", distance="BondZ - BackWall", operation="join", targets=[SHELL], name="SideWallToPostJoin")
 # Bottom stops (Erik): the board's USB-C end rests on them, one each side of the USB-C notch (the notch cut
 # trims them), so the board sits snug between them and the posts.
 c("sketch.create", plane="XY", offset="BackWall", name="BottomStops")
