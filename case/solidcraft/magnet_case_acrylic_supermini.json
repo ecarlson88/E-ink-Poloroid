@@ -516,8 +516,8 @@
   "command": "parameters.add",
   "params": {
    "name": "StripEnd",
-   "expression": "UsbCX - UsbW / 2 - Clear",
-   "comment": "right end of the chin strip and its step (the USB-C notch)"
+   "expression": "UsbCX - UsbW / 2 - UsbClear - 1 mm",
+   "comment": "right end of the chin strip and its step: 1.0 short of the USB-C notch, so the wall between them is no thin fin (Erik)"
   }
  },
  {

@@ -56,9 +56,11 @@ else:
         good = abs(got - want) < 0.01
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} {what}: {got:.3f} (want {want:.3f})")
-    good = strip["max"][0] <= notch_x0 + 1e-6
+    # Erik (2026-12-19): the wall between the strip's step and the USB-C notch was a 0.1 fin; keep 1.0 of it.
+    fin = notch_x0 - strip["max"][0]   # the step ends where the strip does
+    good = fin >= 1.0 - 1e-6
     ok &= good
-    print(f"{'ok  ' if good else 'FAIL'} chin strip ends at x {strip['max'][0]:.2f}, left of the USB-C notch ({notch_x0:.2f})")
+    print(f"{'ok  ' if good else 'FAIL'} chin strip ends at x {strip['max'][0]:.2f}; {fin:.2f} of wall between its step and the USB-C notch ({notch_x0:.2f}; want 1.00 or more)")
 # Erik (adapter in the chin): case 1.5 wider each side (wider sheet) and the chin 1.5 taller than
 # the 62.9 x 95.7 version; the adapter (FitAdapter, modelled for this check) lies in a back-wall
 # pocket with its inductor wholly below the panel (FitPanel), and nothing overlaps.
@@ -131,7 +133,9 @@ if "supermini" in script.name:
                     ("step at the bottom, just inside the lip (no tray rim)", "outside", [20, env["SheetLip"] + 0.05, zs]),
                     ("step at the left, just inside the lip (no tray rim)", "outside", [env["SheetLip"] + 0.05, 5.0, zs]),
                     ("left lip beside the chin strip", "inside", [env["SheetLip"] - 0.1, 5.0, zs]),
-                    ("bottom wall under the step", "inside", [20, env["SheetLip"] + 0.05, env["BondZ"] - env["LedgeT"] - 0.1])]
+                    ("bottom wall under the step", "inside", [20, env["SheetLip"] + 0.05, env["BondZ"] - env["LedgeT"] - 0.1]),
+                    ("wall between the chin strip's step and the USB-C notch", "inside",
+                     [env["UsbCX"] - env["UsbW"] / 2 - env["UsbClear"] - 0.5, (env["SheetLip"] + env["ChinWall"]) / 2, zs])]
         good = env["XiaoY"] >= env["ChinWall"] + env["Clear"] - 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} board end {env['XiaoY']:.2f} from the bottom edge, clear of the {env['ChinWall']:g} wall")

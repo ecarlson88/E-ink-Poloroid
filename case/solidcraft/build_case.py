@@ -99,7 +99,7 @@ PARAMS = [
     ('StopY', 'PanelY - Clear', "top edge of the chin strip left of the cable fold: stops the panel's bottom edge"),
     ('StopEnd', 'PanelX + (PanelW - FpcExitW) / 2 - Clear', 'right end of the panel stop (the cable fold starts here)'),
     ('StripGap', '0.1 mm', 'fit gap between the chin strip and its step'),
-    ('StripEnd', 'UsbCX - UsbW / 2 - Clear', 'right end of the chin strip and its step (the USB-C notch)'),
+    ('StripEnd', 'UsbCX - UsbW / 2 - UsbClear - 1 mm', 'right end of the chin strip and its step: 1.0 short of the USB-C notch, so the wall between them is no thin fin (Erik)'),
     ('StripChamfer', '0.2 mm', "chamfer on the strip's outer corner (the step's corner stays off the lip's inside corner)"),
     ('BondZ', 'ShellH - MaskT - TapeT', 'tray rim height: the mask and the tape lie on the rim, rib and ledge'),
     # DESPI-E01 adapter (Erik measured), flat along the bottom, parts facing the front

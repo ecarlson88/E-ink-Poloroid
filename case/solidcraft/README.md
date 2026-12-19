@@ -47,9 +47,10 @@ Coordinates: x right and y up seen from the front, z from the back face (on the 
   The panel's bottom edge is 9.1 from the case's bottom (`PanelY`).
 - **Tray:** one FDM print, back on the bed. Walls 2.15 (`Wall` = 1.2 rim + gap + lip), bottom 1.5
   (`ChinWall`; Erik: 1.0 printed poorly by the USB-C), back 1.0. No overhangs (pockets and grooves open upward); not yet checked in a slicer.
-- **Chin strip:** a separate flat part, 48.85 x 7.9 x 0.8 (`LedgeT`), glued (CA) onto a step cut into the
+- **Chin strip:** a separate flat part, 47.95 x 7.9 x 0.8 (`LedgeT`), glued (CA) onto a step cut into the
   bottom and left walls out to the lip (Erik, 2026-12-19: the strip alone carries the sheet in the chin, with
-  more area to glue; 0.1 fit gap), from the left wall to the USB-C notch. Left of
+  more area to glue; 0.1 fit gap), from the left wall to 1.0 short of the USB-C notch (`StripEnd`; Erik:
+  the wall left between the step and the notch had been a 0.1 fin). Left of
   the cable fold its top edge is 0.3 below the panel (`StopY`), so it stops the panel's bottom edge;
   under the fold and the board it is lower (`LedgeTop`). A hole clears the inductor.
 - **Adapter (DESPI-E01, header removed):** flat along the bottom, 1.8 up and 2.45 in from the left edge,
@@ -133,7 +134,7 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
 
 ## Checks
 
-`check_acrylic_stack.py` (84 checks, all pass): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
+`check_acrylic_stack.py` (85 checks, all pass): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
 adapter pocket's skin, the inductor below the panel and behind the paint, the cable fold room, the
 USB-C inside the back face and 0 to 0.5 inside the bottom edge, the bottom wall, the MPU strip, the panel at 9.1, the
 underside parts' room, the back wall behind the buttons, tape, rib tops, the flap (free end into the
