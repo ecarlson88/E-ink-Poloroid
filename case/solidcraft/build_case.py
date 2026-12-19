@@ -61,7 +61,7 @@ PARAMS = [
     ('TapeT', '0.15 mm', "tape between the mask and the tray's rim and chin strip (Erik: 3M 9448A, 0.15)"),
     ('XiaoGap', '0.65 mm', "panel back to the board's underside: 0.45 joints + 0.2 clearance (the mask took 0.1)"),
     ('Fold', '2.5 mm', 'room under the panel for the cable fold (Erik: 2 was snug)'),
-    ('ChinWall', '1 mm', 'bottom wall; the chin strip carries the sheet there'),
+    ('ChinWall', '1.5 mm', 'bottom wall; the chin strip carries the sheet there (Erik: 1.0 printed poorly by the USB-C; 1.5, the USB-C recessed 0.3)'),
     ('RimW', '1.2 mm', 'side and top rim the sheet rests on (through the mask and tape)'),
     ('SheetGap', '0.15 mm', 'fit gap round the sheet in its pocket, per side'),
     ('SheetLip', '0.8 mm', 'lip round the sheet, flush with its face (Erik); keep SheetLip + SheetGap below ChinWall, or the bottom lip runs past the bottom wall'),
@@ -78,7 +78,7 @@ PARAMS = [
     ('RimR', '0.3 mm', "fillet on the lip's top outer edge"),
     # Derived
     ('CaseW', 'PanelW + 2 * (Clear + SideExtra + Wall)', 'overall width (no frame: the mask covers the panel border)'),
-    ('PanelY', 'max(7.3 mm + Clear, max(UsbOver, ChinWall + Clear) - UsbOver + UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra', 'panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); higher only if the USB-C needs it'),
+    ('PanelY', 'max(7.3 mm + Clear, ChinWall + Fold + Clear) + ChinExtra', "panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); the Super Mini's USB-C lies behind the board, clear of the panel, so it no longer sets this"),
     ('CaseH', 'PanelY + PanelH + Clear + Wall', 'overall height'),
     ('InnerD', 'max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), MaskT + PanelT + XiaoGap + XiaoT - BackWall, 7.15 mm - SheetT - BackWall)', 'inside depth: panel + battery, panel + board, the USB-C ending flush with the back face, and never under 7.15 overall'),
     ('ShellH', 'BackWall + InnerD', 'back shell height; the front frame sits on it'),
@@ -164,13 +164,14 @@ PARAMS = [
     ('TabL', 'PinY + TabHinge - TabFreeY', 'reset tab length, free end to hinge'),
     ('NubW', '1.5 mm', "nub on the tab's inside, over the reset button (square)"),
     ('NubGap', '0.3 mm', 'nub to button gap at rest, so the flush tab never presses it'),
+    ('StopGap', '0.1 mm', "board's travel along its length, between the bottom stops and the posts (Erik: snug)"),
     # Wire grooves (Erik): the wires reach the pins from the parts side, so the back wall is thinned along both pin rows
     ('PinRow', '1.38 mm', "pin-hole centres from the board's long edges (rows 15.24 apart; EST)"),
     ('GrooveD', 'AdPocket', "depth of the wire grooves in the back wall (Erik: as deep as the adapter's pocket)"),
     ('GrooveInX0', 'XiaoX - 1 mm', 'adapter-side groove: left edge (wires arrive from the left)'),
     ('GrooveInX1', 'XiaoX + PinRow + 1 mm', 'adapter-side groove: right edge, 1 past the hole centres'),
     ('GrooveInY0', 'XiaoY + 5 mm', 'adapter-side groove: bottom, below pin 1'),
-    ('GrooveY1', 'XiaoY + XiaoW + Clear', "top of both grooves: the board's top end"),
+    ('GrooveY1', 'XiaoY + XiaoW + StopGap', "top of both grooves: the board's top end (the stop posts start there)"),
     ('GrooveWallX0', 'XiaoX + XiaoH - PinRow - 2.6 mm', 'wall-side groove: left edge (MPU wires arrive across the board)'),
     ('GrooveWallY0', 'TabFreeY + TabL + 1.2 mm', "wall-side groove: bottom, 1.2 above the flap's slot ends"),
     ('NubH', 'max(BtnBackZ - BackWall - NubGap, 0 mm)', "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"),
@@ -186,7 +187,8 @@ PARAMS = [
     ('PadTopZ', 'McuFront - ChipBoardT', 'chip pad top: on the chip with the board at its drawn height'),
     ('AntX0', '3.5 mm', "chip antenna's near end from the board's TX (pin 7) edge (Erik measured)"),
     ('AntX1', 'XiaoH - 7.7 mm', "chip antenna's far end from the board's TX edge (Erik measured: 7.7 from the pin 8 edge)"),
-    ('StopY0', 'XiaoY + XiaoW + Clear', "stop posts: Clear past the board's top end"),
+    ('StopY0', 'XiaoY + XiaoW + StopGap', "stop posts: StopGap past the board's top end"),
+    ('BotStopY1', 'XiaoY', "bottom stops' face: the board's end, with the USB-C face flush with the case's edge"),
     ('StopTopZ', 'ShellH - MaskT - PanelT - Clear', "stop posts' top: Clear behind the panel's back (catches the board's whole edge)"),
     ('StopLX0', 'XiaoX', "left stop post: from the board's TX edge"),
     ('StopLX1', 'XiaoX + AntX0 - 0.6 mm', 'left stop post: to 0.6 short of the antenna'),
@@ -335,6 +337,12 @@ rect("StopLX0", "StopY0", "StopLX1", "StopY0 + StopLL")
 rect("StopRX0", "StopY0", "CaseW - Wall", "StopY0 + StopRL")
 c("sketch.finish")
 c("solid.extrude", distance="StopTopZ - BackWall", operation="join", targets=[SHELL], name="StopPostsJoin")
+# Bottom stops (Erik): the board's USB-C end rests on them, one each side of the USB-C notch (the notch cut
+# trims them), so the board sits snug between them and the posts.
+c("sketch.create", plane="XY", offset="BackWall", name="BottomStops")
+rect("XiaoX", "ChinWall - 0.1 mm", "XiaoX + XiaoH", "BotStopY1")
+c("sketch.finish")
+c("solid.extrude", distance="StopTopZ - BackWall", operation="join", targets=[SHELL], name="BottomStopsJoin")
 
 if v["BtnRecess"] > 1e-9:   # buttons taller than the room behind them: a pocket in the back wall
     c("sketch.create", plane="XY", offset="BackWall", name="ButtonRecess")

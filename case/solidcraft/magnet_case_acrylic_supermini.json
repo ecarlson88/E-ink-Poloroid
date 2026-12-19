@@ -227,8 +227,8 @@
   "command": "parameters.add",
   "params": {
    "name": "ChinWall",
-   "expression": "1 mm",
-   "comment": "bottom wall; the chin strip carries the sheet there"
+   "expression": "1.5 mm",
+   "comment": "bottom wall; the chin strip carries the sheet there (Erik: 1.0 printed poorly by the USB-C; 1.5, the USB-C recessed 0.3)"
   }
  },
  {
@@ -356,8 +356,8 @@
   "command": "parameters.add",
   "params": {
    "name": "PanelY",
-   "expression": "max(7.3 mm + Clear, max(UsbOver, ChinWall + Clear) - UsbOver + UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra",
-   "comment": "panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); higher only if the USB-C needs it"
+   "expression": "max(7.3 mm + Clear, ChinWall + Fold + Clear) + ChinExtra",
+   "comment": "panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); the Super Mini's USB-C lies behind the board, clear of the panel, so it no longer sets this"
   }
  },
  {
@@ -987,6 +987,14 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "StopGap",
+   "expression": "0.1 mm",
+   "comment": "board's travel along its length, between the bottom stops and the posts (Erik: snug)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "PinRow",
    "expression": "1.38 mm",
    "comment": "pin-hole centres from the board's long edges (rows 15.24 apart; EST)"
@@ -1028,8 +1036,8 @@
   "command": "parameters.add",
   "params": {
    "name": "GrooveY1",
-   "expression": "XiaoY + XiaoW + Clear",
-   "comment": "top of both grooves: the board's top end"
+   "expression": "XiaoY + XiaoW + StopGap",
+   "comment": "top of both grooves: the board's top end (the stop posts start there)"
   }
  },
  {
@@ -1140,8 +1148,16 @@
   "command": "parameters.add",
   "params": {
    "name": "StopY0",
-   "expression": "XiaoY + XiaoW + Clear",
-   "comment": "stop posts: Clear past the board's top end"
+   "expression": "XiaoY + XiaoW + StopGap",
+   "comment": "stop posts: StopGap past the board's top end"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BotStopY1",
+   "expression": "XiaoY",
+   "comment": "bottom stops' face: the board's end, with the USB-C face flush with the case's edge"
   }
  },
  {
@@ -2060,6 +2076,53 @@
     "Tray"
    ],
    "name": "StopPostsJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "BottomStops"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "XiaoX",
+     "ChinWall - 0.1 mm"
+    ],
+    [
+     "XiaoX + XiaoH",
+     "ChinWall - 0.1 mm"
+    ],
+    [
+     "XiaoX + XiaoH",
+     "BotStopY1"
+    ],
+    [
+     "XiaoX",
+     "BotStopY1"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "StopTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "BottomStopsJoin"
   }
  },
  {

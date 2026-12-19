@@ -4,7 +4,7 @@ The case to build is the **acrylic-front case for the ESP32-S3 Super Mini**, **6
 a 1 mm hand-cut acrylic sheet (64.0 x 95.29) with its border painted on the back as the mask, set into
 a 0.8 lip on one FDM tray (square sheet, 0.8 outer corners), a separate chin strip, six 8 mm disc
 magnets, the DESPI-E01 adapter flat in the chin with its inductor facing the front, the Super Mini
-upright at the bottom right (mounting A: parts toward the back, USB-C flush with the bottom edge), and
+upright at the bottom right (mounting A: parts toward the back, USB-C 0.3 inside the bottom edge), and
 setup by the reset double press on a flexing flap in the back.
 
 - **CAD, print files, checks and renders:** `solidcraft/` (see its README).
