@@ -95,11 +95,11 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   (`UnderT`, `UnderA*`, `UnderB*`, in `FitMcu`): 0.15 to the model's 1.0 panel (0.25 to the real 0.9).
   Solder joints on the underside behind the panel must stay as low: flush-cut.
 - **Reset flap (Erik), in place of a pinhole:** a U slot (`SlotW` 0.6) through the back wall frees a tab
-  (`TabW` 5 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button; the slots end square at the hinge
-  (Erik, 2026-12-18: the round reliefs were too fine a detail to print). Its free end is a half circle whose lowest point is the top of
-  the USB-C notch (7.6 up), which the slot opens into; a small pointed wedge of wall remains where the
-  curved slot meets the notch's flat top. The button sits 1.7 in from the tab's tip; a 0.1 nub (`NubH`,
-  `NubW` 1.5) on the tab's inside stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
+  (`TabW` 4 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button; the slots end square at the hinge
+  (Erik, 2026-12-18: the round reliefs were too fine a detail to print). Its free end is a half circle 1.2 above the
+  top of the USB-C notch (7.9 up), leaving a 0.6 wall between the notch and the slot round the tip (Erik, 2026-12-19:
+  no cut into the notch). The tip sits 0.5 below the button's centre, so the 0.1 nub (`NubH`, `NubW` 1.2 square, centred
+  `NubY` 0.3 above the button) presses the upper 1.1 of the 1.6 plunger; it stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
   the fridge. Press the tab (magnet off the fridge): about 2-3 N to flex it, plus the button's own. PLA
   flexes enough for the few presses it gets; PETG lasts longer.
 - **Wire grooves (Erik):** the wires reach the pins from the parts side (about 2.2 of room to the back
@@ -135,7 +135,7 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
 
 ## Checks
 
-`check_acrylic_stack.py` (87 checks, all pass): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
+`check_acrylic_stack.py` (89 checks, all pass): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
 adapter pocket's skin, the inductor below the panel and behind the paint, the cable fold room, the
 USB-C inside the back face and 0 to 0.5 inside the bottom edge, the bottom wall, the MPU strip, the panel at 9.1, the
 underside parts' room, the back wall behind the buttons, tape, rib tops, the flap (free end into the

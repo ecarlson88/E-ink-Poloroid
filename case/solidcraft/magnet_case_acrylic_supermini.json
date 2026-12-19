@@ -932,16 +932,16 @@
   "command": "parameters.add",
   "params": {
    "name": "TabW",
-   "expression": "5 mm",
-   "comment": "reset tab width"
+   "expression": "4 mm",
+   "comment": "reset tab width (Erik 2026-12-19: slimmer; the plunger is 1.6)"
   }
  },
  {
   "command": "parameters.add",
   "params": {
    "name": "TabFreeY",
-   "expression": "XiaoY - UsbOver + UsbLen + Clear",
-   "comment": "tab's free end: the top of the USB-C notch, which its slot opens into (Erik: no thin wall between them)"
+   "expression": "XiaoY - UsbOver + UsbLen + Clear + SlotW + 0.6 mm",
+   "comment": "tab's free end: a 0.6 wall above the USB-C notch, under the slot round the tip (Erik 2026-12-19: no cut into the notch)"
   }
  },
  {
@@ -964,8 +964,16 @@
   "command": "parameters.add",
   "params": {
    "name": "NubW",
-   "expression": "1.5 mm",
+   "expression": "1.2 mm",
    "comment": "nub on the tab's inside, over the reset button (square)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubY",
+   "expression": "max(PinY, TabFreeY + 0.2 mm + NubW / 2)",
+   "comment": "nub centre: on the tab's round end, pressing the upper part of the 1.6 plunger"
   }
  },
  {
@@ -1851,19 +1859,19 @@
    "points": [
     [
      "PinX - NubW / 2",
-     "PinY - NubW / 2"
+     "NubY - NubW / 2"
     ],
     [
      "PinX + NubW / 2",
-     "PinY - NubW / 2"
+     "NubY - NubW / 2"
     ],
     [
      "PinX + NubW / 2",
-     "PinY + NubW / 2"
+     "NubY + NubW / 2"
     ],
     [
      "PinX - NubW / 2",
-     "PinY + NubW / 2"
+     "NubY + NubW / 2"
     ]
    ],
    "closed": true

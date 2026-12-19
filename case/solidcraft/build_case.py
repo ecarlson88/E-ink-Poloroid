@@ -157,11 +157,12 @@ PARAMS = [
     ('BtnRecess', 'max(BackWall + 0.2 mm - BtnBackZ, 0 mm)', 'recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)'),
     # Reset flap (Erik): a U-shaped tab cut free in the back wall, hinged at the top, a nub over the reset button
     ('SlotW', '0.6 mm', 'slot round the reset tab (prints with a 0.4 nozzle)'),
-    ('TabW', '5 mm', 'reset tab width'),
-    ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear', "tab's free end: the top of the USB-C notch, which its slot opens into (Erik: no thin wall between them)"),
+    ('TabW', '4 mm', 'reset tab width (Erik 2026-12-19: slimmer; the plunger is 1.6)'),
+    ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear + SlotW + 0.6 mm', "tab's free end: a 0.6 wall above the USB-C notch, under the slot round the tip (Erik 2026-12-19: no cut into the notch)"),
     ('TabHinge', '8.5 mm', 'hinge distance above the button (sets the press: about 2-3 N to flex the tab to it)'),
     ('TabL', 'PinY + TabHinge - TabFreeY', 'reset tab length, free end to hinge'),
-    ('NubW', '1.5 mm', "nub on the tab's inside, over the reset button (square)"),
+    ('NubW', '1.2 mm', "nub on the tab's inside, over the reset button (square)"),
+    ('NubY', 'max(PinY, TabFreeY + 0.2 mm + NubW / 2)', "nub centre: on the tab's round end, pressing the upper part of the 1.6 plunger"),
     ('NubGap', '0.3 mm', 'nub to button gap at rest, so the flush tab never presses it'),
     ('StopGap', '0.1 mm', "board's travel along its length, between the bottom stops and the posts (Erik: snug)"),
     # Wire grooves (Erik): the wires reach the pins from the parts side, so the back wall is thinned along both pin rows
@@ -313,7 +314,7 @@ c("sketch.finish")
 c("solid.extrude", distance="BackWall", operation="cut", targets=[SHELL], name="ResetFlapSlotCut")
 if v["NubH"] >= 0.1:   # else the flat tab presses the button
     c("sketch.create", plane="XY", offset="BackWall", name="ResetNub")
-    rect("PinX - NubW / 2", "PinY - NubW / 2", "PinX + NubW / 2", "PinY + NubW / 2")
+    rect("PinX - NubW / 2", "NubY - NubW / 2", "PinX + NubW / 2", "NubY + NubW / 2")
     c("sketch.finish")
     c("solid.extrude", distance="NubH", operation="join", targets=[SHELL], name="ResetNubJoin")
 # Wire grooves along both pin rows (Erik): the wires reach the pins from the parts side.

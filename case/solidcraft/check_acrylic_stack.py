@@ -195,17 +195,24 @@ if "supermini" in script.name:
     if all(n in env for n in need):
         notch_top = env["XiaoY"] - env["UsbOver"] + env["UsbLen"] + env["Clear"]
         web = env["TabFreeY"] - env["SlotW"] - notch_top
-        good = web <= 1e-6   # the slot under the tab's free end runs into the notch: no sliver of wall
+        good = web >= 0.6 - 1e-6   # Erik (2026-12-19): a 0.6 wall between the notch and the slot, no cut into the notch
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} tab's free end {env['TabFreeY']:.2f} opens into the USB-C notch (top {notch_top:.2f}; no thin wall between)")
+        print(f"{'ok  ' if good else 'FAIL'} wall {web:.2f} between the USB-C notch (top {notch_top:.2f}) and the slot under the tab's free end (want 0.60 or more)")
         hinge = env["TabFreeY"] + env["TabL"] - env["PinY"]
         good = hinge >= 7.5 - 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} hinge {hinge:.2f} above the button (want 7.5 or more, for a light press)")
-        press = env["PinY"] - env["TabFreeY"]
-        good = 0.8 - 1e-6 <= press <= env["TabL"] - env["NubW"] / 2
+        nub_y = env.get("NubY", env["PinY"])
+        plunger = 1.6   # Erik (2026-12-18): the button's plunger is 1.6 across
+        over = min(nub_y + env["NubW"] / 2, env["PinY"] + plunger / 2) - max(nub_y - env["NubW"] / 2, env["PinY"] - plunger / 2)
+        good = over >= 0.8 - 1e-6
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} button {press:.2f} in from the tab's free end (want 0.80 to {env['TabL'] - env['NubW'] / 2:.2f})")
+        print(f"{'ok  ' if good else 'FAIL'} nub overlaps the 1.6 plunger by {over:.2f} along the board (want 0.80 or more)")
+        r = env["TabW"] / 2
+        corner = ((env["NubW"] / 2) ** 2 + (env["TabFreeY"] + r - (nub_y - env["NubW"] / 2)) ** 2) ** 0.5
+        good = corner <= r - 0.1 + 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} nub's lower corners {r - corner:.2f} inside the tab's round end (want 0.10 or more)")
         nub = env["NubH"] if env["NubH"] >= 0.1 else 0.0   # build_case.py builds the nub only from 0.1
         gap = env["BtnBackZ"] - (env["BackWall"] - env.get("BtnRecess", 0.0)) - nub
         good = 0.2 - 1e-6 <= gap <= 0.5 + 1e-6
@@ -218,6 +225,7 @@ if "supermini" in script.name:
         mid = env["TabFreeY"] + env["TabL"] / 2
         rib_pts += [("flap slot", "outside", [env["PinX"] - env["TabW"] / 2 - env["SlotW"] / 2, mid, env["BackWall"] / 2]),
                     ("flap tab", "inside", [env["PinX"], mid, env["BackWall"] / 2]),
+                    ("wall between the USB-C notch and the tab's slot", "inside", [env["PinX"] + 0.3, notch_top + web / 2, env["BackWall"] / 2]),
                     # Erik: a U-shaped tab (round free end); the wall stays where a square end's corner would be cut
                     ("wall beside the tab's round end", "inside",
                      [env["PinX"] + env["TabW"] / 2 - 0.2, env["TabFreeY"] - env["SlotW"] / 2, env["BackWall"] / 2]),
