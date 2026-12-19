@@ -336,6 +336,13 @@ rect("StopLX0", "StopY0", "StopLX1", "StopY0 + StopLL")
 rect("StopRX0", "StopY0", "CaseW - Wall", "StopY0 + StopRL")
 c("sketch.finish")
 c("solid.extrude", distance="StopTopZ - BackWall", operation="join", targets=[SHELL], name="StopPostsJoin")
+# The side wall's thicker part (above ChinBoxTop) comes down to the right post's face, up to the rim, so the
+# post does not stick out past it as a low ledge (Erik). Clear of the panel, which ends inside the wall.
+if v["ChinBoxTop"] > v["StopY0"]:
+    c("sketch.create", plane="XY", offset="BackWall", name="SideWallToPost")
+    rect("CaseW - Wall - SideExtra", "StopY0", "CaseW - Wall", "ChinBoxTop")
+    c("sketch.finish")
+    c("solid.extrude", distance="BondZ - BackWall", operation="join", targets=[SHELL], name="SideWallToPostJoin")
 # Bottom stops (Erik): the board's USB-C end rests on them, one each side of the USB-C notch (the notch cut
 # trims them), so the board sits snug between them and the posts.
 c("sketch.create", plane="XY", offset="BackWall", name="BottomStops")

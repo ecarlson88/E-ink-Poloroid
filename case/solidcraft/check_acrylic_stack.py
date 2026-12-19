@@ -308,6 +308,11 @@ if "supermini" in script.name:
             good = web >= 0.5 - 1e-6
             ok &= good
             print(f"{'ok  ' if good else 'FAIL'} right stop post {web:.2f} from the lower-right disc pocket (want 0.50 or more)")
+            # Erik (2026-12-19): the right post ran 0.2 past the side wall's step (ChinBoxTop) as a low ledge; the
+            # wall now comes down to the post's face, up to the rim.
+            wx = env["CaseW"] - env["Wall"] - env["SideExtra"] / 2
+            rib_pts += [("side wall down to the right post's face, near the rim", "inside", [wx, env["StopY0"] + 0.1, env["BondZ"] - 0.1]),
+                        ("past the right post's face (open)", "outside", [wx, env["StopY0"] - 0.05, env["BondZ"] - 0.1])]
             zs = env["StopTopZ"]
             lx, rx2 = (env["StopLX0"] + env["StopLX1"]) / 2, (env["StopRX0"] + env["XiaoX"] + env["XiaoH"]) / 2
             rib_pts += [("chip pad, 0.05 below its top", "inside", [env["PadX"], env["PadY"], env["PadTopZ"] - 0.05]),

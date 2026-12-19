@@ -2075,6 +2075,53 @@
   "params": {
    "plane": "XY",
    "offset": "BackWall",
+   "name": "SideWallToPost"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "CaseW - Wall - SideExtra",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "ChinBoxTop"
+    ],
+    [
+     "CaseW - Wall - SideExtra",
+     "ChinBoxTop"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "BondZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "SideWallToPostJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
    "name": "BottomStops"
   }
  },
