@@ -34,11 +34,17 @@ TX, RX, 1 … 7 upward; the column against the side wall reads 5V, GND, 3V3, 13 
 | MPU SDA | **9** | |
 | MPU INT | **10** | (if the MPU lies the other way round, swap SCL and INT in `settings.h` instead of crossing the wires) |
 | Free | TX, RX (a serial port for debugging), 11, 12, 13 | |
-| 3V3 / GND | **3V3** / **GND** | wall-side column, near the USB-C |
+| MPU VCC / GND | battery + / − leads, at the battery (not the board) | the MPU board has its own 3.3 V regulator (Erik's beep test, 2026-12-19), so it runs from the battery; no wire passes the flap |
+| 3V3 / GND | **3V3** / **GND** | wall-side column, near the USB-C (unused in the case) |
 | Battery + / − | **B+ / B−** pads | on the underside, by the USB-C (below the panel) |
 
 Erik's board (GY-521 style) has one row: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT. XDA, XCL and AD0 stay
 unconnected (AD0 open gives address 0x68).
+
+Its VCC feeds a 5-pin regulator (the chip beside VCC; Erik, 2026-12-19, meter unpowered: GND beeps to its
+left middle leg, VCC to its two other left legs, nothing to its right legs), so VCC takes the battery's 3.0
+to 4.2 V. B− beeps to the Super Mini's GND, so the battery's − lead is the common ground. The board's power
+LED (the small pale part below AD0, if it lights) is on all the time: remove it for sleep current.
 
 Before soldering the battery:
 
