@@ -227,8 +227,8 @@
   "command": "parameters.add",
   "params": {
    "name": "ChinWall",
-   "expression": "1 mm",
-   "comment": "bottom wall; the chin strip carries the sheet there"
+   "expression": "1.5 mm",
+   "comment": "bottom wall; the chin strip carries the sheet there (Erik: 1.0 printed poorly by the USB-C; 1.5, the USB-C recessed 0.3)"
   }
  },
  {
@@ -356,8 +356,8 @@
   "command": "parameters.add",
   "params": {
    "name": "PanelY",
-   "expression": "max(7.3 mm + Clear, max(UsbOver, ChinWall + Clear) - UsbOver + UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra",
-   "comment": "panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); higher only if the USB-C needs it"
+   "expression": "max(7.3 mm + Clear, ChinWall + Fold + Clear) + ChinExtra",
+   "comment": "panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); the Super Mini's USB-C lies behind the board, clear of the panel, so it no longer sets this"
   }
  },
  {

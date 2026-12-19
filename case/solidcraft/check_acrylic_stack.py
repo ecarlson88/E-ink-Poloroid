@@ -115,6 +115,11 @@ if "supermini" in script.name:
         print(f"{'ok  ' if good else 'FAIL'} USB-C notch {env.get('UsbClear', env['Clear']):.2f} each side of the receptacle (want 0.20)")
         usb_pts = [("bottom wall 0.25 beside the USB-C", "inside", [env["UsbCX"] - env["UsbW"] / 2 - 0.25, env["ChinWall"] / 2, 3.0]),
                     ("USB-C notch 0.15 beside the receptacle", "outside", [env["UsbCX"] + env["UsbW"] / 2 + 0.15, env["ChinWall"] / 2, 3.0])]
+        # Erik (2026-12-19): the 1.0 bottom wall printed poorly by the USB-C; 1.5, the USB-C recessed to suit.
+        step_wall = env["ChinWall"] - env["StripStep"]
+        good = env["ChinWall"] >= 1.5 - 1e-6 and step_wall >= 1.0 - 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} bottom wall {env['ChinWall']:.2f}, {step_wall:.2f} at the chin strip's step (want 1.50 and 1.00 or more)")
         good = env["XiaoY"] >= env["ChinWall"] + env["Clear"] - 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} board end {env['XiaoY']:.2f} from the bottom edge, clear of the {env['ChinWall']:g} wall")
@@ -268,7 +273,7 @@ if "supermini" in script.name:
             good = abs(bot - env["XiaoY"]) < 1e-6 and 0.05 - 1e-6 <= play <= 0.1 + 1e-6
             ok &= good
             print(f"{'ok  ' if good else 'FAIL'} board's travel along its length: {play:.2f} (want 0.05 to 0.10), "
-                  f"bottom stops at {bot:.2f} (want {env['XiaoY']:.2f}: the USB-C face flush when pushed down)")
+                  f"bottom stops at {bot:.2f} (want {env['XiaoY']:.2f}: the board's end, so the USB-C face stays where it is drawn)")
             if "BotStopY1" in env:
                 notch0, notch1 = env["UsbCX"] - env["UsbW"] / 2 - env["UsbClear"], env["UsbCX"] + env["UsbW"] / 2 + env["UsbClear"]
                 ym = (env["ChinWall"] + env["BotStopY1"]) / 2

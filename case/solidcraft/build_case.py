@@ -61,7 +61,7 @@ PARAMS = [
     ('TapeT', '0.15 mm', "tape between the mask and the tray's rim and chin strip (Erik: 3M 9448A, 0.15)"),
     ('XiaoGap', '0.65 mm', "panel back to the board's underside: 0.45 joints + 0.2 clearance (the mask took 0.1)"),
     ('Fold', '2.5 mm', 'room under the panel for the cable fold (Erik: 2 was snug)'),
-    ('ChinWall', '1 mm', 'bottom wall; the chin strip carries the sheet there'),
+    ('ChinWall', '1.5 mm', 'bottom wall; the chin strip carries the sheet there (Erik: 1.0 printed poorly by the USB-C; 1.5, the USB-C recessed 0.3)'),
     ('RimW', '1.2 mm', 'side and top rim the sheet rests on (through the mask and tape)'),
     ('SheetGap', '0.15 mm', 'fit gap round the sheet in its pocket, per side'),
     ('SheetLip', '0.8 mm', 'lip round the sheet, flush with its face (Erik); keep SheetLip + SheetGap below ChinWall, or the bottom lip runs past the bottom wall'),
@@ -78,7 +78,7 @@ PARAMS = [
     ('RimR', '0.3 mm', "fillet on the lip's top outer edge"),
     # Derived
     ('CaseW', 'PanelW + 2 * (Clear + SideExtra + Wall)', 'overall width (no frame: the mask covers the panel border)'),
-    ('PanelY', 'max(7.3 mm + Clear, max(UsbOver, ChinWall + Clear) - UsbOver + UsbLen + Clear, ChinWall + Fold + Clear) + ChinExtra', 'panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); higher only if the USB-C needs it'),
+    ('PanelY', 'max(7.3 mm + Clear, ChinWall + Fold + Clear) + ChinExtra', "panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); the Super Mini's USB-C lies behind the board, clear of the panel, so it no longer sets this"),
     ('CaseH', 'PanelY + PanelH + Clear + Wall', 'overall height'),
     ('InnerD', 'max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), MaskT + PanelT + XiaoGap + XiaoT - BackWall, 7.15 mm - SheetT - BackWall)', 'inside depth: panel + battery, panel + board, the USB-C ending flush with the back face, and never under 7.15 overall'),
     ('ShellH', 'BackWall + InnerD', 'back shell height; the front frame sits on it'),
