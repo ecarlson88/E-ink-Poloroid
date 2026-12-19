@@ -924,8 +924,8 @@
   "command": "parameters.add",
   "params": {
    "name": "SlotW",
-   "expression": "0.6 mm",
-   "comment": "slot round the reset tab (prints with a 0.4 nozzle)"
+   "expression": "0.4 mm",
+   "comment": "slot round the reset tab (Erik 2026-12-19: 0.4; a 0.2 nozzle if a 0.4 one fuses it)"
   }
  },
  {
@@ -940,8 +940,8 @@
   "command": "parameters.add",
   "params": {
    "name": "TabFreeY",
-   "expression": "XiaoY - UsbOver + UsbLen + Clear + SlotW + 0.6 mm",
-   "comment": "tab's free end: a 0.6 wall above the USB-C notch, under the slot round the tip (Erik 2026-12-19: no cut into the notch)"
+   "expression": "XiaoY - UsbOver + UsbLen + Clear + 1.2 mm",
+   "comment": "tab's free end, 1.2 above the USB-C notch: a SlotW slot and the wall under it (0.8 with the 0.4 slot; Erik 2026-12-19: no cut into the notch)"
   }
  },
  {

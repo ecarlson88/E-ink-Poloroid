@@ -94,10 +94,10 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   photo), and two parts 8 to 10 from the board's USB-C end (Erik measured), behind the panel
   (`UnderT`, `UnderA*`, `UnderB*`, in `FitMcu`): 0.15 to the model's 1.0 panel (0.25 to the real 0.9).
   Solder joints on the underside behind the panel must stay as low: flush-cut.
-- **Reset flap (Erik), in place of a pinhole:** a U slot (`SlotW` 0.6) through the back wall frees a tab
+- **Reset flap (Erik), in place of a pinhole:** a U slot (`SlotW` 0.4; Erik 2026-12-19: a 0.2 nozzle if a 0.4 one fuses it) through the back wall frees a tab
   (`TabW` 4 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button; the slots end square at the hinge
   (Erik, 2026-12-18: the round reliefs were too fine a detail to print). Its free end is a half circle 1.2 above the
-  top of the USB-C notch (7.9 up), leaving a 0.6 wall between the notch and the slot round the tip (Erik, 2026-12-19:
+  top of the USB-C notch (7.9 up), leaving a 0.8 wall between the notch and the slot round the tip (Erik, 2026-12-19:
   no cut into the notch). The tip sits 0.5 below the button's centre, so the 0.1 nub (`NubH`, `NubW` 1.2 square, centred
   `NubY` 0.3 above the button) presses the upper 1.1 of the 1.6 plunger; it stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
   the fridge. Press the tab (magnet off the fridge): about 2-3 N to flex it, plus the button's own. PLA

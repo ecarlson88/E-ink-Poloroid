@@ -195,9 +195,9 @@ if "supermini" in script.name:
     if all(n in env for n in need):
         notch_top = env["XiaoY"] - env["UsbOver"] + env["UsbLen"] + env["Clear"]
         web = env["TabFreeY"] - env["SlotW"] - notch_top
-        good = web >= 0.6 - 1e-6   # Erik (2026-12-19): a 0.6 wall between the notch and the slot, no cut into the notch
+        good = web >= 0.8 - 1e-6   # Erik (2026-12-19): no cut into the notch; 0.6 wall, then 0.8 with the 0.4 slot
         ok &= good
-        print(f"{'ok  ' if good else 'FAIL'} wall {web:.2f} between the USB-C notch (top {notch_top:.2f}) and the slot under the tab's free end (want 0.60 or more)")
+        print(f"{'ok  ' if good else 'FAIL'} wall {web:.2f} between the USB-C notch (top {notch_top:.2f}) and the slot under the tab's free end (want 0.80 or more)")
         hinge = env["TabFreeY"] + env["TabL"] - env["PinY"]
         good = hinge >= 7.5 - 1e-6
         ok &= good

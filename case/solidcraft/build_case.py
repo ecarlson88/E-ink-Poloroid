@@ -156,9 +156,9 @@ PARAMS = [
     ('BtnBackZ', 'McuFront - McuPcbT - BtnT', 'z of the button tops (toward the back)'),
     ('BtnRecess', 'max(BackWall + 0.2 mm - BtnBackZ, 0 mm)', 'recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)'),
     # Reset flap (Erik): a U-shaped tab cut free in the back wall, hinged at the top, a nub over the reset button
-    ('SlotW', '0.6 mm', 'slot round the reset tab (prints with a 0.4 nozzle)'),
+    ('SlotW', '0.4 mm', 'slot round the reset tab (Erik 2026-12-19: 0.4; a 0.2 nozzle if a 0.4 one fuses it)'),
     ('TabW', '4 mm', 'reset tab width (Erik 2026-12-19: slimmer; the plunger is 1.6)'),
-    ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear + SlotW + 0.6 mm', "tab's free end: a 0.6 wall above the USB-C notch, under the slot round the tip (Erik 2026-12-19: no cut into the notch)"),
+    ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear + 1.2 mm', "tab's free end, 1.2 above the USB-C notch: a SlotW slot and the wall under it (0.8 with the 0.4 slot; Erik 2026-12-19: no cut into the notch)"),
     ('TabHinge', '8.5 mm', 'hinge distance above the button (sets the press: about 2-3 N to flex the tab to it)'),
     ('TabL', 'PinY + TabHinge - TabFreeY', 'reset tab length, free end to hinge'),
     ('NubW', '1.2 mm', "nub on the tab's inside, over the reset button (square)"),
