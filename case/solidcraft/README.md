@@ -102,6 +102,12 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   `NubY` 0.3 above the button) presses the upper 1.1 of the 1.6 plunger; it stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
   the fridge. Press the tab (magnet off the fridge): about 2-3 N to flex it, plus the button's own. PLA
   flexes enough for the few presses it gets; PETG lasts longer.
+- **USB-C notch skin (Erik, 2026-12-20):** the corner piece between the notch and the side wall peeled up
+  while printing (cold garage), so a 0.1 skin (`UsbSkinT`, body `UsbSkin`) fills the notch's footprint on the
+  bed, wall to wall and up to the notch's top, tying that piece to the rest. It is in the tray STL; cut it away
+  with a knife before the board goes in. The fit checks see the case as assembled (the skin's overlap with the
+  USB-C is the one interference allowed). If the slicer's first layer is thicker than 0.1 the skin may vanish
+  from the slice: check the preview, or set `UsbSkinT` to the first layer's height.
 - **Wire grooves (Erik):** the wires reach the pins from the parts side (about 2.2 of room to the back
   wall), so the back wall is thinned along both pin rows, as deep as the adapter's pocket (`GrooveD` =
   `AdPocket`, 0.45; 0.55 of wall left): along the adapter-side row from below pin 1 to the board's top,
@@ -136,7 +142,7 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
 
 ## Checks
 
-`check_acrylic_stack.py` (89 checks, all pass): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
+`check_acrylic_stack.py` (91 checks, all pass): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
 adapter pocket's skin, the inductor below the panel and behind the paint, the cable fold room, the
 USB-C inside the back face and 0 to 0.5 inside the bottom edge, the bottom wall, the MPU strip, the panel at 9.1, the
 underside parts' room, the back wall behind the buttons, tape, rib tops, the flap (free end into the

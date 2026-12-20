@@ -50,6 +50,7 @@ PARAMS = [
     ('UsbW', '8.8 mm', 'Super Mini USB-C shell width (Erik measured)'),
     ('UsbLen', '7.3 mm', 'Super Mini USB-C shell length, face to back end (Erik measured)'),
     ('UsbClear', '0.2 mm', 'USB-C notch: gap each side of the receptacle (Erik: 0.1 narrower than Clear)'),
+    ('UsbSkinT', '0.1 mm', 'skin filling the USB-C notch on the bed, cut away after printing (Erik 2026-12-20: the corner piece beside the notch peeled up)'),
     ('BtnFromEnd', '7.8 mm', "button centre from the board's USB-C end (Erik measured)"),
     ('BtnFromSide', '4.5 mm', 'button centre from a long edge (Erik measured)'),
     ('MagD', '8 mm', 'magnet disc diameter'),
@@ -365,6 +366,13 @@ c("sketch.create", plane="XY", name="UsbNotch")
 rect("UsbCX - UsbW / 2 - UsbClear", "-1 mm", "UsbCX + UsbW / 2 + UsbClear", "XiaoY - UsbOver + UsbLen + Clear")
 c("sketch.finish")
 c("solid.extrude", distance="ShellH + SheetT", operation="cut", targets=[SHELL], name="UsbNotchCut")
+
+# A skin over the notch's footprint on the bed (Erik, 2026-12-20): it ties the corner piece between the
+# notch and the side wall to the rest while printing, so it does not peel up; cut it away with a knife
+# before the board goes in. Its own body, so the fit checks still see the case as assembled; the tray STL
+# carries it.
+c("solid.box", length="UsbW + 2 * UsbClear", width="XiaoY - UsbOver + UsbLen + Clear", height="UsbSkinT",
+  corner=["UsbCX - UsbW / 2 - UsbClear", "0 mm", "0 mm"], operation="new", name="UsbSkinBox", body_name="UsbSkin")
 
 # Front sheet: modelled for fit checks and the STEP; it is cut by hand, not printed.
 c("sketch.create", plane="XY", offset="ShellH", name="SheetOutline")
