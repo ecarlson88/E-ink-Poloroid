@@ -119,7 +119,9 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   board's top end and down its adapter-side row. Across the adapter's face they would meet the inductor,
   the ribbon connector and the ribbon's fold; below it is the chin wall. The MPU's SCL, SDA and INT reach the
   wall-side row's top end across the board's parts side; its VCC and GND go to the battery's leads at the top
-  (it has its own regulator), so no wire runs down past the flap.
+  (it has its own regulator). The adapter's GND also goes to the battery's − lead; its 3V3 runs with the six along
+  the channel and then down the wall-side row from pin 8 to the 3V3 pin, beside the flap's slot (Erik, 2026-12-20),
+  the one wire past the flap.
 - **Chip pad and stop posts (Erik, 2026-12-18):** the first print let the board drop onto its buttons
   (nothing held it at its drawn height), so the USB-C stood about 0.4 proud of the back and the reset
   button sat on the flap's nub. Now the board's ESP chip rests on a 4.2 mm round pad (`PadD`) on the
