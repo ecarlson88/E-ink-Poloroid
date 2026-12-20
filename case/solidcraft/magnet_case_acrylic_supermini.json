@@ -146,6 +146,14 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "UsbSkinT",
+   "expression": "0.1 mm",
+   "comment": "skin filling the USB-C notch on the bed, cut away after printing (Erik 2026-12-20: the corner piece beside the notch peeled up)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "BtnFromEnd",
    "expression": "7.8 mm",
    "comment": "button centre from the board's USB-C end (Erik measured)"
@@ -2216,6 +2224,22 @@
     "Tray"
    ],
    "name": "UsbNotchCut"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW + 2 * UsbClear",
+   "width": "XiaoY - UsbOver + UsbLen + Clear",
+   "height": "UsbSkinT",
+   "corner": [
+    "UsbCX - UsbW / 2 - UsbClear",
+    "0 mm",
+    "0 mm"
+   ],
+   "operation": "new",
+   "name": "UsbSkinBox",
+   "body_name": "UsbSkin"
   }
  },
  {

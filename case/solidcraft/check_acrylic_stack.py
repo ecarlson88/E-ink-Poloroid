@@ -117,6 +117,18 @@ if "supermini" in script.name:
         print(f"{'ok  ' if good else 'FAIL'} USB-C notch {env.get('UsbClear', env['Clear']):.2f} each side of the receptacle (want 0.20)")
         usb_pts = [("bottom wall 0.25 beside the USB-C", "inside", [env["UsbCX"] - env["UsbW"] / 2 - 0.25, env["ChinWall"] / 2, 3.0]),
                     ("USB-C notch 0.15 beside the receptacle", "outside", [env["UsbCX"] + env["UsbW"] / 2 + 0.15, env["ChinWall"] / 2, 3.0])]
+        # Erik (2026-12-20): the corner piece between the USB-C notch and the side wall peels up while printing
+        # (cold garage); a 0.1 skin fills the notch on the bed, tying it to the rest, and is cut away after.
+        skin = bodies.get("UsbSkin")
+        nx0 = env["UsbCX"] - env["UsbW"] / 2 - env.get("UsbClear", env["Clear"])
+        nx1 = env["UsbCX"] + env["UsbW"] / 2 + env.get("UsbClear", env["Clear"])
+        ntop = env["XiaoY"] - env["UsbOver"] + env["UsbLen"] + env["Clear"]
+        good = bool(skin) and abs(skin["min"][2]) < 1e-6 and abs(skin["max"][2] - 0.1) < 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} USB-C notch skin on the bed: " + (f"z {skin['min'][2]:.2f} to {skin['max'][2]:.2f} (want 0 to 0.10)" if skin else "no UsbSkin body"))
+        good = bool(skin) and abs(skin["min"][0] - nx0) < 1e-6 and abs(skin["max"][0] - nx1) < 1e-6 and abs(skin["min"][1]) < 1e-6 and abs(skin["max"][1] - ntop) < 1e-6
+        ok &= good
+        print(f"{'ok  ' if good else 'FAIL'} skin fills the notch wall to wall: " + (f"x {skin['min'][0]:.2f} to {skin['max'][0]:.2f}, y {skin['min'][1]:.2f} to {skin['max'][1]:.2f} (want x {nx0:.2f} to {nx1:.2f}, y 0 to {ntop:.2f})" if skin else "no UsbSkin body"))
         # Erik (2026-12-19): the 1.0 bottom wall printed poorly by the USB-C; 1.5, the USB-C recessed to suit.
         good = env["ChinWall"] >= 1.5 - 1e-6
         ok &= good
@@ -357,6 +369,8 @@ if rib_pts:
         ok = False
         print(f"FAIL rib probe returned {res[-2]}")
 hits = inter.get("interferences", [])
+# The USB-C notch's skin is printed and cut away before the board goes in: its overlap with the USB-C is expected.
+hits = [h for h in hits if {h.get("a"), h.get("b")} != {"UsbSkin", "FitMcu"}]
 good = not hits and not inter.get("unchecked")
 ok &= good
 print(f"{'ok  ' if good else 'FAIL'} interference: {len(hits)} overlaps" + "".join(f"\n     {h.get('a')} / {h.get('b')}: {h.get('volume_mm3', h.get('volume', 0)):.3f} mm3" for h in hits))
