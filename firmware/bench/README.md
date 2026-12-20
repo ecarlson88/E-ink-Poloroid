@@ -39,7 +39,8 @@ TX, RX, 1 … 7 upward; the column against the side wall reads 5V, GND, 3V3, 13 
 | Battery + / − | **B+ / B−** pads | on the underside, by the USB-C (below the panel) |
 
 Erik's board (GY-521 style) has one row: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT. XDA, XCL and AD0 stay
-unconnected (AD0 open gives address 0x68).
+unconnected (AD0 open gives address 0x68: the board pulls it to GND through about 10 kΩ, Erik measured 9.8 kΩ;
+never tie AD0 to VCC here, which is the battery's voltage, not 3.3 V).
 
 Its VCC feeds a 5-pin regulator (the chip beside VCC; Erik, 2026-12-19, meter unpowered: GND beeps to its
 left middle leg, VCC to its two other left legs, nothing to its right legs), so VCC takes the battery's 3.0
