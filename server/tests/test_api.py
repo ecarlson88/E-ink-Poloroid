@@ -344,7 +344,7 @@ def test_photo_images(logged_in):
     img = Image.open(io.BytesIO(r.content)).convert("RGB")
     assert img.size == (480, 640)
     import imaging
-    assert {c for _, c in img.getcolors(10)} <= set(imaging.PALETTE.values())
+    assert {c for _, c in img.getcolors(10)} <= set(imaging.INKS.values())
 
 
 def test_photo_images_require_login_and_photo(client, logged_in):

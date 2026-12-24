@@ -15,6 +15,8 @@ ESP32-S3FH4R2 (4 MB flash, 2 MB quad PSRAM; read the marking on the chip). Its c
 **4MB (32Mb)**; Partition Scheme **Minimal SPIFFS (1.9MB APP with OTA/128KB SPIFFS)** (the magnet
 sketch is 1.43 MB, too big for the default 1.2 MB slot); USB CDC On Boot **Enabled** (else the
 Serial Monitor stays silent). If it will not upload, hold BOOT while plugging in USB.
+After a BOOT start the board can stay in the bootloader once flashed (no serial output): press reset, or
+run `esptool --port COMx --after watchdog-reset read-mac`.
 
 The pin map (`settings.h`; the XIAO's is kept behind a board check) is laid out so no wires cross at the
 board (Erik, 2026-12-16). Every wire goes to an edge pin, by the GPIO number printed
@@ -59,10 +61,11 @@ Before soldering the battery:
 
 Unknowns to measure (rows in `RESULTS.md`):
 
-- **Sleep current.** The seller says about 43 µA. The board's WS2812 RGB LED sits on 3V3 all the
-  time and such LEDs typically draw a few hundred µA to 1 mA even when dark; if the sleep current
-  is high, removing that LED is the first thing to try. The red LED is driven by GPIO48 (through
-  1 kΩ), so it is off while the chip sleeps.
+- **Sleep current.** The seller says about 43 µA. The board has three LEDs (Erik, 2026-12-23): an
+  addressable RGB one on GPIO48 (a sleep drain even when dark; broken off on the built magnet, and
+  the firmware does not use it), a blue one that lights while charging, and a red power LED that
+  seems to be lit all the time (to confirm: on battery only, a minute after a photo is drawn). If it
+  is, remove it or its resistor: each 1 mA costs about 24 mAh a day.
 - **Lowest battery voltage that still runs Wi-Fi.** The schematic does not show how B+ reaches
   the 3.3 V regulator (the seller says B+ takes 3.3 to 6 V) or which regulator it is. Run the
   magnet from a bench supply on B+ and lower it until a Wi-Fi join browns out; if that is near
@@ -84,7 +87,7 @@ for good (reset or power-cycle to run it again). Flash it over USB first.
    by then), **remove the jumper**: the meter now carries the current. Do not switch ranges with the
    board running: most meters open the circuit for a moment and the board reboots.
 5. Read the value after it settles (a few seconds). Under ~100 µA: fine. Around 0.5 mA or more: the
-   WS2812 (the white "48" part by pin 10) is the likely cause; it can be removed.
+   WS2812 (the white "48" part by pin 10) or the red power LED is the likely cause; both can be removed.
 
 Record it in `RESULTS.md` (Super Mini: deep-sleep current). The board's LDO, the charger chip and the
 LED all count; this is what the battery really sees.
