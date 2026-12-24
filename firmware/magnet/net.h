@@ -6,7 +6,7 @@
 #include <stdint.h>
 
 /* Join a network as a station. True once connected, false after timeout_ms. */
-bool wifi_join(const char *ssid, const char *pass, uint32_t timeout_ms);
+bool wifi_join(const char *ssid, const char *pass, uint32_t timeout_ms, bool retry = false);
 
 /* GET /api/device/next?bat_mv=... over HTTPS with this magnet's key. Fills buf (cap bytes)
  * and sets *out_len and *http_status (negative: no HTTP answer). True only for a full frame

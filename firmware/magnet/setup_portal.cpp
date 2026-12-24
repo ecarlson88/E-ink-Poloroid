@@ -120,6 +120,7 @@ static void handle_save(void)
 
     Serial.printf("[setup] joining %s\n", ssid.c_str());
     WiFi.begin(ssid.c_str(), pass.c_str());
+    WiFi.setTxPower(WIFI_TX_POWER);
     uint32_t start = millis();
     while (WiFi.status() != WL_CONNECTED && millis() - start < WIFI_TIMEOUT_MS) delay(100);
     if (WiFi.status() != WL_CONNECTED) {
@@ -161,6 +162,7 @@ bool setup_portal_run(uint32_t timeout_s)
     int channel = scan_networks();
     WiFi.mode(WIFI_AP_STA);
     WiFi.softAP(AP_NAME, NULL, channel);
+    WiFi.setTxPower(WIFI_TX_POWER);          /* full power fails on the Super Mini: settings.h */
     delay(200);
     DNSServer dns;
     dns.start(53, "*", WiFi.softAPIP());

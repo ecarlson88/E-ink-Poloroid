@@ -112,6 +112,15 @@
 #ifndef WIFI_TIMEOUT_MS
 #define WIFI_TIMEOUT_MS 20000u
 #endif
+/* Radio power (wifi_power_t). At the default full power the built Super Mini never joined
+ * (0 of 8 fresh boots); at 8.5 dBm it always did (8 of 8, 2026-12-24, battery about 3.4 V). The retry uses more
+ * power, for a home where the router hears the magnet poorly. */
+#ifndef WIFI_TX_POWER
+#define WIFI_TX_POWER WIFI_POWER_8_5dBm
+#endif
+#ifndef WIFI_TX_POWER_RETRY
+#define WIFI_TX_POWER_RETRY WIFI_POWER_15dBm
+#endif
 #ifndef WIFI_TRIES
 #define WIFI_TRIES 2
 #endif

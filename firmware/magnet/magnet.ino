@@ -68,7 +68,7 @@ static fetch_result fetch_and_draw(int bat_mv)
     String ssid, pass;
     net_wifi_creds(ssid, pass);
     bool joined = false;
-    for (int i = 0; i < WIFI_TRIES && !joined; i++) joined = wifi_join(ssid.c_str(), pass.c_str(), WIFI_TIMEOUT_MS);
+    for (int i = 0; i < WIFI_TRIES && !joined; i++) joined = wifi_join(ssid.c_str(), pass.c_str(), WIFI_TIMEOUT_MS, i > 0);
     if (!joined) {
         Serial.printf("[magnet] could not join %s; keeping old image\n", ssid.c_str());
         return FETCH_FAILED;

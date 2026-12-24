@@ -10,18 +10,32 @@
 #include "logic.h"
 #include "net.h"
 #include "secrets.h"
+#include "settings.h"
 
 static const uint32_t HTTP_TIMEOUT_MS = 15000;
 static const uint32_t STALL_TIMEOUT_MS = 10000;   /* no bytes for this long: give up */
 
-bool wifi_join(const char *ssid, const char *pass, uint32_t timeout_ms)
+static volatile int s_drop_reason = 0;      /* wifi_err_reason_t of the last drop */
+
+static void on_wifi_drop(WiFiEvent_t, WiFiEventInfo_t info)
+{
+    s_drop_reason = info.wifi_sta_disconnected.reason;
+}
+
+bool wifi_join(const char *ssid, const char *pass, uint32_t timeout_ms, bool retry)
 {
     if (ssid == NULL || ssid[0] == '\0') return false;
+    static bool watching = false;
+    if (!watching) WiFi.onEvent(on_wifi_drop, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+    watching = true;
+    s_drop_reason = 0;
     WiFi.mode(WIFI_STA);
     WiFi.begin(ssid, pass);
+    WiFi.setTxPower(retry ? WIFI_TX_POWER_RETRY : WIFI_TX_POWER);   /* needs the radio started */
     uint32_t start = millis();
     while (WiFi.status() != WL_CONNECTED) {
         if (millis() - start > timeout_ms) {
+            Serial.printf("[net] no join in %lu ms, last drop reason %d\n", (unsigned long)timeout_ms, s_drop_reason);
             WiFi.disconnect(true);
             return false;
         }
