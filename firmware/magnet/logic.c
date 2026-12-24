@@ -1,5 +1,7 @@
 #include "logic.h"
 
+#include <string.h>
+
 bool frame_ok(int http_status, size_t len)
 {
     return http_status == 200 && len == FRAME_BYTES;
@@ -147,4 +149,51 @@ uint8_t wake_pins(bool has_button, bool button_low, bool has_mpu)
     if (has_button && !button_low) pins |= WAKE_PIN_D5;
     if (has_mpu) pins |= WAKE_PIN_D9;
     return pins;
+}
+
+#define STORE_MAGIC 0x31544F50u             /* "POT1" */
+
+uint32_t crc32_of(const uint8_t *data, size_t len)
+{
+    uint32_t crc = 0xFFFFFFFFu;
+    while (len--) {
+        crc ^= *data++;
+        for (int i = 0; i < 8; i++) crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u)));
+    }
+    return ~crc;
+}
+
+int32_t photo_id_of_tag(const char *tag)
+{
+    int64_t id = 0;
+    const char *p = tag;
+    for (; *p >= '0' && *p <= '9'; p++) {
+        id = id * 10 + (*p - '0');
+        if (id > INT32_MAX) return -1;
+    }
+    return p != tag && *p == '-' ? (int32_t)id : -1;
+}
+
+bool store_header_make(store_header_t *h, const char *tag, const uint8_t *frame)
+{
+    size_t n = strlen(tag);
+    if (n >= sizeof h->tag || photo_id_of_tag(tag) < 0) return false;
+    memset(h, 0, sizeof *h);
+    h->magic = STORE_MAGIC;
+    h->len = FRAME_BYTES;
+    h->frame_crc = crc32_of(frame, FRAME_BYTES);
+    memcpy(h->tag, tag, n);
+    h->header_crc = crc32_of((const uint8_t *)h, offsetof(store_header_t, header_crc));
+    return true;
+}
+
+bool store_header_ok(const store_header_t *h)
+{
+    return h->magic == STORE_MAGIC && h->len == FRAME_BYTES
+        && h->header_crc == crc32_of((const uint8_t *)h, offsetof(store_header_t, header_crc));
+}
+
+bool store_frame_ok(const store_header_t *h, const uint8_t *frame)
+{
+    return h->frame_crc == crc32_of(frame, FRAME_BYTES);
 }

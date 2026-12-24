@@ -344,7 +344,7 @@ def test_photo_images(logged_in):
     img = Image.open(io.BytesIO(r.content)).convert("RGB")
     assert img.size == (480, 640)
     import imaging
-    assert {c for _, c in img.getcolors(10)} <= set(imaging.PALETTE.values())
+    assert {c for _, c in img.getcolors(10)} <= set(imaging.INKS.values())
 
 
 def test_photo_images_require_login_and_photo(client, logged_in):
@@ -575,3 +575,133 @@ def test_upgrade_keeps_existing_photos_on_the_first_magnet(tmp_path, monkeypatch
         (m,) = c.get("/api/devices").json()
         assert sorted(m["photo_ids"]) == ids
         assert _next(c).status_code == 200
+
+
+# --- The photo stored on the magnet (docs/superpowers/specs/2026-12-24-stored-next-photo-design.md)
+
+def _dev(c, what, **params):
+    return c.get(f"/api/device/{what}", headers={"Authorization": f"Bearer {TOKEN}"}, params=params)
+
+
+def _same(r):
+    """The answer to have=: keep the photo you hold, nothing to download."""
+    return r.status_code == 200 and r.content == b"" and r.headers.get("X-Photo-Same") == "1"
+
+
+def _pid(r):
+    assert r.status_code == 200
+    return int(r.headers["X-Photo-Tag"].split("-")[0])
+
+
+def _three(c):
+    return [_upload(c, color).json()["id"] for color in ((255, 0, 0), (0, 255, 0), (0, 0, 255))]
+
+
+def test_upcoming_requires_token_and_204_when_empty(client):
+    assert client.get("/api/device/upcoming").status_code == 401
+    assert _dev(client, "upcoming").status_code == 204
+
+
+def test_upcoming_does_not_use_up_the_photo(logged_in):
+    _three(logged_in)
+    a = _dev(logged_in, "upcoming")
+    assert a.status_code == 200 and len(a.content) == FRAME_BYTES
+    assert _pid(_dev(logged_in, "upcoming")) == _pid(a) == _pid(_dev(logged_in, "next"))
+
+
+def test_show_next_goes_before_the_stored_photo(logged_in):
+    ids = _three(logged_in)
+    stored = _dev(logged_in, "upcoming")
+    pick = next(i for i in ids if i != _pid(stored))
+    logged_in.post(f"/api/devices/{M1}/photos/{pick}/next")
+    have = stored.headers["X-Photo-Tag"]
+    assert _pid(_dev(logged_in, "next", have=have)) == pick      # the daily wake shows the pick
+    r = _dev(logged_in, "upcoming", have=have)                   # the stored photo is still next
+    assert _same(r) and _pid(r) == _pid(stored)
+
+
+def test_shake_shows_stored_photo_then_the_pick_is_stored(logged_in):
+    ids = _three(logged_in)
+    stored = _pid(_dev(logged_in, "upcoming"))
+    pick = next(i for i in ids if i != stored)
+    logged_in.post(f"/api/devices/{M1}/photos/{pick}/next")
+    assert _pid(_dev(logged_in, "upcoming", shown=stored, seq=7)) == pick
+    m = _magnet(logged_in)
+    assert (m["current_id"], m["next_id"], m["stored_id"]) == (stored, pick, pick)
+
+
+def test_every_photo_still_shows_once_a_round(logged_in):
+    ids = _three(logged_in)
+    seen, held = [], _pid(_dev(logged_in, "upcoming"))
+    for seq in range(1, 4):
+        seen.append(held)
+        held = _pid(_dev(logged_in, "upcoming", shown=held, seq=seq))
+        assert held != seen[-1]
+    assert sorted(seen) == sorted(ids)
+
+
+def test_repeated_shown_report_counts_once(logged_in):
+    ids = _three(logged_in)
+    a = _pid(_dev(logged_in, "upcoming"))
+    _dev(logged_in, "upcoming", shown=a, seq=5)
+    logged_in.post(f"/api/devices/{M1}/photos/{a}/next")          # show it again, please
+    assert _pid(_dev(logged_in, "upcoming", shown=a, seq=5)) == a  # the resend does not use that up
+    assert _pid(_dev(logged_in, "upcoming", shown=a, seq=6)) != a
+
+
+def test_next_takes_a_shown_report_and_have(logged_in):
+    _three(logged_in)
+    a = _pid(_dev(logged_in, "upcoming"))
+    b = _dev(logged_in, "next", shown=a, seq=1)
+    assert _pid(b) != a
+    c = _dev(logged_in, "upcoming")
+    r = _dev(logged_in, "next", have=c.headers["X-Photo-Tag"])
+    assert _same(r) and _pid(r) == _pid(c)
+    m = _magnet(logged_in)
+    assert m["current_id"] == _pid(c) and m["stored_id"] is None
+
+
+def test_shown_report_for_a_deleted_photo(logged_in):
+    _three(logged_in)
+    a = _pid(_dev(logged_in, "upcoming"))
+    logged_in.delete(f"/api/photos/{a}")
+    assert _pid(_dev(logged_in, "upcoming", shown=a, seq=1)) != a
+    assert _magnet(logged_in)["current_id"] != a
+
+
+def test_new_crop_makes_the_stored_photo_stale(logged_in):
+    pid = logged_in.post("/api/photos", files={"file": ("h.png", _halves_png(), "image/png")},
+                         data={"crop": json.dumps(LEFT)}).json()["id"]
+    logged_in.put(f"/api/devices/{M1}/photos/{pid}")
+    old = _dev(logged_in, "upcoming")
+    tag = old.headers["X-Photo-Tag"]
+    assert _same(_dev(logged_in, "upcoming", have=tag))
+    assert logged_in.put(f"/api/photos/{pid}/crop", json=RIGHT).status_code == 200
+    new = _dev(logged_in, "upcoming", have=tag)
+    assert len(new.content) == FRAME_BYTES and new.content != old.content
+
+
+def test_new_photo_never_jumps_ahead_of_the_stored_one(logged_in):
+    _three(logged_in)
+    stored = _pid(_dev(logged_in, "upcoming"))
+    for _ in range(12):
+        _upload(logged_in)
+        assert _magnet(logged_in)["next_id"] == stored
+
+
+def test_upcoming_records_battery_once_per_report(logged_in, alerts):
+    _three(logged_in)
+    _dev(logged_in, "next", bat_mv=3400)
+    _dev(logged_in, "upcoming")
+    assert alerts == []
+    _dev(logged_in, "upcoming", bat_mv=3390)
+    assert alerts == [3390]
+
+
+def test_pairing_forgets_what_was_stored(logged_in):
+    _three(logged_in)
+    _dev(logged_in, "upcoming")
+    assert _magnet(logged_in)["stored_id"] is not None
+    code = logged_in.post(f"/api/devices/{M1}/pair-code").json()["pair_code"]
+    assert logged_in.post("/api/device/pair", json={"code": code}).status_code == 200
+    assert _magnet(logged_in)["stored_id"] is None

@@ -4,7 +4,7 @@ import pytest
 from PIL import Image
 
 import imaging
-from imaging import PALETTE, default_crop, frame_picture, frame_to_image, photo_size, render_frame, validate_crop
+from imaging import INKS, PALETTE, default_crop, frame_picture, frame_to_image, photo_size, render_frame, validate_crop
 
 FRAME_BYTES = 172_800
 RED = PALETTE[3]
@@ -100,10 +100,10 @@ def test_frame_to_image_round_trips_exact_pixels():
         for x in range(480):
             img.putpixel((x, y), pair[x % 2])
     frame = render_frame(_png(img))
-    out = frame_to_image(frame)
+    out = frame_to_image(frame, PALETTE)
     assert out.mode == "RGB" and out.size == (480, 720)
     assert out.crop((0, 0, 480, 640)).tobytes() == img.tobytes()
-    assert frame_picture(frame).tobytes() == img.tobytes()     # just the picture region
+    assert frame_picture(frame, PALETTE).tobytes() == img.tobytes()     # just the picture region
 
 
 # --- Crop (Erik: the user can move the 3:4 crop around) ---------------------------------------
@@ -174,4 +174,38 @@ def test_frame_is_in_the_panel_line_order():
     assert frame[479 * line_bytes + 359] == 0x11      # top-right, white
     assert frame[0] == 0x11                           # (0, 719): bottom-left, white
     img = frame_to_image(frame)                       # previews decode the same order
-    assert img.getpixel((0, 0)) == PALETTE[3] and img.getpixel((479, 0)) == PALETTE[1]
+    assert img.getpixel((0, 0)) == INKS[3] and img.getpixel((479, 0)) == INKS[1]
+
+
+# --- Dithering with the panel's real ink colors (Erik, 2026-12-23) ------------------------------
+
+def _light(v: float) -> float:
+    """sRGB 0..255 -> linear light 0..1 (what the eye averages when dots blend)."""
+    v /= 255
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+@pytest.mark.parametrize("rgb", [(128, 128, 128), (60, 60, 60), (200, 200, 200),
+                                 (205, 155, 125), (141, 95, 70), (90, 110, 80)])
+def test_dots_blend_to_the_photo_color(rgb):
+    """Seen from a distance, the ink dots average (in light) to the photo's color, squeezed
+    into the range between the panel's black and white. (Colors the inks can mix: a lighter
+    skin tone such as (224, 172, 140) would need more than 100 % ink.)"""
+    frame = render_frame(_png(Image.new("RGB", (480, 640), rgb)))
+    dots = _portrait(frame)[:PICTURE_PIXELS]
+    for c in range(3):
+        black, white = INKS[0][c], INKS[1][c]
+        want = _light(black + rgb[c] * (white - black) / 255)
+        got = sum(dots.count(n) * _light(ink[c]) for n, ink in INKS.items()) / len(dots)
+        assert abs(got - want) < 0.01, (c, got, want)
+
+
+def test_previews_show_the_ink_colors():
+    frame = render_frame(_png(Image.new("RGB", (480, 640), RED)))
+    assert frame_picture(frame).getpixel((10, 10)) == INKS[3]
+
+
+def test_new_ink_colors_change_the_render_key(monkeypatch):
+    before = imaging.render_key()
+    monkeypatch.setitem(imaging.INKS, 3, (140, 25, 10))
+    assert imaging.render_key() != before

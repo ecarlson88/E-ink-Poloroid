@@ -76,7 +76,7 @@ def write_header(path: Path) -> None:
 def main() -> None:
     out = ROOT / "firmware" / "magnet" / "setup_screen.h"
     write_header(out)
-    imaging.frame_to_image(setup_screen_frame()).save(ROOT / "firmware" / "magnet" / "setup_screen.png")
+    imaging.frame_to_image(setup_screen_frame(), imaging.PALETTE).save(ROOT / "firmware" / "magnet" / "setup_screen.png")
     print(f"wrote {out}", file=sys.stderr)
 
 

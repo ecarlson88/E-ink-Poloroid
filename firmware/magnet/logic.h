@@ -74,6 +74,19 @@ button_action_t button_action(uint32_t held_ms, bool released);
 #define WAKE_PIN_D9 0x2u
 uint8_t wake_pins(bool has_button, bool button_low, bool has_mpu);
 
+/* The next photo kept in flash (photo_store.cpp): its header. The tag is the server's
+ * X-Photo-Tag, "<photo id>-<hash>". make is false for an empty, malformed or too long tag. */
+typedef struct {
+    uint32_t magic, len, frame_crc;
+    char tag[36];
+    uint32_t header_crc;                    /* over everything before it */
+} store_header_t;
+uint32_t crc32_of(const uint8_t *data, size_t len);
+bool store_header_make(store_header_t *h, const char *tag, const uint8_t *frame);
+bool store_header_ok(const store_header_t *h);
+bool store_frame_ok(const store_header_t *h, const uint8_t *frame);
+int32_t photo_id_of_tag(const char *tag);   /* -1 if malformed */
+
 #ifdef __cplusplus
 }
 #endif

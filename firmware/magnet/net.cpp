@@ -10,18 +10,32 @@
 #include "logic.h"
 #include "net.h"
 #include "secrets.h"
+#include "settings.h"
 
 static const uint32_t HTTP_TIMEOUT_MS = 15000;
 static const uint32_t STALL_TIMEOUT_MS = 10000;   /* no bytes for this long: give up */
 
-bool wifi_join(const char *ssid, const char *pass, uint32_t timeout_ms)
+static volatile int s_drop_reason = 0;      /* wifi_err_reason_t of the last drop */
+
+static void on_wifi_drop(WiFiEvent_t, WiFiEventInfo_t info)
+{
+    s_drop_reason = info.wifi_sta_disconnected.reason;
+}
+
+bool wifi_join(const char *ssid, const char *pass, uint32_t timeout_ms, bool retry)
 {
     if (ssid == NULL || ssid[0] == '\0') return false;
+    static bool watching = false;
+    if (!watching) WiFi.onEvent(on_wifi_drop, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+    watching = true;
+    s_drop_reason = 0;
     WiFi.mode(WIFI_STA);
     WiFi.begin(ssid, pass);
+    WiFi.setTxPower(retry ? WIFI_TX_POWER_RETRY : WIFI_TX_POWER);   /* needs the radio started */
     uint32_t start = millis();
     while (WiFi.status() != WL_CONNECTED) {
         if (millis() - start > timeout_ms) {
+            Serial.printf("[net] no join in %lu ms, last drop reason %d\n", (unsigned long)timeout_ms, s_drop_reason);
             WiFi.disconnect(true);
             return false;
         }
@@ -69,7 +83,7 @@ void net_save_wifi(const String &ssid, const String &pass)
     p.end();
 }
 
-bool net_fetch_frame(uint8_t *buf, size_t cap, size_t *out_len, int bat_mv, int *http_status)
+bool net_fetch_frame(uint8_t *buf, size_t cap, size_t *out_len, int bat_mv, int *http_status, photo_request *req)
 {
     *out_len = 0;
     *http_status = -1;
@@ -81,15 +95,29 @@ bool net_fetch_frame(uint8_t *buf, size_t cap, size_t *out_len, int bat_mv, int 
     HTTPClient http;
     http.setTimeout(HTTP_TIMEOUT_MS);
     http.setConnectTimeout(HTTP_TIMEOUT_MS);
-    String url = String(SERVER_URL) + "/api/device/next?bat_mv=" + String(bat_mv);
+    String url = String(SERVER_URL) + (req && req->keep ? "/api/device/upcoming?" : "/api/device/next?");
+    if (bat_mv >= 0) url += "&bat_mv=" + String(bat_mv);
+    if (req && req->have.length()) url += "&have=" + req->have;
+    if (req && req->shown >= 0) url += "&shown=" + String(req->shown) + "&seq=" + String(req->seq);
     if (!http.begin(client, url)) return false;
     http.addHeader("Authorization", "Bearer " + token);
+
+    const char *wanted[] = {"X-Photo-Tag", "X-Photo-Same"};
+    http.collectHeaders(wanted, 2);
 
     int code = http.GET();
     *http_status = code;
     if (code != 200) {
         http.end();
         return false;
+    }
+    if (req) {
+        req->tag = http.header("X-Photo-Tag");
+        req->same = req->have.length() && req->tag == req->have && http.header("X-Photo-Same") == "1";
+        if (req->same) {
+            http.end();
+            return true;
+        }
     }
     int size = http.getSize();              /* the server sends Content-Length */
     if (size > (int)cap) {

@@ -23,7 +23,8 @@ CROP_RATIO_TOLERANCE = 0.02              # how far a crop may be from 3:4 (round
 MAX_PIXELS = 50_000_000
 UNREADABLE = "not a photo the server can read (use JPEG, PNG, WebP or HEIC)"
 
-# Nibble value -> nominal RGB. Tuned against the real panel in Task 4 Step 6.
+# Nibble value -> the pure color that asks for that ink. A pixel of exactly this color (flat
+# graphics, the setup screen) becomes solid ink, with no dots.
 PALETTE: dict[int, tuple[int, int, int]] = {
     0: (0, 0, 0),        # black
     1: (255, 255, 255),  # white
@@ -33,16 +34,26 @@ PALETTE: dict[int, tuple[int, int, int]] = {
     6: (0, 255, 0),      # green
 }
 
+# Nibble value -> what that ink looks like on the panel (sRGB). Photos are dithered against these
+# and previews are drawn in them. Measured on Erik's panel from his photo of the swatch beside
+# white paper (Task 4 Step 6, 2026-12-24; paper taken as 90 % white; black made neutral).
+INKS: dict[int, tuple[int, int, int]] = {
+    0: (22, 22, 22),
+    1: (174, 198, 193),
+    2: (205, 202, 0),
+    3: (125, 17, 5),
+    5: (0, 67, 151),
+    6: (0, 86, 68),
+}
+
 # Which pixel is the high nibble: True = the first of the two along the panel's line (the
 # pixel nearer the ribbon; see pack_nibbles). Confirmed on the bench in Task 1 Step 4. The
 # name is the plan's, from before the bench showed the lines run along the long side.
 HIGH_NIBBLE_IS_LEFT = True
 
-_NIBBLES = sorted(PALETTE)  # palette index i -> nibble _NIBBLES[i]
-
-# Bump when render_frame changes in a way PALETTE and HIGH_NIBBLE_IS_LEFT do
-# not capture (for example a new dither), so stored frames get re-rendered.
-RENDER_VERSION = 3   # 3: frames in the panel's line order (Task 1 Step 4)
+# Bump when render_frame changes in a way PALETTE, INKS and HIGH_NIBBLE_IS_LEFT
+# do not capture (for example a new dither), so stored frames get re-rendered.
+RENDER_VERSION = 4   # 3: frames in the panel's line order; 4: dithered in linear light, real inks
 
 
 def render_key() -> str:
@@ -51,20 +62,81 @@ def render_key() -> str:
         "version": RENDER_VERSION,
         "size": [WIDTH, HEIGHT],
         "palette": {str(k): list(v) for k, v in sorted(PALETTE.items())},
+        "inks": {str(k): list(v) for k, v in sorted(INKS.items())},
         "high_nibble_is_left": bool(HIGH_NIBBLE_IS_LEFT),
         "picture": [PICTURE_W, PICTURE_H, bool(PICTURE_ROWS_FIRST)],
     }
     return hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
 
 
-def _palette_image() -> Image.Image:
-    pal = Image.new("P", (1, 1))
-    flat: list[int] = []
-    for nibble in _NIBBLES:
-        flat.extend(PALETTE[nibble])
-    flat.extend([0] * (768 - len(flat)))
-    pal.putpalette(flat)
-    return pal
+def _to_light(v: float) -> float:
+    """sRGB 0..255 -> linear light 0..1. Dots blend in light, so the dither works in it."""
+    v /= 255
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+_GRID = 32        # the nearest-ink table has _GRID steps per channel
+_STEPS = 1023     # linear light is looked up in this many steps
+
+
+def _nearest_ink_table() -> bytes:
+    """For each cell of a _GRID^3 color cube (gamma-encoded, r then g then b), the nibble of
+    the ink that looks nearest (green weighs most, as the eye does)."""
+    inks = [(n, [c / 255 for c in rgb]) for n, rgb in sorted(INKS.items())]
+    mids = [(i + 0.5) / _GRID for i in range(_GRID)]
+    return bytes(
+        min(inks, key=lambda k: 2 * (r - k[1][0]) ** 2 + 4 * (g - k[1][1]) ** 2 + 3 * (b - k[1][2]) ** 2)[0]
+        for r in mids for g in mids for b in mids)
+
+
+def _dither(img: Image.Image) -> bytes:
+    """RGB image -> one nibble per pixel, row by row: Floyd-Steinberg error diffusion in linear
+    light with the inks' real colors, rows in alternating directions (no diagonal worms).
+    The photo is first squeezed into the range between the panel's black and white."""
+    w, h = img.size
+    raw = img.tobytes()
+    pure = {bytes(rgb): n for n, rgb in PALETTE.items()}
+    red, green, blue = ([_to_light(INKS[0][c] + v * (INKS[1][c] - INKS[0][c]) / 255) for v in range(256)]
+                        for c in range(3))
+    ink_light = {n: tuple(_to_light(c) for c in rgb) for n, rgb in INKS.items()}
+    nearest = _nearest_ink_table()
+    cell = [min(_GRID - 1, int((i / _STEPS) ** (1 / 2.2) * _GRID)) for i in range(_STEPS + 1)]
+    # Carried error may pass black and white by this much. Cutting it at 0 and 1 loses color; no
+    # limit lets colors the inks cannot mix pile up error and smear it into their neighbours.
+    low, high = -0.25, 1.25
+    out = bytearray(w * h)
+    # Error carried into the next row, per channel, with a spare cell at each end.
+    next_r, next_g, next_b = ([0.0] * (w + 2) for _ in range(3))
+    for y in range(h):
+        row_r, row_g, row_b = next_r, next_g, next_b
+        next_r, next_g, next_b = ([0.0] * (w + 2) for _ in range(3))
+        step = 1 if y % 2 == 0 else -1
+        er = eg = eb = 0.0                   # error carried along this row
+        for x in range(w) if step == 1 else range(w - 1, -1, -1):
+            at = (y * w + x) * 3
+            nibble = pure.get(raw[at:at + 3])
+            if nibble is not None:           # a pure color: solid ink, and no error either way
+                out[y * w + x] = nibble
+                er = eg = eb = 0.0
+                continue
+            i = x + 1
+            r = min(high, max(low, red[raw[at]] + er + row_r[i]))
+            g = min(high, max(low, green[raw[at + 1]] + eg + row_g[i]))
+            b = min(high, max(low, blue[raw[at + 2]] + eb + row_b[i]))
+            nibble = nearest[(cell[int(min(1.0, max(0.0, r)) * _STEPS)] * _GRID
+                              + cell[int(min(1.0, max(0.0, g)) * _STEPS)]) * _GRID
+                             + cell[int(min(1.0, max(0.0, b)) * _STEPS)]]
+            out[y * w + x] = nibble
+            ink = ink_light[nibble]
+            r -= ink[0]
+            g -= ink[1]
+            b -= ink[2]
+            er, eg, eb = r * 7 / 16, g * 7 / 16, b * 7 / 16
+            for j, part in ((i - step, 3 / 16), (i, 5 / 16), (i + step, 1 / 16)):
+                next_r[j] += r * part
+                next_g[j] += g * part
+                next_b[j] += b * part
+    return bytes(out)
 
 
 def _upright(photo: bytes) -> Image.Image:
@@ -147,9 +219,7 @@ def render_frame(photo: bytes, crop: dict | None = None) -> bytes:
     pic = _picture(_upright(photo), crop)
     img = Image.new("RGB", (WIDTH, HEIGHT), PALETTE[1])
     img.paste(pic, (0, 0) if PICTURE_ROWS_FIRST else (0, HEIGHT - PICTURE_H))
-    quant = img.quantize(palette=_palette_image(), dither=Image.Dither.FLOYDSTEINBERG)
-    table = bytes(_NIBBLES[i] if i < len(_NIBBLES) else 0 for i in range(256))
-    return pack_nibbles(quant.tobytes().translate(table))
+    return pack_nibbles(_dither(img))
 
 
 def pack_nibbles(portrait: bytes) -> bytes:
@@ -164,9 +234,9 @@ def pack_nibbles(portrait: bytes) -> bytes:
     return bytes((a << 4) | b for a, b in zip(first, second))
 
 
-def frame_to_image(frame: bytes) -> Image.Image:
-    """Decode a packed frame back to an RGB image, as the panel will draw it
-    (in PALETTE colors, which are nominal until Task 4 Step 6 tunes them)."""
+def frame_to_image(frame: bytes, colors: dict[int, tuple[int, int, int]] | None = None) -> Image.Image:
+    """Decode a packed frame back to an RGB image, as the panel will draw it (in INKS, or in
+    the given nibble colors)."""
     if len(frame) != WIDTH * HEIGHT // 2:
         raise ValueError("frame has the wrong length")
     high = bytes(b >> 4 for b in range(256))
@@ -177,16 +247,16 @@ def frame_to_image(frame: bytes) -> Image.Image:
     nibbles = bytearray(WIDTH * HEIGHT)
     nibbles[0::2], nibbles[1::2] = first, second
     lut = [0] * 768
-    for nibble, rgb in PALETTE.items():
+    for nibble, rgb in (colors or INKS).items():
         lut[nibble * 3:nibble * 3 + 3] = rgb
     img = Image.frombytes("P", (HEIGHT, WIDTH), bytes(nibbles))   # the panel's lines
     img.putpalette(lut)
     return img.convert("RGB").transpose(Image.Transpose.ROTATE_90)  # back to portrait
 
 
-def frame_picture(frame: bytes) -> Image.Image:
+def frame_picture(frame: bytes, colors: dict[int, tuple[int, int, int]] | None = None) -> Image.Image:
     """Just the picture region of a frame, decoded (the magnet preview)."""
-    img = frame_to_image(frame)
+    img = frame_to_image(frame, colors)
     top = 0 if PICTURE_ROWS_FIRST else HEIGHT - PICTURE_H
     return img.crop((0, top, PICTURE_W, top + PICTURE_H))
 

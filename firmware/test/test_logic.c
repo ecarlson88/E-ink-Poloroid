@@ -130,6 +130,35 @@ static void test_shake_is_deliberate(void)
     CHECK(shake_is_deliberate(samples, SHAKE_N, 1500, 4) == false);
 }
 
+/* Recorded on the built magnet (2026-12-24, 100 Hz, at rest it reads about 100): the shortest
+ * of Erik's three natural shakes, from 0.4 s after the jolt that would wake it (it is
+ * booting until then), and gentle handling (picked up, put down). */
+static const int16_t erik_shake[] = {
+    379, 335, 367, 548, 1164, 1894, 2363, 2354, 2174, 1410, 457, 234, 1014, 1676,
+    1929, 1984, 1898, 1697, 1412, 1084, 605, 204, 554, 1179, 1533, 1553, 1343, 1082,
+    632, 247, 293, 552, 660, 641, 551, 374, 207, 92, 15, 45, 74, 131,
+    189, 251, 256, 350, 338, 296, 262, 211, 125, 113, 109, 140, 142, 124,
+    89, 48, 80, 171,
+};
+static const int16_t erik_handling[] = {
+    1000, 294, 0, 176, 199, 51, 61, 146, 119, 124, 6, 88, 221, 68,
+    73, 94, 110, 112, 94, 99, 99, 104, 683, 131, 33, 195, 191, 39,
+    64, 143, 113, 65, 172, 23, 166, 188, 70, 88, 105, 99, 101, 104,
+    102, 99, 102, 105, 105, 98, 103, 99, 101, 101, 105, 101, 101, 103,
+    100, 102, 104, 103, 102, 102, 103, 107, 105, 104, 105, 101, 105, 103,
+    100, 103, 102, 102, 99, 104, 101, 104, 103, 101, 102, 101, 99, 106,
+    103, 102, 102, 104, 102, 104, 101, 100, 104, 102, 105, 102, 101, 103,
+    104, 105, 103, 100, 100, 102, 102, 103, 106, 103, 102, 105, 104, 104,
+    102, 105, 100, 101, 102, 103, 100, 103, 101, 104, 102, 104, 100, 104,
+    104, 103, 100, 102, 105, 100, 104, 102, 100, 595, 205, 48, 121, 136,
+    97, 56, 113, 134, 85, 150, 105, 83, 128, 126,
+};
+static void test_recorded_shakes(void)
+{
+    CHECK(shake_is_deliberate(erik_shake, sizeof erik_shake / sizeof *erik_shake, SHAKE_THRESHOLD_MG, SHAKE_MIN_PEAKS));
+    CHECK(!shake_is_deliberate(erik_handling, sizeof erik_handling / sizeof *erik_handling, SHAKE_THRESHOLD_MG, SHAKE_MIN_PEAKS));
+}
+
 static void test_shake_allowed(void)
 {
     CHECK(shake_allowed(7, 600, 8, 300) == true);
@@ -201,8 +230,34 @@ static void test_accel_dev_mg(void)
     CHECK(accel_dev_mg(0, 0, 4096, 0) == 0);                           /* bad scale: no shake */
 }
 
+/* The stored next photo: only a complete, undamaged one is ever drawn. */
+static void test_photo_store(void)
+{
+    static uint8_t frame[FRAME_BYTES];
+    store_header_t h, blank;
+    memset(frame, 0x15, sizeof frame);
+    CHECK(crc32_of((const uint8_t *)"123456789", 9) == 0xCBF43926u);
+    CHECK(store_header_make(&h, "12-0123456789abcdef", frame));
+    CHECK(store_header_ok(&h) && store_frame_ok(&h, frame));
+    CHECK(strcmp(h.tag, "12-0123456789abcdef") == 0);
+    frame[FRAME_BYTES - 1] ^= 1;
+    CHECK(!store_frame_ok(&h, frame));
+    h.tag[0] = '9';
+    CHECK(!store_header_ok(&h));
+    memset(&blank, 0xFF, sizeof blank);                    /* erased flash */
+    CHECK(!store_header_ok(&blank));
+    memset(&blank, 0, sizeof blank);
+    CHECK(!store_header_ok(&blank));
+    CHECK(!store_header_make(&h, "", frame));              /* a server without tags */
+    CHECK(!store_header_make(&h, "1-0123456789012345678901234567890123456789", frame));
+    CHECK(photo_id_of_tag("12-0123456789abcdef") == 12);
+    CHECK(photo_id_of_tag("") == -1 && photo_id_of_tag("12") == -1 && photo_id_of_tag("x-1") == -1);
+    CHECK(photo_id_of_tag("99999999999-1") == -1);
+}
+
 int main(void)
 {
+    test_photo_store();
     test_frame_ok();
     test_next_sleep_seconds();
     test_no_photo_yet();
@@ -210,6 +265,7 @@ int main(void)
     test_battery_low();
     test_overlay_low_battery();
     test_shake_is_deliberate();
+    test_recorded_shakes();
     test_shake_allowed();
     test_remaining_sleep_seconds();
     test_boot_action();

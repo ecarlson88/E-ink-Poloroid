@@ -7,11 +7,13 @@
  * firmware/test/test_logic.c); this file only reads the hardware and acts on the answers.
  *
  * Each wake: find out why we woke, do one thing, deep-sleep until the next daily deadline.
- *   timer or first power-up  -> the daily photo (failures retry; the third opens setup)
- *   reset button, once       -> the daily photo now (after a 5 s window for a second press)
+ *   timer                    -> the daily photo (failures retry; the third opens setup)
+ *   reset button, once       -> the photo stored in flash, at once; the next is stored after
+ *     (or first power-up)       (nothing stored: the daily photo, after 5 s for a second press)
  *   reset button, twice      -> setup mode
  *   edge button (D5)         -> a tap: one extra photo (capped); held 5 s: setup mode
- *   shake (MPU6050 on D9)    -> one extra photo if the shake was deliberate (same cap)
+ *   shake (MPU6050 on D9)    -> one extra photo if the shake was deliberate (same cap),
+ *                               also from flash when one is stored
  * HAS_EDGE_BUTTON and HAS_MPU in settings.h say which of the last two are fitted. */
 #include <Arduino.h>
 #include <Preferences.h>
@@ -20,11 +22,13 @@
 #include <esp_heap_caps.h>
 #include <esp_rtc_time.h>
 #include <esp_sleep.h>
+#include <esp_timer.h>
 
 #include "battery.h"
 #include "epd.h"
 #include "logic.h"
 #include "net.h"
+#include "photo_store.h"
 #include "mpu6050.h"
 #include "settings.h"
 #include "setup_portal.h"
@@ -44,54 +48,128 @@ enum fetch_result { FETCH_OK, FETCH_FAILED, FETCH_NO_KEY, FETCH_NO_PHOTO };
 
 static uint64_t now_us(void) { return esp_rtc_get_time_us(); }
 
-static uint8_t *frame_buffer(void)
+/* Buffer 0: the frame to draw. Buffer 1: the photo stored in flash, or the one to store. */
+static uint8_t *frame_buffer(int i = 0)
 {
-    static uint8_t *buf = NULL;
-    if (buf) return buf;
-    buf = (uint8_t *)heap_caps_malloc(FRAME_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    if (buf) {
-        Serial.println("[magnet] frame buffer in PSRAM");
-    } else {
-        buf = (uint8_t *)heap_caps_malloc(FRAME_BYTES, MALLOC_CAP_8BIT);
-        Serial.printf("[magnet] frame buffer in internal RAM: %s\n", buf ? "ok" : "FAILED");
+    static uint8_t *bufs[2];
+    if (bufs[i]) return bufs[i];
+    bufs[i] = (uint8_t *)heap_caps_malloc(FRAME_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (bufs[i]) {
+        Serial.printf("[magnet] frame buffer %d in PSRAM\n", i);
+    } else if (i == 0) {                     /* without PSRAM there is room for one: no stored photo */
+        bufs[i] = (uint8_t *)heap_caps_malloc(FRAME_BYTES, MALLOC_CAP_8BIT);
+        Serial.printf("[magnet] frame buffer in internal RAM: %s\n", bufs[i] ? "ok" : "FAILED");
     }
-    return buf;
+    return bufs[i];
 }
 
-/* Join Wi-Fi, fetch the next frame, draw it. The panel is touched only for a full frame. */
+static bool join_wifi(void)
+{
+    String ssid, pass;
+    net_wifi_creds(ssid, pass);
+    for (int i = 0; i < WIFI_TRIES; i++)
+        if (wifi_join(ssid.c_str(), pass.c_str(), WIFI_TIMEOUT_MS, i > 0)) return true;
+    Serial.printf("[magnet] could not join %s\n", ssid.c_str());
+    return false;
+}
+
+static void wifi_off(void)
+{
+    WiFi.disconnect(true);
+    WiFi.mode(WIFI_OFF);
+}
+
+/* A stored photo drawn but not yet told to the server: kept in NVS until it answers. */
+static void set_unreported(int32_t id)
+{
+    prefs.putUInt("shown_seq", esp_random());
+    prefs.putInt("shown_id", id);
+}
+
+/* net_fetch_frame with any unreported photo; forgets that one once the server has answered. */
+static bool ask_server(uint8_t *buf, size_t *len, int bat_mv, int *status, photo_request *req)
+{
+    req->shown = prefs.getInt("shown_id", -1);
+    req->seq = prefs.getUInt("shown_seq", 0);
+    bool ok = net_fetch_frame(buf, FRAME_BYTES, len, bat_mv, status, req);
+    if (req->shown >= 0 && (*status == 200 || *status == 204)) prefs.putInt("shown_id", -1);
+    return ok;
+}
+
+static bool draw_photo(uint8_t *frame, int bat_mv)
+{
+    if (battery_low(bat_mv)) overlay_low_battery(frame);
+    return epd_show_frame(frame, FRAME_BYTES);
+}
+
+/* Join Wi-Fi, fetch the photo to show and the one after it, store that one, draw. The panel
+ * is touched only for a full frame. */
 static fetch_result fetch_and_draw(int bat_mv)
 {
     if (net_token().length() == 0) {
         Serial.println("[magnet] not paired: no key in NVS or secrets.h");
         return FETCH_NO_KEY;
     }
-    String ssid, pass;
-    net_wifi_creds(ssid, pass);
-    bool joined = false;
-    for (int i = 0; i < WIFI_TRIES && !joined; i++) joined = wifi_join(ssid.c_str(), pass.c_str(), WIFI_TIMEOUT_MS);
-    if (!joined) {
-        Serial.printf("[magnet] could not join %s; keeping old image\n", ssid.c_str());
-        return FETCH_FAILED;
-    }
-    uint8_t *buf = frame_buffer();
+    if (!join_wifi()) return FETCH_FAILED;
+    uint8_t *buf = frame_buffer(0), *held = frame_buffer(1);
     if (!buf) return FETCH_FAILED;
+    photo_request now;
+    if (held) now.have = store_load(held);
     size_t len = 0;
     int status = 0;
-    bool ok = net_fetch_frame(buf, FRAME_BYTES, &len, bat_mv, &status);
-    WiFi.disconnect(true);
-    WiFi.mode(WIFI_OFF);
+    bool ok = ask_server(buf, &len, bat_mv, &status, &now);
+    if (!ok) wifi_off();
     if (no_photo_yet(status)) {
+        store_clear();
         Serial.printf("[magnet] paired, but no photo chosen for this magnet yet; asking again in %u s\n",
                       (unsigned)NO_PHOTO_RETRY_SECONDS);
         return FETCH_NO_PHOTO;
     }
-    if (!ok || !frame_ok(status, len)) {
+    if (!ok) {
         Serial.printf("[magnet] fetch failed (HTTP %d, %u bytes); keeping old image\n", status, (unsigned)len);
         return FETCH_FAILED;
     }
-    Serial.printf("[magnet] got frame, battery %d mV\n", bat_mv);
-    if (battery_low(bat_mv)) overlay_low_battery(buf);
-    return epd_show_frame(buf, len) ? FETCH_OK : FETCH_FAILED;
+    Serial.printf("[magnet] got photo %s%s, battery %d mV\n", now.tag.c_str(), now.same ? " (stored)" : "", bat_mv);
+    if (now.same) {                          /* the stored photo's turn: it is used up */
+        memcpy(buf, held, FRAME_BYTES);
+        store_clear();
+    }
+    if (held) {
+        photo_request later;
+        later.keep = true;
+        if (!now.same) later.have = now.have;
+        ok = ask_server(held, &len, -1, &status, &later);
+        wifi_off();
+        if (ok && !later.same) store_save(held, later.tag.c_str());
+        else if (!ok) Serial.printf("[magnet] no next photo to store (HTTP %d)\n", status);
+    } else {
+        wifi_off();
+    }
+    return draw_photo(buf, bat_mv) ? FETCH_OK : FETCH_FAILED;
+}
+
+/* Draw the photo in buffer 1 (loaded by store_load) at once, then tell the server and store
+ * the one after it.
+ * Ruling: Wi-Fi starts after the panel is done, not during, so their currents never add up
+ * on the battery — cost if wrong: some seconds more awake per press or shake. */
+static bool draw_stored(const String &tag, int bat_mv)
+{
+    uint8_t *buf = frame_buffer(1);
+    Serial.printf("[magnet] drawing stored photo %s at %lu ms, battery %d mV\n", tag.c_str(), millis(), bat_mv);
+    set_unreported(photo_id_of_tag(tag.c_str()));
+    store_clear();
+    bool drawn = draw_photo(buf, bat_mv);
+    if (join_wifi()) {
+        photo_request later;
+        later.keep = true;
+        size_t len = 0;
+        int status = 0;
+        bool ok = ask_server(buf, &len, bat_mv, &status, &later);
+        wifi_off();
+        if (ok) store_save(buf, later.tag.c_str());
+        else Serial.printf("[magnet] no next photo to store (HTTP %d)\n", status);
+    }
+    return drawn;
 }
 
 static void set_failures(int n)
@@ -106,7 +184,13 @@ static fetch_result run_setup(void)
 {
     Serial.println("[magnet] setup mode");
     epd_show_frame(setup_screen_frame, sizeof(setup_screen_frame));
-    if (!setup_portal_run(PORTAL_TIMEOUT_S)) return FETCH_FAILED;
+    String key = net_token();
+    bool done = setup_portal_run(PORTAL_TIMEOUT_S);
+    if (net_token() != key) {                /* paired anew: the stored photo was the old magnet's */
+        store_clear();
+        prefs.putInt("shown_id", -1);
+    }
+    if (!done) return FETCH_FAILED;
     fetch_result r = fetch_and_draw(battery_read_mv());
     if (r == FETCH_OK || r == FETCH_NO_PHOTO) set_failures(0);
     return r;
@@ -120,11 +204,18 @@ static uint64_t after_setup_deadline(fetch_result r)
     return now_us() + (uint64_t)s * US;
 }
 
-/* The daily wake (timer, first power-up, or a single reset press). */
-static void run_daily(void)
+/* The daily wake (timer, first power-up, or a single reset press). stored: the tag of the
+ * photo to draw from flash (a press, with someone waiting), "" to ask the server first.
+ * Ruling: a press that drew the stored photo leaves the failure count alone, even if Wi-Fi
+ * then fails — cost if wrong: setup opens a day later after the Wi-Fi changes. */
+static void run_daily(const String &stored = "")
 {
     shakes_today = 0;
     int bat = battery_read_mv();             /* before Wi-Fi: the radio makes it sag */
+    if (stored.length() && draw_stored(stored, bat)) {
+        next_daily_deadline_us = now_us() + (uint64_t)next_sleep_seconds(true, 0) * US;
+        return;
+    }
     fetch_result r = fetch_and_draw(bat);
     uint64_t now = now_us();
     if (r == FETCH_OK) {
@@ -179,7 +270,11 @@ static bool extra_photo_allowed(void)
 static void extra_photo(void)
 {
     uint64_t now = now_us();
-    fetch_and_draw(battery_read_mv());
+    int bat = battery_read_mv();
+    uint8_t *held = frame_buffer(1);
+    String stored = held ? store_load(held) : String();
+    if (stored.length()) draw_stored(stored, bat);
+    else fetch_and_draw(bat);
     shakes_today++;
     last_shake_us = now;
 }
@@ -282,6 +377,31 @@ static void go_to_sleep(void)
     esp_deep_sleep_start();
 }
 
+static void end_double_press(void *) { prefs.putBool("dbl_press", false); }
+
+/* The reset button, or first power-up. With a photo stored, drawing it starts inside the
+ * double-press window: a second press restarts the chip wherever it is, straight into setup. */
+static void run_press(void)
+{
+    prefs.putBool("dbl_press", true);        /* a second press now lands in BOOT_SETUP */
+    uint32_t start = millis();
+    uint8_t *held = frame_buffer(1);
+    String stored = held ? store_load(held) : String();
+    esp_timer_handle_t timer = NULL;
+    esp_timer_create_args_t args = {};
+    args.callback = end_double_press;
+    args.name = "dbl_press";
+    if (stored.length() && esp_timer_create(&args, &timer) == ESP_OK
+        && esp_timer_start_once(timer, DOUBLE_PRESS_WINDOW_MS * 1000ULL) == ESP_OK) {
+        run_daily(stored);
+        while (millis() - start < DOUBLE_PRESS_WINDOW_MS + 200) delay(10);   /* only if drawing failed early */
+        return;
+    }
+    delay(DOUBLE_PRESS_WINDOW_MS);
+    prefs.putBool("dbl_press", false);
+    run_daily();
+}
+
 void setup()
 {
     Serial.begin(115200);
@@ -311,16 +431,17 @@ void setup()
 
     wake_kind_t wake = reason == ESP_RST_POWERON ? WAKE_POWER_ON
                      : reason == ESP_RST_DEEPSLEEP ? WAKE_DEEP_SLEEP : WAKE_OTHER;
-    switch (boot_action(wake, prefs.getBool("dbl_press", false))) {
+    bool pressed = prefs.getBool("dbl_press", false);
+    /* Left over from a press whose window was cut short by another kind of restart: without
+     * this, the next single press, even days later, would open setup. */
+    if (pressed && wake != WAKE_POWER_ON) prefs.putBool("dbl_press", false);
+    switch (boot_action(wake, pressed)) {
     case BOOT_SETUP:
         prefs.putBool("dbl_press", false);
         run_manual_setup();
         break;
     case BOOT_ARM_DOUBLE_PRESS:
-        prefs.putBool("dbl_press", true);    /* a second press now lands in BOOT_SETUP */
-        delay(DOUBLE_PRESS_WINDOW_MS);
-        prefs.putBool("dbl_press", false);
-        run_daily();
+        run_press();
         break;
     case BOOT_NORMAL:
         run_daily();
