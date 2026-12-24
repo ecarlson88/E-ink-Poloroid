@@ -27,7 +27,7 @@ look like are `corner_frame.png` and `swatch_frame.png` next to this file.
 | Measurement | Result |
 |---|---|
 | Awake time for one daily wake (s), supply current during it | |
-| Battery reading vs multimeter at three charge levels; sag after Wi-Fi | First reading 3910 mV on GPIO1, USB in (2026-12-23); not yet compared with a meter |
+| Battery reading vs multimeter at three charge levels; sag after Wi-Fi | First reading 3910 mV on GPIO1, USB in (2026-12-23). Near full, 2026-12-24: meter 4170 mV at the BAT contacts, magnet 4050 mV, so BATTERY_CAL_PERMILLE 1030; with it, meter 4161 mV, magnet 4141 mV; two lower charge levels and the sag not yet measured |
 | Super Mini: chip marking (ESP32-S3FH4R2?); B+ pad voltage with USB in and no battery | Built magnet, 2026-12-23: esptool reads ESP32-S3 v0.2, 4 MB flash, 2 MB PSRAM (matches the FH4R2; marking not read); B+ voltage not measured |
 | Super Mini: deep-sleep current, board alone; with the WS2812 removed if it is high | |
 | Super Mini: lowest B+ voltage at which a Wi-Fi join still works (bench supply) | |
