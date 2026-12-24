@@ -180,13 +180,15 @@
 #endif
 
 /* After a motion wake: SHAKE_SAMPLES readings at 100 Hz, deliberate when at least
- * SHAKE_MIN_PEAKS rise past SHAKE_THRESHOLD_MG (plan defaults). */
+ * SHAKE_MIN_PEAKS rise past SHAKE_THRESHOLD_MG. Set from Erik's shakes on the built magnet
+ * (2026-12-24): peaks of 2200 to 3000 mg, but the first 0.4 s or so is lost to waking up, so a
+ * 1 s shake leaves 3 peaks; gentle handling had none over 800 there. Plan defaults: 1500, 4. */
 #ifndef SHAKE_SAMPLES
 #define SHAKE_SAMPLES 150
 #endif
 #ifndef SHAKE_THRESHOLD_MG
-#define SHAKE_THRESHOLD_MG 1500
+#define SHAKE_THRESHOLD_MG 800
 #endif
 #ifndef SHAKE_MIN_PEAKS
-#define SHAKE_MIN_PEAKS 4
+#define SHAKE_MIN_PEAKS 2
 #endif
