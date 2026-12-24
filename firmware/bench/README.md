@@ -64,7 +64,7 @@ Unknowns to measure (rows in `RESULTS.md`):
 - **Sleep current.** The seller says about 43 µA. The board has three LEDs (Erik, 2026-12-23): an
   addressable RGB one on GPIO48 (a sleep drain even when dark; broken off on the built magnet, and
   the firmware does not use it), a blue one that lights while charging, and a red one, also on
-  GPIO48, which `magnet.ino` holds off awake and asleep (to confirm: off on battery only, a minute
+  GPIO48, which `magnet.ino` holds off awake and asleep (seen off on battery, a minute
   after a photo is drawn). Other sketches leave the pin alone, and then it is lit.
 - **Lowest battery voltage that still runs Wi-Fi.** The schematic does not show how B+ reaches
   the 3.3 V regulator (the seller says B+ takes 3.3 to 6 V) or which regulator it is. Run the
