@@ -63,9 +63,9 @@ Unknowns to measure (rows in `RESULTS.md`):
 
 - **Sleep current.** The seller says about 43 µA. The board has three LEDs (Erik, 2026-12-23): an
   addressable RGB one on GPIO48 (a sleep drain even when dark; broken off on the built magnet, and
-  the firmware does not use it), a blue one that lights while charging, and a red power LED that
-  seems to be lit all the time (to confirm: on battery only, a minute after a photo is drawn). If it
-  is, remove it or its resistor: each 1 mA costs about 24 mAh a day.
+  the firmware does not use it), a blue one that lights while charging, and a red one, also on
+  GPIO48, which `magnet.ino` holds off awake and asleep (to confirm: off on battery only, a minute
+  after a photo is drawn). Other sketches leave the pin alone, and then it is lit.
 - **Lowest battery voltage that still runs Wi-Fi.** The schematic does not show how B+ reaches
   the 3.3 V regulator (the seller says B+ takes 3.3 to 6 V) or which regulator it is. Run the
   magnet from a bench supply on B+ and lower it until a Wi-Fi join browns out; if that is near
@@ -87,7 +87,7 @@ for good (reset or power-cycle to run it again). Flash it over USB first.
    by then), **remove the jumper**: the meter now carries the current. Do not switch ranges with the
    board running: most meters open the circuit for a moment and the board reboots.
 5. Read the value after it settles (a few seconds). Under ~100 µA: fine. Around 0.5 mA or more: the
-   WS2812 (the white "48" part by pin 10) or the red power LED is the likely cause; both can be removed.
+   WS2812 (the white "48" part by pin 10) or the red LED (GPIO48; lit unless held low) is the likely cause.
 
 Record it in `RESULTS.md` (Super Mini: deep-sleep current). The board's LDO, the charger chip and the
 LED all count; this is what the battery really sees.
