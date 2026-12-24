@@ -201,8 +201,34 @@ static void test_accel_dev_mg(void)
     CHECK(accel_dev_mg(0, 0, 4096, 0) == 0);                           /* bad scale: no shake */
 }
 
+/* The stored next photo: only a complete, undamaged one is ever drawn. */
+static void test_photo_store(void)
+{
+    static uint8_t frame[FRAME_BYTES];
+    store_header_t h, blank;
+    memset(frame, 0x15, sizeof frame);
+    CHECK(crc32_of((const uint8_t *)"123456789", 9) == 0xCBF43926u);
+    CHECK(store_header_make(&h, "12-0123456789abcdef", frame));
+    CHECK(store_header_ok(&h) && store_frame_ok(&h, frame));
+    CHECK(strcmp(h.tag, "12-0123456789abcdef") == 0);
+    frame[FRAME_BYTES - 1] ^= 1;
+    CHECK(!store_frame_ok(&h, frame));
+    h.tag[0] = '9';
+    CHECK(!store_header_ok(&h));
+    memset(&blank, 0xFF, sizeof blank);                    /* erased flash */
+    CHECK(!store_header_ok(&blank));
+    memset(&blank, 0, sizeof blank);
+    CHECK(!store_header_ok(&blank));
+    CHECK(!store_header_make(&h, "", frame));              /* a server without tags */
+    CHECK(!store_header_make(&h, "1-0123456789012345678901234567890123456789", frame));
+    CHECK(photo_id_of_tag("12-0123456789abcdef") == 12);
+    CHECK(photo_id_of_tag("") == -1 && photo_id_of_tag("12") == -1 && photo_id_of_tag("x-1") == -1);
+    CHECK(photo_id_of_tag("99999999999-1") == -1);
+}
+
 int main(void)
 {
+    test_photo_store();
     test_frame_ok();
     test_next_sleep_seconds();
     test_no_photo_yet();

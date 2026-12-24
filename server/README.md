@@ -107,7 +107,12 @@ carries over its status and puts every photo on it.
   used or expired.
 - `GET /api/device/next?bat_mv=<int>` with `Authorization: Bearer <token>` returns a
   172,800-byte frame with header `X-Photo-Id` (204 when the magnet has no photos, 401 on
-  a bad token).
+  a bad token): the photo to show now, taken off the magnet's queue.
+- `GET /api/device/upcoming` (same key and reply): the photo to keep on the magnet for the
+  next press or shake; it stays at the head of the queue until it is shown.
+- Both reply with `X-Photo-Tag`, and take `have=<tag>` (the photo the magnet holds: an empty
+  body with `X-Photo-Same: 1` if that is the one) and `shown=<photo id>&seq=<number>` (the
+  stored photo was drawn; resending the same `seq` counts once).
 
 Page API (session cookie): `GET/POST /api/photos`, `DELETE /api/photos/{id}`,
 `PUT /api/photos/{id}/crop`, `GET /api/photos/{id}/image?view=original|photo|panel`;

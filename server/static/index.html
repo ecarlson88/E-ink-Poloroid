@@ -378,6 +378,7 @@ function card(p) {
   const onIt = m ? m.photo_ids.includes(p.id) : false;
   const many = m && m.photo_ids.length > 1;
   const isNow = m && onIt && p.id === m.current_id, isNext = m && onIt && many && p.id === m.next_id;
+  const isStored = m && many && p.id === m.stored_id && !isNext;
   const panel = panelView.has(p.id);
   const v = p.crop ? [p.crop.x, p.crop.y, p.crop.w].map((n) => n.toFixed(4)).join("") : "0";   // new crop, new image
   const img = el("img", { alt: "", loading: "lazy", src: `/api/photos/${p.id}/image?view=${panel ? "panel" : "photo"}&v=${v}` });
@@ -420,6 +421,8 @@ function card(p) {
 
   // A magnet: choose which photos it shows, and what comes next.
   if (isNext) fig.append(el("span", { className: "pill tag next", textContent: "Next up" }));
+  else if (isStored) fig.append(el("span", { className: "pill tag next", textContent: "First on a shake",
+                                             title: "Already on the magnet: a press or shake shows it before \u201cNext up\u201d" }));
   else if (isNow) fig.append(el("span", { className: "pill tag now", textContent: "Showing now" }));
   const pick = el("button", { type: "button", className: "pick" + (onIt ? " on" : ""), role: "checkbox", ariaChecked: String(onIt),
                               ariaLabel: `On ${m.name}`, title: onIt ? "Take it off this magnet" : "Put it on this magnet" });

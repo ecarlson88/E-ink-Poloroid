@@ -114,7 +114,7 @@
     const q = validQueue(d);
     return { id: d.id, name: d.name, paired: d.paired, pairing_expires: d.code ? d.expires : null, last_seen: d.lastSeen,
              battery_mv: d.battery, battery_low: d.battery != null && d.battery < LOW_MV, current_id: d.current,
-             next_id: q.length ? q[0] : null, photo_ids: selected(d) };
+             next_id: q.length ? q[0] : null, stored_id: null, photo_ids: selected(d) };
   }
   const cleanName = (v) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
 

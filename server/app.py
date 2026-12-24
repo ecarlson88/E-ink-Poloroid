@@ -115,21 +115,27 @@ def _new_round(ids: list[int], avoid_first: int | None) -> list[int]:
     return order
 
 
-def _pick_next(conn: sqlite3.Connection, device_id: int) -> int | None:
-    """Take the head of this magnet's shuffle and make it its current photo. The queue
-    is refilled right away, so the page can always say what comes next."""
+def _head(conn: sqlite3.Connection, device_id: int) -> int | None:
+    """The photo this magnet shows next. It stays in the queue until _mark_shown."""
     queue = _valid_queue(conn, device_id)
     if not queue:
         current = conn.execute("SELECT current_id FROM devices WHERE id = ?", (device_id,)).fetchone()["current_id"]
         queue = _new_round(_selected(conn, device_id), current)
-    if not queue:
-        return None
-    photo_id, queue = queue[0], queue[1:]
+        _save_queue(conn, device_id, queue)
+    return queue[0] if queue else None
+
+
+def _mark_shown(conn: sqlite3.Connection, device_id: int, photo_id: int) -> None:
+    """This photo is on the magnet now: take it off the queue. The queue is refilled right
+    away, so the page can always say what comes next."""
+    if conn.execute("SELECT 1 FROM photos WHERE id = ?", (photo_id,)).fetchone() is None:
+        return                              # deleted while it waited on the magnet
+    queue = [i for i in _valid_queue(conn, device_id) if i != photo_id]
     if not queue:
         queue = _new_round(_selected(conn, device_id), photo_id)
     _save_queue(conn, device_id, queue)
-    conn.execute("UPDATE devices SET current_id = ? WHERE id = ?", (photo_id, device_id))
-    return photo_id
+    conn.execute("UPDATE devices SET current_id = ?, stored_id = NULLIF(stored_id, ?) WHERE id = ?",
+                 (photo_id, photo_id, device_id))
 
 
 def create_app() -> FastAPI:
@@ -185,7 +191,9 @@ def create_app() -> FastAPI:
                 last_seen REAL,
                 battery_mv INTEGER,
                 low_streak INTEGER NOT NULL DEFAULT 0,
-                alerted INTEGER NOT NULL DEFAULT 0
+                alerted INTEGER NOT NULL DEFAULT 0,
+                stored_id INTEGER,
+                shown_seq INTEGER
             );
             CREATE TABLE IF NOT EXISTS device_photos (
                 device_id INTEGER NOT NULL,
@@ -199,6 +207,11 @@ def create_app() -> FastAPI:
         for col, kind in (("width", "INTEGER"), ("height", "INTEGER"), ("crop", "TEXT")):
             if col not in have:
                 conn.execute(f"ALTER TABLE photos ADD COLUMN {col} {kind}")
+        # Databases made before magnets kept their next photo.
+        have = {r["name"] for r in conn.execute("PRAGMA table_info(devices)")}
+        for col in ("stored_id", "shown_seq"):
+            if col not in have:
+                conn.execute(f"ALTER TABLE devices ADD COLUMN {col} INTEGER")
         if "first_magnet_made" not in {r["name"] for r in conn.execute("PRAGMA table_info(state)")}:
             conn.execute("ALTER TABLE state ADD COLUMN first_magnet_made INTEGER NOT NULL DEFAULT 0")
         # Before pairing existed there was one magnet, keyed by DEVICE_TOKEN, showing every photo.
@@ -357,6 +370,7 @@ def create_app() -> FastAPI:
             conn.execute("DELETE FROM photos WHERE id = ?", (photo_id,))
             conn.execute("DELETE FROM device_photos WHERE photo_id = ?", (photo_id,))
             conn.execute("UPDATE devices SET current_id = NULL WHERE current_id = ?", (photo_id,))
+            conn.execute("UPDATE devices SET stored_id = NULL WHERE stored_id = ?", (photo_id,))
         (frames_dir / f"{photo_id}.bin").unlink(missing_ok=True)
         (originals_dir / str(photo_id)).unlink(missing_ok=True)
         return {"ok": True}
@@ -373,15 +387,28 @@ def create_app() -> FastAPI:
         conn.execute("UPDATE devices SET low_streak = 0, alerted = 0 WHERE id = ?", (device_id,))
         return None
 
-    @app.get("/api/device/next")
-    def device_next(bat_mv: int | None = None, device: sqlite3.Row = Depends(require_device)) -> Response:
+    def send_photo(device: sqlite3.Row, show: bool, bat_mv: int | None, have: str | None,
+                   shown: int | None, seq: int | None) -> Response:
+        """One contact from a magnet: note its battery and the stored photo it has drawn since
+        (shown, with a number that makes a resend harmless), then send the head of its queue.
+        show: it draws this one now, so take it off the queue; otherwise it keeps it for later.
+        have: the tag of the photo it holds; if that is the one, there is nothing to download."""
         alert_mv = None
         with db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
             conn.execute("UPDATE devices SET last_seen = ? WHERE id = ?", (time.time(), device["id"]))
             if bat_mv is not None:
                 conn.execute("UPDATE devices SET battery_mv = ? WHERE id = ?", (bat_mv, device["id"]))
                 alert_mv = record_battery(conn, device["id"], bat_mv)
-            photo_id = _pick_next(conn, device["id"])
+            last_seq = conn.execute("SELECT shown_seq FROM devices WHERE id = ?", (device["id"],)).fetchone()["shown_seq"]
+            if shown is not None and (seq is None or seq != last_seq):
+                _mark_shown(conn, device["id"], shown)
+                conn.execute("UPDATE devices SET shown_seq = ? WHERE id = ?", (seq, device["id"]))
+            photo_id = _head(conn, device["id"])
+            if show and photo_id is not None:
+                _mark_shown(conn, device["id"], photo_id)
+            elif not show:
+                conn.execute("UPDATE devices SET stored_id = ? WHERE id = ?", (photo_id, device["id"]))
         if alert_mv is not None:
             notify.notify_low_battery(alert_mv, magnet=device["name"])
         if photo_id is None:
@@ -389,8 +416,23 @@ def create_app() -> FastAPI:
         frame = (frames_dir / f"{photo_id}.bin").read_bytes()
         if len(frame) != FRAME_BYTES:
             return JSONResponse({"detail": "stored frame is corrupt"}, status_code=500)
-        return Response(frame, media_type="application/octet-stream",
-                        headers={"X-Photo-Id": str(photo_id), "Cache-Control": "no-store"})
+        tag = f"{photo_id}-{hashlib.sha256(frame).hexdigest()[:16]}"
+        headers = {"X-Photo-Id": str(photo_id), "X-Photo-Tag": tag, "Cache-Control": "no-store"}
+        if have == tag:
+            return Response(b"", headers={**headers, "X-Photo-Same": "1"})
+        return Response(frame, media_type="application/octet-stream", headers=headers)
+
+    @app.get("/api/device/next")
+    def device_next(bat_mv: int | None = None, have: str | None = None, shown: int | None = None,
+                    seq: int | None = None, device: sqlite3.Row = Depends(require_device)) -> Response:
+        """The photo to show now."""
+        return send_photo(device, True, bat_mv, have, shown, seq)
+
+    @app.get("/api/device/upcoming")
+    def device_upcoming(bat_mv: int | None = None, have: str | None = None, shown: int | None = None,
+                        seq: int | None = None, device: sqlite3.Row = Depends(require_device)) -> Response:
+        """The photo to keep on the magnet for the next press or shake."""
+        return send_photo(device, False, bat_mv, have, shown, seq)
 
     @app.post("/api/device/pair")
     def device_pair(body: dict) -> dict:
@@ -403,7 +445,8 @@ def create_app() -> FastAPI:
                                (_hash(code),)).fetchone() if code else None
             if row is None or row["pair_expires"] is None or row["pair_expires"] < time.time():
                 raise HTTPException(status_code=401, detail="unknown or expired pairing code")
-            conn.execute("UPDATE devices SET token_hash = ?, pair_code_hash = NULL, pair_expires = NULL WHERE id = ?",
+            conn.execute("UPDATE devices SET token_hash = ?, pair_code_hash = NULL, pair_expires = NULL,"
+                         " stored_id = NULL, shown_seq = NULL WHERE id = ?",
                          (_hash(token), row["id"]))
         return {"token": token, "name": row["name"]}
 
@@ -419,6 +462,7 @@ def create_app() -> FastAPI:
             "last_seen": d["last_seen"], "battery_mv": bat,
             "battery_low": bat is not None and bat < LOW_BATTERY_MV,
             "current_id": d["current_id"], "next_id": queue[0] if queue else None,
+            "stored_id": d["stored_id"],     # drawn first on a press or shake, even before next_id
             "photo_ids": _selected(conn, d["id"]),
         }
 
@@ -477,7 +521,9 @@ def create_app() -> FastAPI:
                                  (device_id, photo_id)).rowcount
             if added:
                 queue = _valid_queue(conn, device_id)
-                queue.insert(_rng.randint(0, len(queue)), photo_id)
+                stored = conn.execute("SELECT stored_id FROM devices WHERE id = ?", (device_id,)).fetchone()["stored_id"]
+                first = 1 if queue and queue[0] == stored else 0     # not ahead of the one it holds
+                queue.insert(_rng.randint(first, len(queue)), photo_id)
                 _save_queue(conn, device_id, queue)
         return {"ok": True}
 
