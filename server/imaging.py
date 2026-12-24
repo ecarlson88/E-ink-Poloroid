@@ -35,15 +35,15 @@ PALETTE: dict[int, tuple[int, int, int]] = {
 }
 
 # Nibble value -> what that ink looks like on the panel (sRGB). Photos are dithered against these
-# and previews are drawn in them. Approximate Spectra 6 values, not measured on Erik's panel yet:
-# tune them from a daylight photo of the swatch (Task 4 Step 6).
+# and previews are drawn in them. Measured on Erik's panel from his photo of the swatch beside
+# white paper (Task 4 Step 6, 2026-12-24; paper taken as 90 % white; black made neutral).
 INKS: dict[int, tuple[int, int, int]] = {
-    0: (2, 2, 2),
-    1: (190, 200, 200),
+    0: (22, 22, 22),
+    1: (174, 198, 193),
     2: (205, 202, 0),
-    3: (135, 19, 0),
-    5: (5, 64, 158),
-    6: (39, 102, 60),
+    3: (125, 17, 5),
+    5: (0, 67, 151),
+    6: (0, 86, 68),
 }
 
 # Which pixel is the high nibble: True = the first of the two along the panel's line (the
