@@ -7,5 +7,6 @@ int battery_read_mv(void)
 {
     uint32_t sum = 0;
     for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(PIN_BATTERY);
-    return (int)(sum * BATTERY_DIVIDER / 16);
+    uint32_t mv = sum * BATTERY_DIVIDER / 16;
+    return (int)(mv * BATTERY_CAL_PERMILLE / 1000);
 }

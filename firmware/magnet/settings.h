@@ -153,6 +153,16 @@
 #define BATTERY_DIVIDER 2
 #endif
 
+/* Battery reading correction, in thousandths. The built Super Mini magnet read 4050 mV with
+ * 4170 mV on a multimeter at the BAT contacts (2026-12-24). Compared near full charge only. */
+#ifndef BATTERY_CAL_PERMILLE
+#if defined(ARDUINO_XIAO_ESP32S3)
+#define BATTERY_CAL_PERMILLE 1000   /* not compared with a meter */
+#else
+#define BATTERY_CAL_PERMILLE 1030
+#endif
+#endif
+
 /* ---- Shake wake (Task 8). All to be tuned in Task 8 Steps 5 and 7. ---- */
 
 /* MPU6050 I2C address: 0x68 with AD0 low (GY-521 default), 0x69 with AD0 high. */
