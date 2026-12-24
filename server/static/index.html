@@ -462,15 +462,27 @@ function renderAll() {
   renderGrid();
 }
 
-async function refresh() {
+let refreshes = 0, drawn = "";
+// quiet: the page checking by itself. It redraws only when something changed, and never while
+// a dialog is open or after a newer refresh or a logout.
+async function refresh(quiet = false) {
+  const mine = ++refreshes;
   try {
     const [p, d] = await Promise.all([api("/api/photos"), api("/api/devices")]);
-    photos = await p.json();
-    magnets = await d.json();
+    const [ps, ds] = [await p.json(), await d.json()];
+    if (mine !== refreshes) return;
+    const now = JSON.stringify([ps, ds]);
+    if (quiet && (now === drawn || $("app").hidden || document.querySelector("dialog[open]"))) return;
+    photos = ps;
+    magnets = ds;
+    drawn = now;
     show(true);
     renderAll();
-  } catch (e) { /* the login form is showing */ }
+  } catch (e) { /* the login form is showing, or the server is out of reach: the next check tries again */ }
 }
+const checkForNews = () => { if (!document.hidden && !$("app").hidden && !document.querySelector("dialog[open]")) refresh(true); };
+setInterval(checkForNews, 15000);
+document.addEventListener("visibilitychange", checkForNews);
 
 // --- Crop editor: a 3:4 box over the photo, dragged to place it, zoomed with the slider.
 // Crops are fractions of the upright photo, which is what the server expects.

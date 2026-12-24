@@ -431,7 +431,11 @@ void setup()
 
     wake_kind_t wake = reason == ESP_RST_POWERON ? WAKE_POWER_ON
                      : reason == ESP_RST_DEEPSLEEP ? WAKE_DEEP_SLEEP : WAKE_OTHER;
-    switch (boot_action(wake, prefs.getBool("dbl_press", false))) {
+    bool pressed = prefs.getBool("dbl_press", false);
+    /* Left over from a press whose window was cut short by another kind of restart: without
+     * this, the next single press, even days later, would open setup. */
+    if (pressed && wake != WAKE_POWER_ON) prefs.putBool("dbl_press", false);
+    switch (boot_action(wake, pressed)) {
     case BOOT_SETUP:
         prefs.putBool("dbl_press", false);
         run_manual_setup();
