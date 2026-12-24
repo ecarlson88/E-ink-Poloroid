@@ -95,6 +95,8 @@
 #define PIN_MPU_SDA  9    /*   if the MPU lies the other way round, swap the numbers of SCL and INT */
 #define PIN_MPU_INT  10   /* an RTC pin, so it can wake from deep sleep */
 #define PIN_BUTTON   13   /* unwired (HAS_EDGE_BUTTON 0) */
+#define PIN_RED_LED  48   /* the board's red LED (it blinked with this pin, 2026-12-24); also the RGB LED's data */
+#define RED_LED_OFF  LOW
 #endif
 
 /* Panel SPI clock. Good Display's sample uses 2 MHz; Task 1 Step 5 tries 10 MHz. */

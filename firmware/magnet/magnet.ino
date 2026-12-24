@@ -18,6 +18,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <driver/gpio.h>
 #include <driver/rtc_io.h>
 #include <esp_heap_caps.h>
 #include <esp_rtc_time.h>
@@ -404,6 +405,14 @@ static void run_press(void)
 
 void setup()
 {
+#ifdef PIN_RED_LED
+    /* Left alone, this pin floats and the red LED stays lit. Held off, also through deep sleep
+     * (epd_prepare_sleep turns on gpio_deep_sleep_hold_en). */
+    gpio_hold_dis((gpio_num_t)PIN_RED_LED);
+    pinMode(PIN_RED_LED, OUTPUT);
+    digitalWrite(PIN_RED_LED, RED_LED_OFF);
+    gpio_hold_en((gpio_num_t)PIN_RED_LED);
+#endif
     Serial.begin(115200);
     delay(50);
     prefs.begin("magnet", false);
