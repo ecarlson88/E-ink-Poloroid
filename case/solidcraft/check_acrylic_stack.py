@@ -39,7 +39,7 @@ for what, got, want in (("lip top flush with the sheet face", tray_top, env["She
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} {what}: {got:.3f} (want {want:.3f})")
 # Erik: square acrylic (a plain box: 6 faces, no corner radius) and 0.8 outer corners on the tray.
-for what, good, detail in (("square sheet", sheet_faces == 6, f"{sheet_faces} faces"),
+for what, good, detail in (("square front with a chamfered window, no recess (6 + 4 + 4 faces)", sheet_faces == 14, f"{sheet_faces} faces"),
                            ("outer corner radius 0.8", abs(env["CornerR"] - 0.8) < 1e-9, f"CornerR {env['CornerR']:g}")):
     ok &= good
     print(f"{'ok  ' if good else 'FAIL'} {what}: {detail}")
@@ -116,17 +116,26 @@ if "supermini" in script.name:
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} USB-C notch {env.get('UsbClear', env['Clear']):.2f} each side of the receptacle (want 0.20)")
         usb_pts = [("bottom wall 0.25 beside the USB-C", "inside", [env["UsbCX"] - env["UsbW"] / 2 - 0.25, env["ChinWall"] / 2, 3.0]),
-                    ("USB-C notch 0.15 beside the receptacle", "outside", [env["UsbCX"] + env["UsbW"] / 2 + 0.15, env["ChinWall"] / 2, 3.0])]
+                    ("USB-C notch 0.15 beside the receptacle", "outside", [env["UsbCX"] + env["UsbW"] / 2 + 0.15, env["ChinWall"] / 2, env["McuFront"] - env["XiaoT"] / 2 - env["McuPcbT"] / 2])]
+        # Erik (2026-12-26): the notch's lower corners follow the connector's rounded ones, UsbClear off them.
+        usb_r = (env["XiaoT"] - env["McuPcbT"]) / 2
+        usb_z = env["McuFront"] - env["McuPcbT"] - usb_r
+        for side, s in (("left", -1), ("right", 1)):
+            cx = env["UsbCX"] + s * (env["UsbW"] / 2 - usb_r)
+            for d, want in ((0.15, "outside"), (0.25, "inside")):
+                for where, py in (("in the bottom wall", 0.9), ("in the back wall", 5.0)):
+                    k = (usb_r + d) * 0.5 ** 0.5
+                    usb_pts.append((f"tray {d} off the connector's lower {side} corner, {where}", want, [cx + s * k, py, usb_z - k]))
         # Erik (2026-12-20): the corner piece between the USB-C notch and the side wall peels up while printing
         # (cold garage); a 0.1 skin fills the notch on the bed, tying it to the rest, and is cut away after.
         skin = bodies.get("UsbSkin")
-        nx0 = env["UsbCX"] - env["UsbW"] / 2 - env.get("UsbClear", env["Clear"])
-        nx1 = env["UsbCX"] + env["UsbW"] / 2 + env.get("UsbClear", env["Clear"])
+        half = env["UsbW"] / 2 - usb_r + ((usb_r + env["UsbClear"]) ** 2 - (usb_z - 0.1) ** 2) ** 0.5   # the notch's, at the skin's top
+        nx0, nx1 = env["UsbCX"] - half, env["UsbCX"] + half
         ntop = env["XiaoY"] - env["UsbOver"] + env["UsbLen"] + env["Clear"]
         good = bool(skin) and abs(skin["min"][2]) < 1e-6 and abs(skin["max"][2] - 0.1) < 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} USB-C notch skin on the bed: " + (f"z {skin['min'][2]:.2f} to {skin['max'][2]:.2f} (want 0 to 0.10)" if skin else "no UsbSkin body"))
-        good = bool(skin) and abs(skin["min"][0] - nx0) < 1e-6 and abs(skin["max"][0] - nx1) < 1e-6 and abs(skin["min"][1]) < 1e-6 and abs(skin["max"][1] - ntop) < 1e-6
+        good = bool(skin) and abs(skin["min"][0] - nx0) < 1e-3 and abs(skin["max"][0] - nx1) < 1e-3 and abs(skin["min"][1]) < 1e-6 and abs(skin["max"][1] - ntop) < 1e-6
         ok &= good
         print(f"{'ok  ' if good else 'FAIL'} skin fills the notch wall to wall: " + (f"x {skin['min'][0]:.2f} to {skin['max'][0]:.2f}, y {skin['min'][1]:.2f} to {skin['max'][1]:.2f} (want x {nx0:.2f} to {nx1:.2f}, y 0 to {ntop:.2f})" if skin else "no UsbSkin body"))
         # Erik (2026-12-19): the 1.0 bottom wall printed poorly by the USB-C; 1.5, the USB-C recessed to suit.
@@ -313,9 +322,9 @@ if "supermini" in script.name:
             if "BotStopY1" in env:
                 notch0, notch1 = env["UsbCX"] - env["UsbW"] / 2 - env["UsbClear"], env["UsbCX"] + env["UsbW"] / 2 + env["UsbClear"]
                 ym = (env["ChinWall"] + env["BotStopY1"]) / 2
-                rib_pts += [("left bottom stop", "inside", [(env["XiaoX"] + notch0) / 2, ym, env["StopTopZ"] - 0.05]),
-                            ("right bottom stop", "inside", [(notch1 + env["XiaoX"] + env["XiaoH"]) / 2, ym, env["StopTopZ"] - 0.05]),
-                            ("above the left bottom stop", "outside", [(env["XiaoX"] + notch0) / 2, ym, env["StopTopZ"] + 0.05]),
+                rib_pts += [("left bottom stop", "inside", [(env["XiaoX"] + notch0) / 2, ym, env["BotStopTopZ"] - 0.05]),
+                            ("right bottom stop", "inside", [(notch1 + env["XiaoX"] + env["XiaoH"]) / 2, ym, env["BotStopTopZ"] - 0.05]),
+                            ("above the left bottom stop", "outside", [(env["XiaoX"] + notch0) / 2, ym, env["BotStopTopZ"] + 0.05]),
                             ("USB-C notch past the bottom stops", "outside", [env["UsbCX"], ym, 2.0])]
             ant0, ant1 = env["XiaoX"] + env["AntX0"], env["XiaoX"] + env["AntX1"]
             good = env["StopLX1"] <= ant0 - 0.5 + 1e-6 and env["StopRX0"] >= ant1 + 0.5 - 1e-6
@@ -352,13 +361,101 @@ if "supermini" in script.name:
     else:
         ok = False
         print("FAIL Super Mini flap: parameters missing (" + ", ".join(n for n in need if n not in env) + ")")
+# Erik (2026-12-26): a bridge over the USB-C, in one piece with the tray, closes the gap to the acrylic. It follows
+# the shell's round shape, 0.3 in front of it (a printed bridge sags) and 0.2 beside it.
+r = (env["XiaoT"] - env["McuPcbT"]) / 2
+usb_front = env["McuFront"] - env["McuPcbT"]
+zc, y = usb_front - r, env["ChinWall"] / 2
+if "UsbBridge" in bodies:
+    ok = False
+    print("FAIL USB-C bridge: still a separate part")
+rib_pts += [("bridge, 0.25 in front of the USB-C", "outside", [env["UsbCX"], y, usb_front + 0.25]),
+            ("bridge, 0.35 in front of the USB-C", "inside", [env["UsbCX"], y, usb_front + 0.35]),
+            ("bridge, just under the rim", "inside", [env["UsbCX"], env["ChinWall"] - 0.1, env["BondZ"] - 0.1]),
+            ("lip in front of the sheet's edge over the USB-C", "inside", [env["UsbCX"], env["SheetLip"] - 0.1, env["ShellH"] + 0.2]),
+            ("behind the bridge the notch is open to the front", "outside", [env["UsbCX"], env["ChinWall"] + 0.1, env["BondZ"] - 0.1])]
+for side, s in (("left", -1), ("right", 1)):
+    cx, k = env["UsbCX"] + s * (env["UsbW"] / 2 - r), 0.5 ** 0.5
+    for d, want in ((0.17, "outside"), (0.35, "inside")):
+        rib_pts.append((f"bridge {d} off the connector's upper {side} corner", want, [cx + s * (r + d) * k, y, zc + (r + d) * k]))
+# Erik (2026-12-29): the front is printed in place of the acrylic and its vinyl: the window is open right through,
+# with a 0.6 chamfer on its front edge.
+sheet_pts = []
+# Erik (2026-12-29): that window 0.6 wider at the left and the right than the acrylic's mask window (50.6 x 67.47).
+wx0, wy0, wx1, wy1 = env["WinX"] - 0.6, env["WinY"], env["WinX"] + env["WinW"] + 0.6, env["WinY"] + env["WinH"]
+zm, zf = env["ShellH"] + 0.2, env["ShellH"] + env["SheetT"] - 0.05   # behind the chamfer; just behind the front face
+for n, x, y, sx, sy in (("bottom left", wx0, wy0, 1, 1), ("top right", wx1, wy1, -1, -1)):
+    sheet_pts += [(f"window open at its {n} corner", "outside", [x + 0.1 * sx, y + 0.1 * sy, zm]),
+                  (f"border beside the window, {n}", "inside", [x - 0.1 * sx, y + 0.1 * sy, zm]),
+                  (f"border past the window, {n}", "inside", [x + 0.1 * sx, y - 0.1 * sy, zm]),
+                  (f"chamfer on the window's side, {n}", "outside", [x - 0.45 * sx, y + 5 * sy, zf]),
+                  (f"border beside the chamfer, {n}", "inside", [x - 0.65 * sx, y + 5 * sy, zf]),
+                  (f"chamfer on the window's end, {n}", "outside", [x + 5 * sx, y - 0.45 * sy, zf]),
+                  (f"border past the chamfer, {n}", "inside", [x + 5 * sx, y - 0.65 * sy, zf])]
+# Erik (2026-12-29): no recess in its back after all: full thickness over the ribbon and the board in the chin.
+for n, x in (("left", inset + 5), ("middle", env["CaseW"] / 2), ("right", env["CaseW"] - inset - 5)):
+    sheet_pts.append((f"full thickness in the chin, {n}", "inside", [x, env["LedgeTop"] + 5, env["ShellH"] + 0.05]))
+# Erik (2026-12-26): the magnet pockets 0.2 wider (8.4 for the 8 mm discs).
+for row, dy in (("lower", env["DiscLowY"]), ("middle", env["DiscMidY"]), ("top", env["DiscTopY"])):
+    for side, dx, s in (("left", env["DiscInset"], 1), ("right", env["CaseW"] - env["DiscInset"], -1)):
+        yy = env["DiscLowYR"] if (row, side) == ("lower", "right") else dy
+        for rad, want in ((4.15, "outside"), (4.25, "inside")):
+            rib_pts.append((f"{row} {side} magnet pocket, {rad} from its centre", want,
+                            [dx + s * rad * 0.8, yy + rad * 0.6, env["BackWall"] - 0.1]))
+# Erik (2026-12-26): a small chamfer (0.3) on the back face, on the reset flap's edge and on the wall's round it.
+hw, sw, yf = env["TabW"] / 2, env["SlotW"], env["TabFreeY"]
+good = sw >= 0.6 - 1e-9   # Erik (2026-12-26): the 0.4 slot squished closed on the printed magnet
+ok &= good
+print(f"{'ok  ' if good else 'FAIL'} slot round the reset flap {sw:.2f} wide (want 0.60 or more)")
+ym, ye = yf + env["TabL"] * 0.6, yf + env["TabL"]
+for n, px, py, dx, dy in (("flap's left edge", env["PinX"] - hw, ym, 1, 0), ("flap's right edge", env["PinX"] + hw, ym, -1, 0),
+                          ("flap's free end", env["PinX"], yf, 0, 1), ("wall left of the flap", env["PinX"] - hw - sw, ym, -1, 0),
+                          ("wall right of the flap", env["PinX"] + hw + sw, ym, 1, 0), ("wall below the flap", env["PinX"], yf - sw, 0, -1),
+                          ("wall past the left slot's end", env["PinX"] - hw - sw / 2, ye, 0, 1),
+                          ("wall past the right slot's end", env["PinX"] + hw + sw / 2, ye, 0, 1)):
+    rib_pts += [(f"chamfer on the {n}", "outside", [px + 0.2 * dx, py + 0.2 * dy, 0.05]),
+                (f"back face past the chamfer, {n}", "inside", [px + 0.35 * dx, py + 0.35 * dy, 0.05]),
+                (f"full slot edge above the chamfer, {n}", "inside", [px + 0.05 * dx, py + 0.05 * dy, 0.4])]
+# The board goes in tilted, USB-C first: lowered in, slid under the bridge, its top end tipped down past the stop
+# posts. (tilt in degrees about its USB-C end's back edge, slide up the case, lift); none may touch the tray.
+PATH = [(10, 1.6, 3), (10, 1.6, 1), (10, 1.6, 0.3), (10, 1.0, 0.3), (10, 0.4, 0.2), (9, 0.1, 0.2), (8, 0.05, 0.1), (7, 0.05, 0.1),
+        (6, 0.05, 0.1), (5, 0.05, 0.1), (4, 0.05, 0.1), (3, 0.05, 0.1), (2, 0.05, 0.1), (1, 0.05, 0.1)]
+path_cmds = cmds + [{"command": "solid.move", "params": {"bodies": ["FitMcu"], "copy": True, "body_name": f"Pose{n}", "axis": [1, 0, 0],
+                     "angle": t, "origin": [0, env["XiaoY"], usb_front], "translate": [0, dy, dz]}} for n, (t, dy, dz) in enumerate(PATH)]
+path_cmds.append({"command": "inspect.interference", "params": {"bodies": [f"Pose{n}" for n in range(len(PATH))], "against": ["Tray"]}})
+path_dir = tempfile.TemporaryDirectory()
+path_in, path_out = Path(path_dir.name) / "path.json", Path(path_dir.name) / "path_res.json"
+path_in.write_text(json.dumps(path_cmds))
+path_run = subprocess.Popen([cli, "run", str(path_in), "--results", "--quiet", "--json-out", str(path_out)],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # beside the probe run below
 with tempfile.TemporaryDirectory() as tmp:
     probe, out = Path(tmp) / "probe.json", Path(tmp) / "res.json"
     extra = [{"command": "inspect.classify_points", "params": {"body": "Tray", "points": [p for _, _, p in rib_pts]}}] if rib_pts else []
+    extra.insert(0, {"command": "inspect.classify_points", "params": {"body": "FrontSheet", "points": [p for _, _, p in sheet_pts]}})
     probe.write_text(json.dumps(cmds + extra + [{"command": "inspect.interference", "params": {}}]))
     subprocess.run([cli, "run", str(probe), "--results", "--quiet", "--json-out", str(out)], check=True, capture_output=True)
     res = json.loads(out.read_text())
     inter = res[-1]
+if path_run.wait() != 0:
+    ok = False
+    print("FAIL board's way in: the poses could not be checked")
+else:
+    way = json.loads(path_out.read_text())[-1]
+    touch = {n: h.get("volume_mm3", h.get("volume", 0)) for h in way["interferences"] for n in (h["a"], h["b"]) if n != "Tray"}
+    good = not touch and not way.get("unchecked")
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} board tilts in under the bridge: {len(PATH) - len(touch)} of {len(PATH)} poses clear of the tray"
+          + "".join(f"\n     tilt {PATH[int(n[4:])][0]}, slide {PATH[int(n[4:])][1]}, lift {PATH[int(n[4:])][2]}: {vol:.3f} mm3" for n, vol in touch.items()))
+path_dir.cleanup()
+q = res[-3] if rib_pts else res[-2]
+got = [i.get("class") for i in (q.get("results", []) if isinstance(q, dict) else q)]
+for (n, want, pt), g in zip(sheet_pts, got):
+    good = g == want
+    ok &= good
+    print(f"{'ok  ' if good else 'FAIL'} {n} is {g} (want {want})")
+if len(got) != len(sheet_pts):
+    ok = False
+    print(f"FAIL front probe returned {q}")
 if rib_pts:
     got = [r.get("class") for r in res[-2].get("results", res[-2] if isinstance(res[-2], list) else [])]
     for (n, want, pt), g in zip(rib_pts, got):

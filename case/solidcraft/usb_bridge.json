@@ -1,0 +1,2939 @@
+[
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PanelW",
+   "expression": "58 mm",
+   "comment": "panel outline width"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PanelH",
+   "expression": "85.64 mm",
+   "comment": "panel outline height"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PanelT",
+   "expression": "1 mm",
+   "comment": "panel thickness (datasheet 0.85-0.9)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AAW",
+   "expression": "51.6 mm",
+   "comment": "active area width (drawing; the table says 50.4: measure)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AAH",
+   "expression": "77.04 mm",
+   "comment": "active area height (drawing; the table says 75.6: measure)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AALeft",
+   "expression": "3.2 mm",
+   "comment": "panel left edge to active area"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AATop",
+   "expression": "2.55 mm",
+   "comment": "panel top edge to active area"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdapterW",
+   "expression": "20.5 mm",
+   "comment": "DESPI-E01 board width (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdapterH",
+   "expression": "35 mm",
+   "comment": "DESPI-E01 board length, header removed (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BattT",
+   "expression": "3.3 mm",
+   "comment": "303450 battery thickness at its protection board (Erik measured; 2.8 elsewhere)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "XiaoW",
+   "expression": "23.5 mm",
+   "comment": "Super Mini board length (Erik measured, 2026-12-16)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "XiaoH",
+   "expression": "18 mm",
+   "comment": "Super Mini width (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "XiaoBodyT",
+   "expression": "2.2 mm",
+   "comment": "Super Mini board + its tallest part other than the buttons and USB-C: the antenna (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "XiaoT",
+   "expression": "4.4 mm",
+   "comment": "Super Mini board + USB-C (Erik measured: height at the USB-C)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbOver",
+   "expression": "1.5 mm",
+   "comment": "USB-C overhang past the Super Mini's end (Erik measured: 25 to the USB-C face - 23.5 board)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbW",
+   "expression": "8.8 mm",
+   "comment": "Super Mini USB-C shell width (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbLen",
+   "expression": "7.3 mm",
+   "comment": "Super Mini USB-C shell length, face to back end (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbClear",
+   "expression": "0.2 mm",
+   "comment": "USB-C notch: gap each side of the receptacle (Erik: 0.1 narrower than Clear)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbSkinT",
+   "expression": "0.1 mm",
+   "comment": "skin filling the USB-C notch on the bed, cut away after printing (Erik 2026-12-20: the corner piece beside the notch peeled up)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BridgeGap",
+   "expression": "0.1 mm",
+   "comment": "USB-C bridge: gap each side in the notch (glue)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BridgeUsbGap",
+   "expression": "0.2 mm",
+   "comment": "USB-C bridge: gap to the USB-C shell (do not glue there)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BridgeWrap",
+   "expression": "0.5 mm",
+   "comment": "USB-C bridge: how far its legs reach down round the connector's corners (0.45 wide at the tip)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BtnFromEnd",
+   "expression": "7.8 mm",
+   "comment": "button centre from the board's USB-C end (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BtnFromSide",
+   "expression": "4.5 mm",
+   "comment": "button centre from a long edge (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "MagD",
+   "expression": "8 mm",
+   "comment": "magnet disc diameter"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "MagT",
+   "expression": "0.6 mm",
+   "comment": "magnet disc thickness (Erik measured 0.6)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "Clear",
+   "expression": "0.3 mm",
+   "comment": "gap around parts"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "SheetT",
+   "expression": "1 mm",
+   "comment": "front sheet: 1 mm acrylic (glass-ready: flat, no holes)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "MaskT",
+   "expression": "0.1 mm",
+   "comment": "white vinyl mask on the back of the sheet (all of it but the window)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TapeT",
+   "expression": "0.15 mm",
+   "comment": "tape between the mask and the tray's rim and chin strip (Erik: 3M 9448A, 0.15)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "XiaoGap",
+   "expression": "0.65 mm",
+   "comment": "panel back to the board's underside: 0.45 joints + 0.2 clearance (the mask took 0.1)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "Fold",
+   "expression": "2.5 mm",
+   "comment": "room under the panel for the cable fold (Erik: 2 was snug)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChinWall",
+   "expression": "1.5 mm",
+   "comment": "bottom wall; the chin strip carries the sheet there (Erik: 1.0 printed poorly by the USB-C; 1.5, the USB-C recessed 0.3)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RimW",
+   "expression": "1.2 mm",
+   "comment": "side and top rim the sheet rests on (through the mask and tape)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "SheetGap",
+   "expression": "0.15 mm",
+   "comment": "fit gap round the sheet in its pocket, per side"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "SheetLip",
+   "expression": "0.8 mm",
+   "comment": "lip round the sheet, flush with its face (Erik); keep SheetLip + SheetGap below ChinWall, or the bottom lip runs past the bottom wall"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "SideExtra",
+   "expression": "1.5 mm",
+   "comment": "extra width each side (Erik): a wider sheet; thicker walls round the panel, a wider cavity in the chin"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChinExtra",
+   "expression": "1.5 mm",
+   "comment": "chin made taller (Erik); must leave the inductor below the panel (checked)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "Wall",
+   "expression": "RimW + SheetGap + SheetLip",
+   "comment": "side and top wall: rim + gap + lip"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "CornerR",
+   "expression": "0.8 mm",
+   "comment": "outer corner radius (Erik: 0.8; the sheet, its pocket and the cavity are square)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "Mask",
+   "expression": "0.5 mm",
+   "comment": "frame overlap onto the active area, per side"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PicRatio",
+   "expression": "4 / 3",
+   "unit": "",
+   "comment": "picture height / width (Erik: 3:4; 1 = square, 1.5 = full screen)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "MagSkin",
+   "expression": "0.4 mm",
+   "comment": "plastic between magnet and fridge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "MagGap",
+   "expression": "0.2 mm",
+   "comment": "magnet pocket oversize"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BackWall",
+   "expression": "MagSkin + MagT",
+   "comment": "back wall thickness: exactly skin + magnet, so the pockets are flush inside"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BackR",
+   "expression": "0.8 mm",
+   "comment": "fillet on the back face's outer edge (keep it no larger than CornerR)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RimR",
+   "expression": "0.3 mm",
+   "comment": "fillet on the lip's top outer edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "CaseW",
+   "expression": "PanelW + 2 * (Clear + SideExtra + Wall)",
+   "comment": "overall width (no frame: the mask covers the panel border)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PanelY",
+   "expression": "max(7.3 mm + Clear, ChinWall + Fold + Clear) + ChinExtra",
+   "comment": "panel bottom edge (9.1, as the archived XIAO case: the sheet and template stay); the Super Mini's USB-C lies behind the board, clear of the panel, so it no longer sets this"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "CaseH",
+   "expression": "PanelY + PanelH + Clear + Wall",
+   "comment": "overall height"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "InnerD",
+   "expression": "max(max(MaskT + PanelT + BattT + 2 * Clear, MaskT + PanelT + XiaoGap + XiaoBodyT + Clear), MaskT + PanelT + XiaoGap + XiaoT - BackWall, 7.15 mm - SheetT - BackWall)",
+   "comment": "inside depth: panel + battery, panel + board, the USB-C ending flush with the back face, and never under 7.15 overall"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ShellH",
+   "expression": "BackWall + InnerD",
+   "comment": "back shell height; the front frame sits on it"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PanelX",
+   "expression": "Wall + SideExtra + Clear",
+   "comment": "panel left edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "WinX",
+   "expression": "PanelX + AALeft + Mask",
+   "comment": "window left"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "WinY",
+   "expression": "PanelY + PanelH - AATop - Mask - (AAW - 2 * Mask) * PicRatio",
+   "comment": "window bottom (the picture sits at the top of the panel)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "WinW",
+   "expression": "AAW - 2 * Mask",
+   "comment": "window width"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "WinH",
+   "expression": "WinW * PicRatio",
+   "comment": "window height"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "XiaoX",
+   "expression": "CaseW - Wall - Clear - XiaoH",
+   "comment": "XIAO left edge (upright, at the right)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "XiaoY",
+   "expression": "max(UsbOver, ChinWall + Clear)",
+   "comment": "Super Mini bottom edge: the USB-C face flush with the case's bottom edge, unless that would put the board's end within Clear of the bottom wall; then the face sits back from the edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbCX",
+   "expression": "XiaoX + XiaoH / 2",
+   "comment": "USB-C centre x"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PinX",
+   "expression": "XiaoX + XiaoH - BtnFromSide",
+   "comment": "reset button x: RST is on the 5V/GND edge, against the side wall in mounting A (Erik's photos)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PinY",
+   "expression": "XiaoY + BtnFromEnd",
+   "comment": "front pinhole y"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "LedgeT",
+   "expression": "0.8 mm",
+   "comment": "chin strip thickness (a separate part under the sheet: tape area)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "LedgeTop",
+   "expression": "PanelY - Fold - Clear",
+   "comment": "top edge of the chin strip under the cable fold and the board"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "FpcExitW",
+   "expression": "20.256 mm",
+   "comment": "panel cable width where it leaves the panel (datasheet)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopY",
+   "expression": "PanelY - Clear",
+   "comment": "top edge of the chin strip left of the cable fold: stops the panel's bottom edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopEnd",
+   "expression": "PanelX + (PanelW - FpcExitW) / 2 - Clear",
+   "comment": "right end of the panel stop (the cable fold starts here)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StripGap",
+   "expression": "0.1 mm",
+   "comment": "fit gap between the chin strip and its step"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StripEnd",
+   "expression": "UsbCX - UsbW / 2 - UsbClear - 1 mm",
+   "comment": "right end of the chin strip and its step: 1.0 short of the USB-C notch, so the wall between them is no thin fin (Erik)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StripChamfer",
+   "expression": "0.2 mm",
+   "comment": "chamfer on the strip's outer corner (the step's corner stays off the lip's inside corner)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BondZ",
+   "expression": "ShellH - MaskT - TapeT",
+   "comment": "tray rim height: the mask and the tape lie on the rim, rib and ledge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BoardT",
+   "expression": "1.6 mm",
+   "comment": "adapter board thickness"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndW",
+   "expression": "5 mm",
+   "comment": "inductor footprint (square)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndT",
+   "expression": "3.7 mm",
+   "comment": "inductor height above the board (5.3 with the board)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndFromEdge",
+   "expression": "1.7 mm",
+   "comment": "inductor from the board's long (bottom) edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndFromEnd",
+   "expression": "7.5 mm",
+   "comment": "inductor from the board's header end (left)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "IndClear",
+   "expression": "0.2 mm",
+   "comment": "inductor face to the mask on the back of the sheet"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdGap",
+   "expression": "0.3 mm",
+   "comment": "adapter pocket oversize, per side (Erik: 0.2 was tight; at 0.3 it meets the left and chin walls)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdX",
+   "expression": "Wall + Clear",
+   "comment": "adapter left edge (header end)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdY",
+   "expression": "ChinWall + Clear",
+   "comment": "adapter bottom edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AdPocket",
+   "expression": "MaskT + IndClear + IndT + BoardT - InnerD",
+   "comment": "adapter pocket depth into the back wall (the inductor reaches to IndClear behind the mask)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChinBoxTop",
+   "expression": "max(AdY + AdapterW, XiaoY + XiaoW) + Clear",
+   "comment": "top of the wider chin box (adapter and board)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BattL",
+   "expression": "51.5 mm",
+   "comment": "battery length, across the case (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BattH",
+   "expression": "34 mm",
+   "comment": "battery width, up the case (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BattX",
+   "expression": "(CaseW - BattL) / 2",
+   "comment": "battery left edge (centred)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BattY",
+   "expression": "CaseH - Wall - Clear - BattH",
+   "comment": "battery bottom edge (at the top of the cavity)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "DiscInset",
+   "expression": "Wall + SideExtra + 1 mm + MagD / 2",
+   "comment": "disc centre from the outer side (inside the thicker side walls)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "DiscLowY",
+   "expression": "ChinBoxTop + 1 mm + MagD / 2",
+   "comment": "lower disc row (above the adapter and the board)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "DiscTopY",
+   "expression": "CaseH - 9 mm",
+   "comment": "upper disc row (acrylic: where it sat with the 4 mm corners)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "DiscMidY",
+   "expression": "(DiscLowY + DiscTopY) / 2",
+   "comment": "middle disc row"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "DiscLowYR",
+   "expression": "DiscLowY",
+   "comment": "lower right disc (same row)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PanelTMeas",
+   "expression": "0.9 mm",
+   "comment": "panel thickness Erik measured (PanelT stays 1.0 so the case stays 7.15); the ribs use this"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "FoamT",
+   "expression": "1 mm",
+   "comment": "foam tape on the ribs (Erik: 1 mm)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "FoamSquash",
+   "expression": "0.3 mm",
+   "comment": "how much the panel squeezes the rib foam"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibW",
+   "expression": "3 mm",
+   "comment": "rib width (a 3 mm strip of foam on top)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibTopZ",
+   "expression": "ShellH - MaskT - PanelTMeas - FoamT + FoamSquash",
+   "comment": "rib top, from the back face"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibLowX0",
+   "expression": "DiscInset + (MagD + MagGap) / 2 + 0.5 mm",
+   "comment": "left end of both ribs (clear of the left discs; wires pass left of it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibLowX1",
+   "expression": "AdX + AdapterH",
+   "comment": "right end of the lower rib (the adapter's end: ribbon, wires and cables pass right of it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibLowY",
+   "expression": "ChinBoxTop",
+   "comment": "lower rib, just above the adapter and the board (wires run above it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "MpuW",
+   "expression": "15.7 mm",
+   "comment": "MPU board width (Erik measured 20.2 x 15.7); it lies between the ribs (Erik)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibHiX0",
+   "expression": "RibLowX0",
+   "comment": "left end of the upper rib"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibHiX1",
+   "expression": "CaseW - RibLowX0",
+   "comment": "right end of the upper rib (clear of the right discs; battery wires pass right of it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RibHiY",
+   "expression": "RibLowY + RibW + MpuW + 2 * Clear",
+   "comment": "upper rib: just far enough above the lower rib for the MPU board between them (no stock antenna on this board)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "McuPcbT",
+   "expression": "1.2 mm",
+   "comment": "Super Mini board thickness (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BtnW",
+   "expression": "4 mm",
+   "comment": "button size across the board (EST: detailed STEP model)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BtnL",
+   "expression": "2.4 mm",
+   "comment": "button size along the board (EST: detailed STEP model)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BtnT",
+   "expression": "1.8 mm",
+   "comment": "button height above the board (Erik measured: 3.0 with the 1.2 board)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "McuFront",
+   "expression": "ShellH - MaskT - PanelT - XiaoGap",
+   "comment": "z of the Super Mini's underside (pads, toward the front)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbR",
+   "expression": "(XiaoT - McuPcbT) / 2",
+   "comment": "USB-C shell's corner radius: half its height (EST: the USB-C shape, fully round ends)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbZ",
+   "expression": "McuFront - McuPcbT - UsbR",
+   "comment": "USB-C shell's middle, from the back face"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderT",
+   "expression": "0.5 mm",
+   "comment": "height of the parts on the board's underside (Erik: about 0.5)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderAX0",
+   "expression": "7.7 mm",
+   "comment": "underside parts by B+/B- (charger side): x from the 5V/GND edge (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderAX1",
+   "expression": "11.8 mm",
+   "comment": "underside parts by B+/B-: x end (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderAY0",
+   "expression": "2.3 mm",
+   "comment": "underside parts by B+/B-: y from the USB-C end (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderAY1",
+   "expression": "5.8 mm",
+   "comment": "underside parts by B+/B-: y end (EST, photo); below the panel"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderBX0",
+   "expression": "10.2 mm",
+   "comment": "two underside parts by pads 47/48: x from the 5V/GND edge (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderBX1",
+   "expression": "11.9 mm",
+   "comment": "two underside parts by pads 47/48: x end (EST, photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderBY0",
+   "expression": "8 mm",
+   "comment": "two underside parts by pads 47/48: y from the board's USB-C end (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UnderBY1",
+   "expression": "10 mm",
+   "comment": "two underside parts by pads 47/48: y end (Erik measured); partly behind the panel"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BtnBackZ",
+   "expression": "McuFront - McuPcbT - BtnT",
+   "comment": "z of the button tops (toward the back)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BtnRecess",
+   "expression": "max(BackWall + 0.2 mm - BtnBackZ, 0 mm)",
+   "comment": "recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "SlotW",
+   "expression": "0.4 mm",
+   "comment": "slot round the reset tab (Erik 2026-12-19: 0.4; a 0.2 nozzle if a 0.4 one fuses it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TabW",
+   "expression": "4 mm",
+   "comment": "reset tab width (Erik 2026-12-19: slimmer; the plunger is 1.6)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TabFreeY",
+   "expression": "XiaoY - UsbOver + UsbLen + Clear + 1.2 mm",
+   "comment": "tab's free end, 1.2 above the USB-C notch: a SlotW slot and the wall under it (0.8 with the 0.4 slot; Erik 2026-12-19: no cut into the notch)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TabHinge",
+   "expression": "8.5 mm",
+   "comment": "hinge distance above the button (sets the press: about 2-3 N to flex the tab to it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "TabL",
+   "expression": "PinY + TabHinge - TabFreeY",
+   "comment": "reset tab length, free end to hinge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubW",
+   "expression": "1.2 mm",
+   "comment": "nub on the tab's inside, over the reset button (square)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubY",
+   "expression": "max(PinY, TabFreeY + 0.2 mm + NubW / 2)",
+   "comment": "nub centre: on the tab's round end, pressing the upper part of the 1.6 plunger"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubGap",
+   "expression": "0.3 mm",
+   "comment": "nub to button gap at rest, so the flush tab never presses it"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopGap",
+   "expression": "0.1 mm",
+   "comment": "board's travel along its length, between the bottom stops and the posts (Erik: snug)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PinRow",
+   "expression": "1.38 mm",
+   "comment": "pin-hole centres from the board's long edges (rows 15.24 apart; EST)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "GrooveD",
+   "expression": "AdPocket",
+   "comment": "depth of the wire grooves in the back wall (Erik: as deep as the adapter's pocket)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "GrooveInX0",
+   "expression": "XiaoX - 1 mm",
+   "comment": "adapter-side groove: left edge (wires arrive from the left)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "GrooveInX1",
+   "expression": "XiaoX + PinRow + 1 mm",
+   "comment": "adapter-side groove: right edge, 1 past the hole centres"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "GrooveInY0",
+   "expression": "XiaoY + 5 mm",
+   "comment": "adapter-side groove: bottom, below pin 1"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "GrooveY1",
+   "expression": "XiaoY + XiaoW + StopGap",
+   "comment": "top of both grooves: the board's top end (the stop posts start there)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "GrooveWallX0",
+   "expression": "XiaoX + XiaoH - PinRow - 2.6 mm",
+   "comment": "wall-side groove: left edge (MPU wires arrive across the board)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "GrooveWallY0",
+   "expression": "TabFreeY + TabL + 1.2 mm",
+   "comment": "wall-side groove: bottom, 1.2 above the flap's slot ends"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "NubH",
+   "expression": "max(BtnBackZ - BackWall - NubGap, 0 mm)",
+   "comment": "nub height from the back wall's inside (built only when 0.1 or more; else the flat tab presses the button)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipBoardT",
+   "expression": "2.1 mm",
+   "comment": "Super Mini board + ESP chip (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipFromEnd",
+   "expression": "15 mm",
+   "comment": "ESP chip centre from the board's USB-C end (Erik measured); centred across the board (photo)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "ChipW",
+   "expression": "6.5 mm",
+   "comment": "ESP chip body, square, turned 45 degrees on the board (Erik measured: about 6.5)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadD",
+   "expression": "4.2 mm",
+   "comment": "chip pad diameter: the largest round pad that keeps 0.4 from the flap's slot (and 0.5 inside the chip)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadShift",
+   "expression": "1.1 mm",
+   "comment": "pad centre moved from the chip's centre toward the TX side, off the reset flap's slot"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadX",
+   "expression": "XiaoX + XiaoH / 2 - PadShift",
+   "comment": "chip pad centre x"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadY",
+   "expression": "XiaoY + ChipFromEnd",
+   "comment": "chip pad centre y"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "PadTopZ",
+   "expression": "McuFront - ChipBoardT",
+   "comment": "chip pad top: on the chip with the board at its drawn height"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntX0",
+   "expression": "3.5 mm",
+   "comment": "chip antenna's near end from the board's TX (pin 7) edge (Erik measured)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "AntX1",
+   "expression": "XiaoH - 7.7 mm",
+   "comment": "chip antenna's far end from the board's TX edge (Erik measured: 7.7 from the pin 8 edge)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopY0",
+   "expression": "XiaoY + XiaoW + StopGap",
+   "comment": "stop posts: StopGap past the board's top end"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BotStopY1",
+   "expression": "XiaoY",
+   "comment": "bottom stops' face: the board's end, with the USB-C face flush with the case's edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopTopZ",
+   "expression": "ShellH - MaskT - PanelT - Clear",
+   "comment": "stop posts' top: Clear behind the panel's back (catches the board's whole edge)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLX0",
+   "expression": "XiaoX",
+   "comment": "left stop post: from the board's TX edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLX1",
+   "expression": "XiaoX + AntX0 - 0.6 mm",
+   "comment": "left stop post: to 0.6 short of the antenna"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopLL",
+   "expression": "2 mm",
+   "comment": "left stop post depth along the board"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopRX0",
+   "expression": "XiaoX + XiaoH - 3.45 mm",
+   "comment": "right stop post: from here to the side wall (joins the wall step, clear of the antenna)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "StopRL",
+   "expression": "1.2 mm",
+   "comment": "right stop post depth along the board (keeps 0.5 from the lower-right disc pocket)"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "name": "ShellOutline"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     "CaseW",
+     0
+    ],
+    [
+     "CaseW",
+     "CaseH"
+    ],
+    [
+     0,
+     "CaseH"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.fillet",
+  "params": {
+   "points": [
+    "l1.start",
+    "l1.end",
+    "l2.end",
+    "l3.end"
+   ],
+   "radius": "CornerR"
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "ShellH + SheetT",
+   "name": "Shell",
+   "body_name": "Tray"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "ShellH + SheetT",
+   "name": "SheetPocket"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "SheetLip",
+     "SheetLip"
+    ],
+    [
+     "CaseW - SheetLip",
+     "SheetLip"
+    ],
+    [
+     "CaseW - SheetLip",
+     "CaseH - SheetLip"
+    ],
+    [
+     "SheetLip",
+     "CaseH - SheetLip"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "SheetT + MaskT + TapeT",
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "SheetPocketCut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BondZ",
+   "name": "Cavity"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "Wall",
+     "ChinWall"
+    ],
+    [
+     "CaseW - Wall",
+     "ChinWall"
+    ],
+    [
+     "CaseW - Wall",
+     "ChinBoxTop"
+    ],
+    [
+     "CaseW - Wall - SideExtra",
+     "ChinBoxTop"
+    ],
+    [
+     "CaseW - Wall - SideExtra",
+     "CaseH - Wall"
+    ],
+    [
+     "Wall + SideExtra",
+     "CaseH - Wall"
+    ],
+    [
+     "Wall + SideExtra",
+     "ChinBoxTop"
+    ],
+    [
+     "Wall",
+     "ChinBoxTop"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "InnerD - MaskT - TapeT",
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "Hollow"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "MagnetPockets"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "DiscInset",
+    "DiscLowY"
+   ],
+   "diameter": 8
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c1"
+   ],
+   "type": "diameter",
+   "value": "MagD + MagGap"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "CaseW - DiscInset",
+    "DiscLowYR"
+   ],
+   "diameter": 8
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c2"
+   ],
+   "type": "diameter",
+   "value": "MagD + MagGap"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "DiscInset",
+    "DiscMidY"
+   ],
+   "diameter": 8
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c3"
+   ],
+   "type": "diameter",
+   "value": "MagD + MagGap"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "CaseW - DiscInset",
+    "DiscMidY"
+   ],
+   "diameter": 8
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c4"
+   ],
+   "type": "diameter",
+   "value": "MagD + MagGap"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "DiscInset",
+    "DiscTopY"
+   ],
+   "diameter": 8
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c5"
+   ],
+   "type": "diameter",
+   "value": "MagD + MagGap"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "CaseW - DiscInset",
+    "DiscTopY"
+   ],
+   "diameter": 8
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c6"
+   ],
+   "type": "diameter",
+   "value": "MagD + MagGap"
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "MagT",
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "Pockets"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BondZ",
+   "name": "ChinStep"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "SheetLip + 0 mm + StripChamfer",
+     "SheetLip + 0 mm"
+    ],
+    [
+     "StripEnd",
+     "SheetLip + 0 mm"
+    ],
+    [
+     "StripEnd",
+     "LedgeTop"
+    ],
+    [
+     "StopEnd",
+     "LedgeTop"
+    ],
+    [
+     "StopEnd",
+     "StopY"
+    ],
+    [
+     "SheetLip + 0 mm",
+     "StopY"
+    ],
+    [
+     "SheetLip + 0 mm",
+     "SheetLip + 0 mm + StripChamfer"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "LedgeT",
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "ChinStepCut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BondZ - LedgeT",
+   "name": "ChinStripOutline"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "SheetLip + StripGap + StripChamfer",
+     "SheetLip + StripGap"
+    ],
+    [
+     "StripEnd",
+     "SheetLip + StripGap"
+    ],
+    [
+     "StripEnd",
+     "LedgeTop"
+    ],
+    [
+     "StopEnd",
+     "LedgeTop"
+    ],
+    [
+     "StopEnd",
+     "StopY"
+    ],
+    [
+     "SheetLip + StripGap",
+     "StopY"
+    ],
+    [
+     "SheetLip + StripGap",
+     "SheetLip + StripGap + StripChamfer"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "LedgeT",
+   "operation": "new",
+   "name": "Strip",
+   "body_name": "ChinStrip"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BondZ",
+   "name": "InductorHole"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "AdX + IndFromEnd - Clear",
+     "AdY + IndFromEdge - Clear"
+    ],
+    [
+     "AdX + IndFromEnd + IndW + Clear",
+     "AdY + IndFromEdge - Clear"
+    ],
+    [
+     "AdX + IndFromEnd + IndW + Clear",
+     "AdY + IndFromEdge + IndW + Clear"
+    ],
+    [
+     "AdX + IndFromEnd - Clear",
+     "AdY + IndFromEdge + IndW + Clear"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "LedgeT",
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "ChinStrip"
+   ],
+   "name": "InductorHoleCut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "AdapterPocket"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "AdX - AdGap",
+     "AdY - AdGap"
+    ],
+    [
+     "AdX + AdapterH + AdGap",
+     "AdY - AdGap"
+    ],
+    [
+     "AdX + AdapterH + AdGap",
+     "AdY + AdapterW + AdGap"
+    ],
+    [
+     "AdX - AdGap",
+     "AdY + AdapterW + AdGap"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "AdPocket",
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "AdapterPocketCut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "name": "ResetFlapSlot"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "PinX - TabW / 2",
+     "TabFreeY + TabL"
+    ],
+    [
+     "PinX - TabW / 2 - SlotW",
+     "TabFreeY + TabL"
+    ],
+    [
+     "PinX - TabW / 2 - SlotW",
+     "TabFreeY + TabW / 2"
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.arc.three_point",
+  "params": {
+   "start": [
+    "PinX - TabW / 2 - SlotW",
+    "TabFreeY + TabW / 2"
+   ],
+   "through": [
+    "PinX",
+    "TabFreeY - SlotW"
+   ],
+   "end": [
+    "PinX + TabW / 2 + SlotW",
+    "TabFreeY + TabW / 2"
+   ]
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "PinX + TabW / 2 + SlotW",
+     "TabFreeY + TabW / 2"
+    ],
+    [
+     "PinX + TabW / 2 + SlotW",
+     "TabFreeY + TabL"
+    ],
+    [
+     "PinX + TabW / 2",
+     "TabFreeY + TabL"
+    ],
+    [
+     "PinX + TabW / 2",
+     "TabFreeY + TabW / 2"
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.arc.three_point",
+  "params": {
+   "start": [
+    "PinX + TabW / 2",
+    "TabFreeY + TabW / 2"
+   ],
+   "through": [
+    "PinX",
+    "TabFreeY"
+   ],
+   "end": [
+    "PinX - TabW / 2",
+    "TabFreeY + TabW / 2"
+   ]
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "PinX - TabW / 2",
+     "TabFreeY + TabW / 2"
+    ],
+    [
+     "PinX - TabW / 2",
+     "TabFreeY + TabL"
+    ]
+   ]
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "BackWall",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "ResetFlapSlotCut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "ResetNub"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "PinX - NubW / 2",
+     "NubY - NubW / 2"
+    ],
+    [
+     "PinX + NubW / 2",
+     "NubY - NubW / 2"
+    ],
+    [
+     "PinX + NubW / 2",
+     "NubY + NubW / 2"
+    ],
+    [
+     "PinX - NubW / 2",
+     "NubY + NubW / 2"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "NubH",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "ResetNubJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "WireGrooves"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "GrooveInX0",
+     "GrooveInY0"
+    ],
+    [
+     "GrooveInX1",
+     "GrooveInY0"
+    ],
+    [
+     "GrooveInX1",
+     "GrooveY1"
+    ],
+    [
+     "GrooveInX0",
+     "GrooveY1"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "GrooveWallX0",
+     "GrooveWallY0"
+    ],
+    [
+     "CaseW - Wall",
+     "GrooveWallY0"
+    ],
+    [
+     "CaseW - Wall",
+     "GrooveY1"
+    ],
+    [
+     "GrooveWallX0",
+     "GrooveY1"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "GrooveD",
+   "direction": "negative",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "WireGrooveCut"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "ChipPad"
+  }
+ },
+ {
+  "command": "sketch.circle.center",
+  "params": {
+   "center": [
+    "PadX",
+    "PadY"
+   ],
+   "diameter": 3
+  }
+ },
+ {
+  "command": "sketch.dimension",
+  "params": {
+   "entities": [
+    "c1"
+   ],
+   "type": "diameter",
+   "value": "PadD"
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "PadTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "ChipPadJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "StopPosts"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "StopLX0",
+     "StopY0"
+    ],
+    [
+     "StopLX1",
+     "StopY0"
+    ],
+    [
+     "StopLX1",
+     "StopY0 + StopLL"
+    ],
+    [
+     "StopLX0",
+     "StopY0 + StopLL"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "StopRX0",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0 + StopRL"
+    ],
+    [
+     "StopRX0",
+     "StopY0 + StopRL"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "StopTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "StopPostsJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "SideWallToPost"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "CaseW - Wall - SideExtra",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "StopY0"
+    ],
+    [
+     "CaseW - Wall",
+     "ChinBoxTop"
+    ],
+    [
+     "CaseW - Wall - SideExtra",
+     "ChinBoxTop"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "BondZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "SideWallToPostJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "BottomStops"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "XiaoX",
+     "ChinWall - 0.1 mm"
+    ],
+    [
+     "XiaoX + XiaoH",
+     "ChinWall - 0.1 mm"
+    ],
+    [
+     "XiaoX + XiaoH",
+     "BotStopY1"
+    ],
+    [
+     "XiaoX",
+     "BotStopY1"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "StopTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "BottomStopsJoin"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "UsbZ",
+   "name": "UsbNotch"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "UsbCX - UsbW / 2 - UsbClear",
+     "-1 mm"
+    ],
+    [
+     "UsbCX + UsbW / 2 + UsbClear",
+     "-1 mm"
+    ],
+    [
+     "UsbCX + UsbW / 2 + UsbClear",
+     "XiaoY - UsbOver + UsbLen + Clear"
+    ],
+    [
+     "UsbCX - UsbW / 2 - UsbClear",
+     "XiaoY - UsbOver + UsbLen + Clear"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "ShellH + SheetT - UsbZ",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbNotchCut"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW - 2 * UsbR",
+   "width": "XiaoY - UsbOver + UsbLen + Clear + 1 mm",
+   "height": "UsbZ + 1 mm",
+   "corner": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "-1 mm",
+    "-1 mm"
+   ],
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbNotchFlat"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR + UsbClear",
+   "height": "XiaoY - UsbOver + UsbLen + Clear + 1 mm",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbNotchRoundL"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX + UsbW / 2 - UsbR",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR + UsbClear",
+   "height": "XiaoY - UsbOver + UsbLen + Clear + 1 mm",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbNotchRoundR"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW + 2 * UsbClear",
+   "width": "XiaoY - UsbOver + UsbLen + Clear",
+   "height": "UsbSkinT",
+   "corner": [
+    "UsbCX - UsbW / 2 - UsbClear",
+    "0 mm",
+    "0 mm"
+   ],
+   "operation": "new",
+   "name": "UsbSkinBox",
+   "body_name": "UsbSkin"
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "UsbSkin",
+   "tools": [
+    "Tray"
+   ],
+   "operation": "cut",
+   "keep_tools": true,
+   "name": "UsbSkinTrim"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "ShellH",
+   "name": "SheetOutline"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "SheetLip + SheetGap",
+     "SheetLip + SheetGap"
+    ],
+    [
+     "CaseW - SheetLip - SheetGap",
+     "SheetLip + SheetGap"
+    ],
+    [
+     "CaseW - SheetLip - SheetGap",
+     "CaseH - SheetLip - SheetGap"
+    ],
+    [
+     "SheetLip + SheetGap",
+     "CaseH - SheetLip - SheetGap"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "SheetT",
+   "operation": "new",
+   "name": "Sheet",
+   "body_name": "FrontSheet"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW + 2 * UsbClear - 2 * BridgeGap",
+   "width": "ChinWall",
+   "height": "BondZ - (McuFront - McuPcbT + BridgeUsbGap - BridgeWrap)",
+   "corner": [
+    "UsbCX - UsbW / 2 - UsbClear + BridgeGap",
+    "0 mm",
+    "McuFront - McuPcbT + BridgeUsbGap - BridgeWrap"
+   ],
+   "operation": "new",
+   "name": "BridgeBlock",
+   "body_name": "UsbBridge"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW + 2 * UsbClear - 2 * BridgeGap",
+   "width": "SheetLip",
+   "height": "ShellH + SheetT - BondZ",
+   "corner": [
+    "UsbCX - UsbW / 2 - UsbClear + BridgeGap",
+    "0 mm",
+    "BondZ"
+   ],
+   "operation": "join",
+   "targets": [
+    "UsbBridge"
+   ],
+   "name": "BridgeLip"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW - 2 * UsbR",
+   "width": "ChinWall + 2 mm",
+   "height": "UsbR + BridgeUsbGap",
+   "corner": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "operation": "cut",
+   "targets": [
+    "UsbBridge"
+   ],
+   "name": "BridgeWrapFlat"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR + BridgeUsbGap",
+   "height": "ChinWall + 2 mm",
+   "operation": "cut",
+   "targets": [
+    "UsbBridge"
+   ],
+   "name": "BridgeWrapL"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX + UsbW / 2 - UsbR",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR + BridgeUsbGap",
+   "height": "ChinWall + 2 mm",
+   "operation": "cut",
+   "targets": [
+    "UsbBridge"
+   ],
+   "name": "BridgeWrapR"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "BackWall",
+   "name": "FoamRibs"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "RibLowX0",
+     "RibLowY"
+    ],
+    [
+     "RibLowX1",
+     "RibLowY"
+    ],
+    [
+     "RibLowX1",
+     "RibLowY + RibW"
+    ],
+    [
+     "RibLowX0",
+     "RibLowY + RibW"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "RibHiX0",
+     "RibHiY"
+    ],
+    [
+     "RibHiX1",
+     "RibHiY"
+    ],
+    [
+     "RibHiX1",
+     "RibHiY + RibW"
+    ],
+    [
+     "RibHiX0",
+     "RibHiY + RibW"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "RibTopZ - BackWall",
+   "operation": "join",
+   "targets": [
+    "Tray"
+   ],
+   "name": "Ribs"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "AdapterH",
+   "width": "AdapterW",
+   "height": "BoardT",
+   "corner": [
+    "AdX",
+    "AdY",
+    "BackWall - AdPocket"
+   ],
+   "operation": "new",
+   "name": "FitBoard",
+   "body_name": "FitAdapter"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "IndW",
+   "width": "IndW",
+   "height": "IndT",
+   "corner": [
+    "AdX + IndFromEnd",
+    "AdY + IndFromEdge",
+    "BackWall - AdPocket + BoardT"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitAdapter"
+   ],
+   "name": "FitInductor"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "PanelW",
+   "width": "PanelH",
+   "height": "PanelT",
+   "corner": [
+    "PanelX",
+    "PanelY",
+    "ShellH - MaskT - PanelT"
+   ],
+   "operation": "new",
+   "name": "FitPanelBox",
+   "body_name": "FitPanel"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "BattL",
+   "width": "BattH",
+   "height": "BattT",
+   "corner": [
+    "BattX",
+    "BattY",
+    "BackWall"
+   ],
+   "operation": "new",
+   "name": "FitBatteryBox",
+   "body_name": "FitBattery"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "XiaoH",
+   "width": "XiaoW",
+   "height": "XiaoBodyT",
+   "corner": [
+    "XiaoX",
+    "XiaoY",
+    "McuFront - XiaoBodyT"
+   ],
+   "operation": "new",
+   "name": "FitMcuBoard",
+   "body_name": "FitMcu"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW - 2 * UsbR",
+   "width": "UsbLen",
+   "height": "XiaoT - McuPcbT",
+   "corner": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "XiaoY - UsbOver",
+    "McuFront - XiaoT"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUsb"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "XiaoY - UsbOver",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR",
+   "height": "UsbLen",
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUsbL"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX + UsbW / 2 - UsbR",
+    "XiaoY - UsbOver",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR",
+   "height": "UsbLen",
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUsbR"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "BtnW",
+   "width": "BtnL",
+   "height": "BtnT",
+   "corner": [
+    "XiaoX + XiaoH - BtnFromSide - BtnW / 2",
+    "XiaoY + BtnFromEnd - BtnL / 2",
+    "BtnBackZ"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuBtnA"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "BtnW",
+   "width": "BtnL",
+   "height": "BtnT",
+   "corner": [
+    "XiaoX + BtnFromSide - BtnW / 2",
+    "XiaoY + BtnFromEnd - BtnL / 2",
+    "BtnBackZ"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuBtnB"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "PadX",
+    "PadY",
+    "McuFront - XiaoBodyT - 0.1 mm"
+   ],
+   "radius": "PadD / 2 + 0.1 mm",
+   "height": "max(XiaoBodyT - ChipBoardT, 0 mm) + 0.11 mm",
+   "operation": "cut",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuChip"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UnderAX1 - UnderAX0",
+   "width": "UnderAY1 - UnderAY0",
+   "height": "UnderT",
+   "corner": [
+    "XiaoX + XiaoH - UnderAX1",
+    "XiaoY + UnderAY0",
+    "McuFront"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUnderA"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UnderBX1 - UnderBX0",
+   "width": "UnderBY1 - UnderBY0",
+   "height": "UnderT",
+   "corner": [
+    "XiaoX + XiaoH - UnderBX1",
+    "XiaoY + UnderBY0",
+    "McuFront"
+   ],
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUnderB"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     32.95,
+     0,
+     0
+    ],
+    [
+     32.95,
+     97.19,
+     0
+    ],
+    [
+     0,
+     48.595,
+     0
+    ],
+    [
+     0.23431457505076203,
+     0.23431457505076203,
+     0
+    ],
+    [
+     65.66568542494925,
+     0.23431457505076203,
+     0
+    ],
+    [
+     65.66568542494925,
+     96.95568542494924,
+     0
+    ],
+    [
+     0.23431457505076203,
+     96.95568542494924,
+     0
+    ],
+    [
+     65.9,
+     48.595,
+     0
+    ],
+    [
+     62.07500000000001,
+     0,
+     0
+    ]
+   ],
+   "radius": "BackR",
+   "body": "Tray",
+   "name": "BackEdgeFillet"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     32.95,
+     0,
+     7.15
+    ],
+    [
+     32.95,
+     97.19,
+     7.15
+    ],
+    [
+     0,
+     48.595,
+     7.15
+    ],
+    [
+     0.23431457505076203,
+     0.23431457505076203,
+     7.15
+    ],
+    [
+     65.66568542494925,
+     0.23431457505076203,
+     7.15
+    ],
+    [
+     65.66568542494925,
+     96.95568542494924,
+     7.15
+    ],
+    [
+     0.23431457505076203,
+     96.95568542494924,
+     7.15
+    ],
+    [
+     65.9,
+     48.595,
+     7.15
+    ],
+    [
+     62.07500000000001,
+     0,
+     7.15
+    ]
+   ],
+   "radius": "RimR",
+   "body": "Tray",
+   "name": "LipFillet"
+  }
+ },
+ {
+  "command": "solid.fillet",
+  "params": {
+   "edges": [
+    [
+     54.45000000000001,
+     0,
+     7.15
+    ]
+   ],
+   "radius": "RimR",
+   "body": "UsbBridge",
+   "name": "BridgeFillet"
+  }
+ },
+ {
+  "command": "solid.move",
+  "params": {
+   "bodies": [
+    "UsbBridge"
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90,
+   "origin": [
+    0,
+    0,
+    0
+   ],
+   "translate": [
+    "-(UsbCX - UsbW / 2 - UsbClear + BridgeGap)",
+    "ShellH + SheetT",
+    "0 mm"
+   ]
+  }
+ },
+ {
+  "command": "file.export_stl",
+  "params": {
+   "path": "usb_bridge.stl",
+   "bodies": [
+    "UsbBridge"
+   ]
+  }
+ }
+]

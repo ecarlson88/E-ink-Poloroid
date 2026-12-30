@@ -9,11 +9,12 @@ the rest come from datasheets (`docs/case-dimensions.md`) or are marked EST. The
 |---|---|
 | `tray_acrylic_supermini.stl` | **Print:** the tray (back on the bed) |
 | `chin_strip_acrylic_supermini.stl` | **Print:** the chin strip (flat) |
+| `usb_bridge.stl`, `usb_bridge.json` | Only for the magnet built on 2026-12-23: the glue-in USB-C bridge (outer face on the bed) |
 | `magnet_case_acrylic_supermini.solidcraft` | Open in SolidCraft: editable history and parameters |
 | `magnet_case_acrylic_supermini.step` | All bodies, fixed solids (tray, strip, sheet and the fit-check parts) |
 | `magnet_case_acrylic_supermini.json` | The SolidCraft script `build_case.py` writes |
 | `acrylic_sheet.svg` | Sheet and mask window, seen from the back; `../acrylic_template.py` makes the PDF from it |
-| `front_sheet_acrylic.stl` | The acrylic sheet (for fit checks; it is hand-cut, not printed) |
+| `front_sheet_printed.stl` | **Print:** the front, in place of the acrylic; it lies on its front face (`export_sheet.json`, which `build_case.py` writes, exports it) |
 | `check_acrylic_stack.py` | The checks (sizes, stack, fit, flap, grooves, probes, interference) |
 | `render_acrylic_supermini_*.png` | Renders: `inside` (front, sheet hidden, panel ghosted, board red, adapter green), `back`, `chin`, `flap`, `flap_back`, `grooves`, `pad` (the chip pad and stop posts, board see-through) |
 
@@ -21,6 +22,7 @@ the rest come from datasheets (`docs/case-dimensions.md`) or are marked EST. The
 
     python3 build_case.py
     solidcraft-cli run magnet_case_acrylic_supermini.json --save magnet_case_acrylic_supermini.solidcraft --out magnet_case_acrylic_supermini.step
+    solidcraft-cli run export_sheet.json
     CLI=~/.cache/solidcraft/cli/0.61.0/solidcraft-cli python3 check_acrylic_stack.py
 
 STLs: add `file.export_stl` steps (`{"path": "tray_acrylic_supermini.stl", "bodies": ["Tray"]}`, the same
@@ -36,6 +38,12 @@ Coordinates: x right and y up seen from the front, z from the back face (on the 
   glass-ready: flat, no holes. Its border is painted on the back (modelled as `MaskT` 0.1; paint is
   thinner, which only adds clearance), leaving a 3:4 window **50.6 x 67.47**, 6.70 from each side and
   4.55 from the top. Cutting and paint-mask template: `../acrylic_template.pdf`.
+- **Printed front (Erik, 2026-12-29):** replaces the acrylic, whose vinyl was hard to lay and pulled away at the
+  tape. Same outline, 64.0 x 95.29 x 1.0, in the case's filament; the window is open, 51.8 x 67.47
+  (`WinGrow`: 0.6 wider at the left and the right than the acrylic's), with a 0.6 chamfer
+  (`WinChamfer`) on its front edge. Its back is flat; `RecessD` 0.2 brings back a 60 x 10 recess in the
+  chin over the ribbon and the board (then keep the tape off the top 2.5 of the chin strip's taller left part). The tape sticks to the print itself. Without the vinyl's 0.1 it sits about 0.1
+  below the lip. The panel's face is bare in the window.
 - **Bond stack:** the paint and the tape lie on the rim, so the rim and the chin strip stop
   `MaskT + TapeT` (0.1 + 0.15) below the sheet (`BondZ` 5.90) and the case is **7.15** with the tape.
   Tape (Erik): **3M 9448A**, 0.15 (`TapeT`); cut 1 to 1.2 strips for the rim from the 10 mm roll on its
@@ -66,7 +74,7 @@ Coordinates: x right and y up seen from the front, z from the back face (on the 
   the **MPU bay** between them, 16.3 tall (`MpuW` 15.7 + 2 x 0.3). The MPU board is not modelled yet.
 - **Battery:** 51.5 x 34 x 3.3 (`FitBattery`, Erik measured), centred at the top on the back wall, with
   foam on its front (two layers of 1 mm on the 2.8 pouch; none on the 3.3 protection-board end).
-- **Magnets:** six 8 mm discs (0.6 thick), glued into pockets flush with the inside of the back wall
+- **Magnets:** six 8 mm discs (0.6 thick), glued into 8.4 pockets (`MagGap` 0.4, Erik 2026-12-26; were 8.2) flush with the inside of the back wall
   (`BackWall` = 0.4 skin + 0.6 disc), 8.65 in from each side, in rows 30.3, 59.2 and 88.2 from the
   bottom. Same pole facing out on all six. The 0.4 skin is two FDM layers: print a test patch first.
 - **Fit-check bodies** (in the STEP, not printed): `FitAdapter`, `FitPanel`, `FitBattery`, `FitMcu`.
@@ -94,12 +102,13 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   photo), and two parts 8 to 10 from the board's USB-C end (Erik measured), behind the panel
   (`UnderT`, `UnderA*`, `UnderB*`, in `FitMcu`): 0.15 to the model's 1.0 panel (0.25 to the real 0.9).
   Solder joints on the underside behind the panel must stay as low: flush-cut.
-- **Reset flap (Erik), in place of a pinhole:** a U slot (`SlotW` 0.4; Erik 2026-12-19: a 0.2 nozzle if a 0.4 one fuses it) through the back wall frees a tab
+- **Reset flap (Erik), in place of a pinhole:** a U slot (`SlotW` 0.6; Erik 2026-12-26: 0.4 squished closed on the built magnet) through the back wall frees a tab
   (`TabW` 4 wide, the full 1.0 wall) hinged `TabHinge` 8.5 above the reset button; the slots end square at the hinge
-  (Erik, 2026-12-18: the round reliefs were too fine a detail to print). Its free end is a half circle 1.2 above the
+  (Erik, 2026-12-18: the round reliefs were too fine a detail to print). Both sides of the slot have a 0.3 chamfer on
+  the back face (`FlapChamfer`, Erik 2026-12-26), so the first layer cannot close it. Its free end is a half circle 1.4 above the
   top of the USB-C notch (7.9 up), leaving a 0.8 wall between the notch and the slot round the tip (Erik, 2026-12-19:
   no cut into the notch). The tip sits 0.5 below the button's centre, so the 0.1 nub (`NubH`, `NubW` 1.2 square, centred
-  `NubY` 0.3 above the button) presses the upper 1.1 of the 1.6 plunger; it stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
+  `NubY` 0.5 above the button) presses the upper 0.9 of the 1.6 plunger; it stops 0.3 short of it (`NubGap`), so the flush tab never presses it on
   the fridge. Press the tab (magnet off the fridge): about 2-3 N to flex it, plus the button's own. PLA
   flexes enough for the few presses it gets; PETG lasts longer.
 - **USB-C notch skin (Erik, 2026-12-20):** the corner piece between the notch and the side wall peeled up
@@ -108,11 +117,24 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
   with a knife before the board goes in. The fit checks see the case as assembled (the skin's overlap with the
   USB-C is the one interference allowed). If the slicer's first layer is thicker than 0.1 the skin may vanish
   from the slice: check the preview, or set `UsbSkinT` to the first layer's height.
+- **Bridge over the USB-C (Erik, 2026-12-26):** the bottom wall is one piece with the tray over the connector, so no
+  gap shows below the acrylic. The hole follows the shell's rounded shape (`UsbR` 1.6, EST: half its height): 0.2
+  beside and behind it, 0.3 in front (`BridgeSag`, for the sag of a printed bridge; it spans about 9).
+  **Fitting the board:** wires on, before the panel, and with the skin cut away: tilt it about 10 degrees, USB-C end
+  down, slide the USB-C into the hole, then press the other end down behind the stop posts. The bottom stops are 0.5
+  above the board's back (`BotStopTopZ`) and the notch's inner end has a 0.25 relief (`TiltRelief`; 0.55 of wall
+  left to the flap's slot there) for this.
+- **Glue-in bridge for the magnet built on 2026-12-23** (open, square slot): `usb_bridge.stl` (`usb_bridge.json` makes
+  it), 9.0 x 4.25 x 1.5. It slides in from below with the sheet on. Glue its sides only, sparingly: CA must not run
+  into the connector. The new tray does not take it.
 - **Wire grooves (Erik):** the wires reach the pins from the parts side (about 2.2 of room to the back
   wall), so the back wall is thinned along both pin rows, as deep as the adapter's pocket (`GrooveD` =
   `AdPocket`, 0.45; 0.55 of wall left): along the adapter-side row from below pin 1 to the board's top,
   1 past the hole centres (`PinRow` 1.38 EST) and 1 beyond the board's edge; and at the wall-side row's
   top end (pins 9 and 8), stopping 1.2 above the flap's slot ends so the tab keeps the full wall.
+- **3.3 V wire (Erik, 2026-12-26):** do not run it up behind the panel from the 3V3 pin toward the battery: a 26 AWG
+  wire there (it fed the adapter and the MPU) pushed the panel, and the acrylic would not close. Take it straight left
+  from the 3V3 pin to the ribbon's area and on under the panel from there.
 - **Wire route:** the adapter's wires leave its pads toward its middle, over the strip with the pad labels
   (about 5 wide beside the inductor), up the adapter's header end and straight along the 3.5 channel
   between the adapter's top edge (21.8) and the lower rib (25.3), behind the panel (4 of depth), to the
@@ -142,7 +164,7 @@ HW-747 V0.0.2, measured by Erik (2026-12-16).
 
 ## Checks
 
-`check_acrylic_stack.py` (91 checks, all pass): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
+`check_acrylic_stack.py` (163 checks, all pass, including 14 poses of the board tilting in under the bridge): overall 7.15, sheet and lip, chin strip (out to the lip, no tray rim beside it), case size, the
 adapter pocket's skin, the inductor below the panel and behind the paint, the cable fold room, the
 USB-C inside the back face and 0 to 0.5 inside the bottom edge, the bottom wall, the MPU strip, the panel at 9.1, the
 underside parts' room, the back wall behind the buttons, tape, rib tops, the flap (free end into the

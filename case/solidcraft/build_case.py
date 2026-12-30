@@ -51,6 +51,8 @@ PARAMS = [
     ('UsbLen', '7.3 mm', 'Super Mini USB-C shell length, face to back end (Erik measured)'),
     ('UsbClear', '0.2 mm', 'USB-C notch: gap each side of the receptacle (Erik: 0.1 narrower than Clear)'),
     ('UsbSkinT', '0.1 mm', 'skin filling the USB-C notch on the bed, cut away after printing (Erik 2026-12-20: the corner piece beside the notch peeled up)'),
+    ('TiltRelief', '0.25 mm', "relief at the USB-C notch's inner end, in the inside 0.6 of the back wall: the shell's back corner swings past it as the board tilts in"),
+    ('BridgeSag', '0.1 mm', 'extra room under the bridge over the USB-C, for the sag of a printed bridge (0.3 in all)'),
     ('BtnFromEnd', '7.8 mm', "button centre from the board's USB-C end (Erik measured)"),
     ('BtnFromSide', '4.5 mm', 'button centre from a long edge (Erik measured)'),
     ('MagD', '8 mm', 'magnet disc diameter'),
@@ -71,9 +73,14 @@ PARAMS = [
     ('Wall', 'RimW + SheetGap + SheetLip', 'side and top wall: rim + gap + lip'),
     ('CornerR', '0.8 mm', 'outer corner radius (Erik: 0.8; the sheet, its pocket and the cavity are square)'),
     ('Mask', '0.5 mm', 'frame overlap onto the active area, per side'),
+    ('RecessD', '0 mm', "recess in the printed front's back, in the chin (0: none cut, Erik 2026-12-29; was 0.2)"),
+    ('RecessH', '10 mm', "recess height, up from the chin strip's top edge by the ribbon (LedgeTop)"),
+    ('RecessSide', '2 mm', "recess ends, from the front's sides"),
+    ('WinGrow', '0.6 mm', "printed front's window, wider than the acrylic's mask window by this at the left and the right (Erik 2026-12-29)"),
+    ('WinChamfer', '0.6 mm', "45 degree chamfer on the printed front's window, front edge (0.4 of straight edge left behind it)"),
     ('PicRatio', '4 / 3', 'picture height / width (Erik: 3:4; 1 = square, 1.5 = full screen)'),
     ('MagSkin', '0.4 mm', 'plastic between magnet and fridge'),
-    ('MagGap', '0.2 mm', 'magnet pocket oversize'),
+    ('MagGap', '0.4 mm', 'magnet pocket oversize, on the diameter (Erik 2026-12-26: 0.2 more, was 0.2)'),
     ('BackWall', 'MagSkin + MagT', 'back wall thickness: exactly skin + magnet, so the pockets are flush inside'),
     ('BackR', '0.8 mm', "fillet on the back face's outer edge (keep it no larger than CornerR)"),
     ('RimR', '0.3 mm', "fillet on the lip's top outer edge"),
@@ -145,6 +152,8 @@ PARAMS = [
     ('BtnL', '2.4 mm', 'button size along the board (EST: detailed STEP model)'),
     ('BtnT', '1.8 mm', 'button height above the board (Erik measured: 3.0 with the 1.2 board)'),
     ('McuFront', 'ShellH - MaskT - PanelT - XiaoGap', "z of the Super Mini's underside (pads, toward the front)"),
+    ('UsbR', '(XiaoT - McuPcbT) / 2', "USB-C shell's corner radius: half its height (EST: the USB-C shape, fully round ends)"),
+    ('UsbZ', 'McuFront - McuPcbT - UsbR', "USB-C shell's middle, from the back face"),
     ('UnderT', '0.5 mm', "height of the parts on the board's underside (Erik: about 0.5)"),
     ('UnderAX0', '7.7 mm', 'underside parts by B+/B- (charger side): x from the 5V/GND edge (EST, photo)'),
     ('UnderAX1', '11.8 mm', 'underside parts by B+/B-: x end (EST, photo)'),
@@ -157,9 +166,10 @@ PARAMS = [
     ('BtnBackZ', 'McuFront - McuPcbT - BtnT', 'z of the button tops (toward the back)'),
     ('BtnRecess', 'max(BackWall + 0.2 mm - BtnBackZ, 0 mm)', 'recess in the back wall over the buttons when they stand taller than the room behind them (0: none cut)'),
     # Reset flap (Erik): a U-shaped tab cut free in the back wall, hinged at the top, a nub over the reset button
-    ('SlotW', '0.4 mm', 'slot round the reset tab (Erik 2026-12-19: 0.4; a 0.2 nozzle if a 0.4 one fuses it)'),
+    ('SlotW', '0.6 mm', 'slot round the reset tab (Erik 2026-12-26: 0.4 squished closed on the printed magnet)'),
+    ('FlapChamfer', '0.3 mm', "45 degree chamfer on the back face, on the reset tab's edge and the wall's round it (Erik)"),
     ('TabW', '4 mm', 'reset tab width (Erik 2026-12-19: slimmer; the plunger is 1.6)'),
-    ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear + 1.2 mm', "tab's free end, 1.2 above the USB-C notch: a SlotW slot and the wall under it (0.8 with the 0.4 slot; Erik 2026-12-19: no cut into the notch)"),
+    ('TabFreeY', 'XiaoY - UsbOver + UsbLen + Clear + SlotW + 0.8 mm', "tab's free end: 0.8 of wall above the USB-C notch, then the slot (Erik 2026-12-19: no cut into the notch)"),
     ('TabHinge', '8.5 mm', 'hinge distance above the button (sets the press: about 2-3 N to flex the tab to it)'),
     ('TabL', 'PinY + TabHinge - TabFreeY', 'reset tab length, free end to hinge'),
     ('NubW', '1.2 mm', "nub on the tab's inside, over the reset button (square)"),
@@ -190,6 +200,7 @@ PARAMS = [
     ('AntX1', 'XiaoH - 7.7 mm', "chip antenna's far end from the board's TX edge (Erik measured: 7.7 from the pin 8 edge)"),
     ('StopY0', 'XiaoY + XiaoW + StopGap', "stop posts: StopGap past the board's top end"),
     ('BotStopY1', 'XiaoY', "bottom stops' face: the board's end, with the USB-C face flush with the case's edge"),
+    ('BotStopTopZ', 'McuFront - McuPcbT + 0.5 mm', "bottom stops' top: they catch the back 0.5 of the board's edge, so its front corner clears them while it tilts in under the bridge"),
     ('StopTopZ', 'ShellH - MaskT - PanelT - Clear', "stop posts' top: Clear behind the panel's back (catches the board's whole edge)"),
     ('StopLX0', 'XiaoX', "left stop post: from the board's TX edge"),
     ('StopLX1', 'XiaoX + AntX0 - 0.6 mm', 'left stop post: to 0.6 short of the antenna'),
@@ -350,7 +361,7 @@ if v["ChinBoxTop"] > v["StopY0"]:
 c("sketch.create", plane="XY", offset="BackWall", name="BottomStops")
 rect("XiaoX", "ChinWall - 0.1 mm", "XiaoX + XiaoH", "BotStopY1")
 c("sketch.finish")
-c("solid.extrude", distance="StopTopZ - BackWall", operation="join", targets=[SHELL], name="BottomStopsJoin")
+c("solid.extrude", distance="BotStopTopZ - BackWall", operation="join", targets=[SHELL], name="BottomStopsJoin")
 
 if v["BtnRecess"] > 1e-9:   # buttons taller than the room behind them: a pocket in the back wall
     c("sketch.create", plane="XY", offset="BackWall", name="ButtonRecess")
@@ -362,10 +373,29 @@ if v["BtnRecess"] > 1e-9:   # buttons taller than the room behind them: a pocket
 
 # USB-C notch through the back and bottom walls (and the ledge): the receptacle's face is flush with
 # the bottom edge and its body ends at the back face.
-c("sketch.create", plane="XY", name="UsbNotch")
-rect("UsbCX - UsbW / 2 - UsbClear", "-1 mm", "UsbCX + UsbW / 2 + UsbClear", "XiaoY - UsbOver + UsbLen + Clear")
+# In the cavity it is open to the front. In the bottom wall it is a hole that follows the shell's rounded shape
+# (Erik, 2026-12-26: a bridge over the USB-C, in one piece with the tray): the board goes in tilted, USB-C first,
+# then its top end drops behind the stop posts. Behind the connector's middle the back wall follows the shell too.
+c("sketch.create", plane="XY", offset="UsbZ", name="UsbNotch")
+rect("UsbCX - UsbW / 2 - UsbClear", "ChinWall", "UsbCX + UsbW / 2 + UsbClear", "XiaoY - UsbOver + UsbLen + Clear")
 c("sketch.finish")
-c("solid.extrude", distance="ShellH + SheetT", operation="cut", targets=[SHELL], name="UsbNotchCut")
+c("solid.extrude", distance="ShellH + SheetT - UsbZ", operation="cut", targets=[SHELL], name="UsbNotchCut")
+c("solid.box", length="UsbW + 2 * UsbClear", width="ChinWall + 1.5 mm", height="BridgeSag",
+  corner=["UsbCX - UsbW / 2 - UsbClear", "-1 mm", "UsbZ"], operation="cut", targets=[SHELL], name="UsbHoleMiddle")
+c("solid.box", length="UsbW - 2 * UsbR", width="ChinWall + 1.5 mm", height="BridgeSag + UsbR + UsbClear",
+  corner=["UsbCX - UsbW / 2 + UsbR", "-1 mm", "UsbZ"], operation="cut", targets=[SHELL], name="UsbHoleTop")
+for side, x in (("L", "UsbCX - UsbW / 2 + UsbR"), ("R", "UsbCX + UsbW / 2 - UsbR")):
+    c("solid.cylinder", base=[x, "-1 mm", "UsbZ + BridgeSag"], axis="Y", radius="UsbR + UsbClear",
+      height="ChinWall + 1.5 mm", operation="cut", targets=[SHELL], name=f"UsbHoleRound{side}")
+c("solid.box", length="UsbW - 2 * UsbR", width="XiaoY - UsbOver + UsbLen + Clear + 1 mm", height="UsbZ + 1 mm",
+  corner=["UsbCX - UsbW / 2 + UsbR", "-1 mm", "-1 mm"], operation="cut", targets=[SHELL], name="UsbNotchFlat")
+for side, x in (("L", "UsbCX - UsbW / 2 + UsbR"), ("R", "UsbCX + UsbW / 2 - UsbR")):
+    c("solid.cylinder", base=[x, "-1 mm", "UsbZ"], axis="Y", radius="UsbR + UsbClear",
+      height="XiaoY - UsbOver + UsbLen + Clear + 1 mm", operation="cut", targets=[SHELL], name=f"UsbNotchRound{side}")
+
+c("solid.box", length="UsbW + 2 * UsbClear", width="TiltRelief + 0.5 mm", height="0.6 mm",
+  corner=["UsbCX - UsbW / 2 - UsbClear", "XiaoY - UsbOver + UsbLen + Clear - 0.5 mm", "BackWall - 0.6 mm"],
+  operation="cut", targets=[SHELL], name="UsbTiltRelief")
 
 # A skin over the notch's footprint on the bed (Erik, 2026-12-20): it ties the corner piece between the
 # notch and the side wall to the rest while printing, so it does not peel up; cut it away with a knife
@@ -373,12 +403,29 @@ c("solid.extrude", distance="ShellH + SheetT", operation="cut", targets=[SHELL],
 # carries it.
 c("solid.box", length="UsbW + 2 * UsbClear", width="XiaoY - UsbOver + UsbLen + Clear", height="UsbSkinT",
   corner=["UsbCX - UsbW / 2 - UsbClear", "0 mm", "0 mm"], operation="new", name="UsbSkinBox", body_name="UsbSkin")
+c("solid.combine", target="UsbSkin", tools=[SHELL], operation="cut", keep_tools=True, name="UsbSkinTrim")   # to the notch's rounded corners
 
-# Front sheet: modelled for fit checks and the STEP; it is cut by hand, not printed.
+# Front: printed, in place of the acrylic sheet and its vinyl or painted border (Erik, 2026-12-29), so the window is
+# open. An acrylic sheet of the same outline can still be cut by hand to acrylic_sheet.svg.
 c("sketch.create", plane="XY", offset="ShellH", name="SheetOutline")
 rect("SheetLip + SheetGap", "SheetLip + SheetGap", "CaseW - SheetLip - SheetGap", "CaseH - SheetLip - SheetGap")  # square (Erik)
 c("sketch.finish")
 c("solid.extrude", distance="SheetT", operation="new", name="Sheet", body_name="FrontSheet")
+c("sketch.create", plane="XY", offset="ShellH", name="SheetWindow")
+rect("WinX - WinGrow", "WinY", "WinX + WinW + WinGrow", "WinY + WinH")
+c("sketch.finish")
+c("solid.extrude", distance="SheetT", operation="cut", targets=["FrontSheet"], name="SheetWindowCut")
+wx, wy, wz = v["WinX"] + v["WinW"] / 2, v["WinY"] + v["WinH"] / 2, v["ShellH"] + v["SheetT"]
+wg = v["WinGrow"]
+c("solid.chamfer", edges=[[wx, v["WinY"], wz], [wx, v["WinY"] + v["WinH"], wz], [v["WinX"] - wg, wy, wz],
+                          [v["WinX"] + v["WinW"] + wg, wy, wz]], distance="WinChamfer", body="FrontSheet", name="WindowChamfer")
+# Recess in its back, in the chin, over the ribbon's fold and the board (Erik). At the left it takes in the top 2.5
+# of the chin strip's taller part: no tape there.
+if v["RecessD"] > 1e-9:
+    c("sketch.create", plane="XY", offset="ShellH", name="SheetRecess")
+    rect("SheetLip + SheetGap + RecessSide", "LedgeTop", "CaseW - SheetLip - SheetGap - RecessSide", "LedgeTop + RecessH")
+    c("sketch.finish")
+    c("solid.extrude", distance="RecessD", operation="cut", targets=["FrontSheet"], name="SheetRecessCut")
 
 # Foam ribs (Erik): two cross ribs from the back wall, each topped with a strip of foam tape that presses
 # the panel forward onto the sheet: one just above the adapter and the board (the wires run above it),
@@ -403,8 +450,11 @@ c("solid.box", length="BattL", width="BattH", height="BattT", corner=["BattX", "
 # The Super Mini: board (with its parts behind the panel), USB-C, both buttons and the underside parts, one fit body.
 c("solid.box", length="XiaoH", width="XiaoW", height="XiaoBodyT", corner=["XiaoX", "XiaoY", "McuFront - XiaoBodyT"],
   operation="new", name="FitMcuBoard", body_name="FitMcu")
-c("solid.box", length="UsbW", width="UsbLen", height="XiaoT - McuPcbT",
-  corner=["UsbCX - UsbW / 2", "XiaoY - UsbOver", "McuFront - XiaoT"], operation="join", targets=["FitMcu"], name="FitMcuUsb")
+c("solid.box", length="UsbW - 2 * UsbR", width="UsbLen", height="XiaoT - McuPcbT",
+  corner=["UsbCX - UsbW / 2 + UsbR", "XiaoY - UsbOver", "McuFront - XiaoT"], operation="join", targets=["FitMcu"], name="FitMcuUsb")
+for side, x in (("L", "UsbCX - UsbW / 2 + UsbR"), ("R", "UsbCX + UsbW / 2 - UsbR")):   # its round ends
+    c("solid.cylinder", base=[x, "XiaoY - UsbOver", "UsbZ"], axis="Y", radius="UsbR", height="UsbLen",
+      operation="join", targets=["FitMcu"], name=f"FitMcuUsb{side}")
 for side, x in (("A", "XiaoX + XiaoH - BtnFromSide"), ("B", "XiaoX + BtnFromSide")):
     c("solid.box", length="BtnW", width="BtnL", height="BtnT",
       corner=[f"{x} - BtnW / 2", "XiaoY + BtnFromEnd - BtnL / 2", "BtnBackZ"],
@@ -421,8 +471,8 @@ for grp in ("A", "B"):   # underside parts, toward the front (the panel's back a
 # --- Edge finishing ------------------------------------------------------------------------------
 # SolidCraft picks an edge by a point on it (plain numbers) and then keeps it by geometry, so these
 # points come from the default parameter values and the fillets follow later changes. Each rounded
-# outline is listed edge by edge: four straight edges and four corner arcs; the USB-C notch splits
-# the bottom edge, at both the back face and the tray's top.
+# outline is listed edge by edge: four straight edges and four corner arcs; the USB-C hole splits
+# the bottom edge at the back face only.
 W, H, R = v["CaseW"], v["CaseH"], v["CornerR"]
 k = R * (1 - 1 / math.sqrt(2))                     # 45 degree point on a corner arc
 notch_hi = v["UsbCX"] + v["UsbW"] / 2 + v["UsbClear"]
@@ -435,13 +485,29 @@ def outline(z):
 
 
 c("solid.fillet", edges=outline(0), radius="BackR", body=SHELL, name="BackEdgeFillet")
-c("solid.fillet", edges=outline(v["ShellH"] + v["SheetT"]), radius="RimR", body=SHELL, name="LipFillet")
-
+# Both sides of the reset flap's slot, on the back face (Erik): two straight edges and an arc each, and the slot's ends.
+fx, fw, fs, fy, fe = v["PinX"], v["TabW"] / 2, v["SlotW"], v["TabFreeY"], v["TabFreeY"] + v["TabL"]
+fm = (fy + fw + fe) / 2
+c("solid.chamfer", edges=[[fx - fw, fm, 0], [fx + fw, fm, 0], [fx, fy, 0],
+                          [fx - fw - fs, fm, 0], [fx + fw + fs, fm, 0], [fx, fy - fs, 0],
+                          [fx - fw - fs / 2, fe, 0], [fx + fw + fs / 2, fe, 0]],
+  distance="FlapChamfer", body=SHELL, name="FlapChamfer")
+c("solid.fillet", edges=outline(v["ShellH"] + v["SheetT"])[:-1], radius="RimR", body=SHELL, name="LipFillet")
 c("inspect.measure")
 
 out = Path(__file__).with_name("magnet_case_acrylic_supermini.json")
 out.write_text(json.dumps(cmds, indent=1) + "\n")
 print(f"wrote {out} ({len(cmds)} commands, {len(PARAMS)} parameters)")
+
+# The front on its own, turned over (not mirrored) so it lies on its flat front with a corner at the origin.
+# Running export_sheet.json with solidcraft-cli writes front_sheet_printed.stl.
+sheet = cmds[:-1] + [
+    {"command": "solid.move", "params": {"bodies": ["FrontSheet"], "axis": [0, 1, 0], "angle": 180, "origin": [0, 0, 0],
+                                         "translate": ["CaseW - SheetLip - SheetGap", "-(SheetLip + SheetGap)", "ShellH + SheetT"]}},
+    {"command": "file.export_stl", "params": {"path": "front_sheet_printed.stl", "bodies": ["FrontSheet"], "flat_faces": "compact"}}]
+sheet_out = Path(__file__).with_name("export_sheet.json")
+sheet_out.write_text(json.dumps(sheet, indent=1) + "\n")
+print(f"wrote {sheet_out}")
 
 # Cut file for the sheet and its mask, seen from the back (the mask is painted on the back, so the
 # window is mirrored left-right). Red: sheet outline. Blue: mask window. case/acrylic_template.py reads it.

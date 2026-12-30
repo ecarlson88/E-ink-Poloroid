@@ -154,6 +154,22 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "TiltRelief",
+   "expression": "0.25 mm",
+   "comment": "relief at the USB-C notch's inner end, in the inside 0.6 of the back wall: the shell's back corner swings past it as the board tilts in"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BridgeSag",
+   "expression": "0.1 mm",
+   "comment": "extra room under the bridge over the USB-C, for the sag of a printed bridge (0.3 in all)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "BtnFromEnd",
    "expression": "7.8 mm",
    "comment": "button centre from the board's USB-C end (Erik measured)"
@@ -306,6 +322,46 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "RecessD",
+   "expression": "0 mm",
+   "comment": "recess in the printed front's back, in the chin (0: none cut, Erik 2026-12-29; was 0.2)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RecessH",
+   "expression": "10 mm",
+   "comment": "recess height, up from the chin strip's top edge by the ribbon (LedgeTop)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "RecessSide",
+   "expression": "2 mm",
+   "comment": "recess ends, from the front's sides"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "WinGrow",
+   "expression": "0.6 mm",
+   "comment": "printed front's window, wider than the acrylic's mask window by this at the left and the right (Erik 2026-12-29)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "WinChamfer",
+   "expression": "0.6 mm",
+   "comment": "45 degree chamfer on the printed front's window, front edge (0.4 of straight edge left behind it)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "PicRatio",
    "expression": "4 / 3",
    "unit": "",
@@ -324,8 +380,8 @@
   "command": "parameters.add",
   "params": {
    "name": "MagGap",
-   "expression": "0.2 mm",
-   "comment": "magnet pocket oversize"
+   "expression": "0.4 mm",
+   "comment": "magnet pocket oversize, on the diameter (Erik 2026-12-26: 0.2 more, was 0.2)"
   }
  },
  {
@@ -843,6 +899,22 @@
  {
   "command": "parameters.add",
   "params": {
+   "name": "UsbR",
+   "expression": "(XiaoT - McuPcbT) / 2",
+   "comment": "USB-C shell's corner radius: half its height (EST: the USB-C shape, fully round ends)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "UsbZ",
+   "expression": "McuFront - McuPcbT - UsbR",
+   "comment": "USB-C shell's middle, from the back face"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
    "name": "UnderT",
    "expression": "0.5 mm",
    "comment": "height of the parts on the board's underside (Erik: about 0.5)"
@@ -932,8 +1004,16 @@
   "command": "parameters.add",
   "params": {
    "name": "SlotW",
-   "expression": "0.4 mm",
-   "comment": "slot round the reset tab (Erik 2026-12-19: 0.4; a 0.2 nozzle if a 0.4 one fuses it)"
+   "expression": "0.6 mm",
+   "comment": "slot round the reset tab (Erik 2026-12-26: 0.4 squished closed on the printed magnet)"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "FlapChamfer",
+   "expression": "0.3 mm",
+   "comment": "45 degree chamfer on the back face, on the reset tab's edge and the wall's round it (Erik)"
   }
  },
  {
@@ -948,8 +1028,8 @@
   "command": "parameters.add",
   "params": {
    "name": "TabFreeY",
-   "expression": "XiaoY - UsbOver + UsbLen + Clear + 1.2 mm",
-   "comment": "tab's free end, 1.2 above the USB-C notch: a SlotW slot and the wall under it (0.8 with the 0.4 slot; Erik 2026-12-19: no cut into the notch)"
+   "expression": "XiaoY - UsbOver + UsbLen + Clear + SlotW + 0.8 mm",
+   "comment": "tab's free end: 0.8 of wall above the USB-C notch, then the slot (Erik 2026-12-19: no cut into the notch)"
   }
  },
  {
@@ -1166,6 +1246,14 @@
    "name": "BotStopY1",
    "expression": "XiaoY",
    "comment": "bottom stops' face: the board's end, with the USB-C face flush with the case's edge"
+  }
+ },
+ {
+  "command": "parameters.add",
+  "params": {
+   "name": "BotStopTopZ",
+   "expression": "McuFront - McuPcbT + 0.5 mm",
+   "comment": "bottom stops' top: they catch the back 0.5 of the board's edge, so its front corner clears them while it tilts in under the bridge"
   }
  },
  {
@@ -2172,7 +2260,7 @@
  {
   "command": "solid.extrude",
   "params": {
-   "distance": "StopTopZ - BackWall",
+   "distance": "BotStopTopZ - BackWall",
    "operation": "join",
    "targets": [
     "Tray"
@@ -2184,6 +2272,7 @@
   "command": "sketch.create",
   "params": {
    "plane": "XY",
+   "offset": "UsbZ",
    "name": "UsbNotch"
   }
  },
@@ -2193,11 +2282,11 @@
    "points": [
     [
      "UsbCX - UsbW / 2 - UsbClear",
-     "-1 mm"
+     "ChinWall"
     ],
     [
      "UsbCX + UsbW / 2 + UsbClear",
-     "-1 mm"
+     "ChinWall"
     ],
     [
      "UsbCX + UsbW / 2 + UsbClear",
@@ -2218,12 +2307,156 @@
  {
   "command": "solid.extrude",
   "params": {
-   "distance": "ShellH + SheetT",
+   "distance": "ShellH + SheetT - UsbZ",
    "operation": "cut",
    "targets": [
     "Tray"
    ],
    "name": "UsbNotchCut"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW + 2 * UsbClear",
+   "width": "ChinWall + 1.5 mm",
+   "height": "BridgeSag",
+   "corner": [
+    "UsbCX - UsbW / 2 - UsbClear",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbHoleMiddle"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW - 2 * UsbR",
+   "width": "ChinWall + 1.5 mm",
+   "height": "BridgeSag + UsbR + UsbClear",
+   "corner": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbHoleTop"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "-1 mm",
+    "UsbZ + BridgeSag"
+   ],
+   "axis": "Y",
+   "radius": "UsbR + UsbClear",
+   "height": "ChinWall + 1.5 mm",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbHoleRoundL"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX + UsbW / 2 - UsbR",
+    "-1 mm",
+    "UsbZ + BridgeSag"
+   ],
+   "axis": "Y",
+   "radius": "UsbR + UsbClear",
+   "height": "ChinWall + 1.5 mm",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbHoleRoundR"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW - 2 * UsbR",
+   "width": "XiaoY - UsbOver + UsbLen + Clear + 1 mm",
+   "height": "UsbZ + 1 mm",
+   "corner": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "-1 mm",
+    "-1 mm"
+   ],
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbNotchFlat"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR + UsbClear",
+   "height": "XiaoY - UsbOver + UsbLen + Clear + 1 mm",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbNotchRoundL"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX + UsbW / 2 - UsbR",
+    "-1 mm",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR + UsbClear",
+   "height": "XiaoY - UsbOver + UsbLen + Clear + 1 mm",
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbNotchRoundR"
+  }
+ },
+ {
+  "command": "solid.box",
+  "params": {
+   "length": "UsbW + 2 * UsbClear",
+   "width": "TiltRelief + 0.5 mm",
+   "height": "0.6 mm",
+   "corner": [
+    "UsbCX - UsbW / 2 - UsbClear",
+    "XiaoY - UsbOver + UsbLen + Clear - 0.5 mm",
+    "BackWall - 0.6 mm"
+   ],
+   "operation": "cut",
+   "targets": [
+    "Tray"
+   ],
+   "name": "UsbTiltRelief"
   }
  },
  {
@@ -2240,6 +2473,18 @@
    "operation": "new",
    "name": "UsbSkinBox",
    "body_name": "UsbSkin"
+  }
+ },
+ {
+  "command": "solid.combine",
+  "params": {
+   "target": "UsbSkin",
+   "tools": [
+    "Tray"
+   ],
+   "operation": "cut",
+   "keep_tools": true,
+   "name": "UsbSkinTrim"
   }
  },
  {
@@ -2285,6 +2530,83 @@
    "operation": "new",
    "name": "Sheet",
    "body_name": "FrontSheet"
+  }
+ },
+ {
+  "command": "sketch.create",
+  "params": {
+   "plane": "XY",
+   "offset": "ShellH",
+   "name": "SheetWindow"
+  }
+ },
+ {
+  "command": "sketch.line",
+  "params": {
+   "points": [
+    [
+     "WinX - WinGrow",
+     "WinY"
+    ],
+    [
+     "WinX + WinW + WinGrow",
+     "WinY"
+    ],
+    [
+     "WinX + WinW + WinGrow",
+     "WinY + WinH"
+    ],
+    [
+     "WinX - WinGrow",
+     "WinY + WinH"
+    ]
+   ],
+   "closed": true
+  }
+ },
+ {
+  "command": "sketch.finish",
+  "params": {}
+ },
+ {
+  "command": "solid.extrude",
+  "params": {
+   "distance": "SheetT",
+   "operation": "cut",
+   "targets": [
+    "FrontSheet"
+   ],
+   "name": "SheetWindowCut"
+  }
+ },
+ {
+  "command": "solid.chamfer",
+  "params": {
+   "edges": [
+    [
+     32.95,
+     24.22333333333333,
+     7.15
+    ],
+    [
+     32.95,
+     91.69,
+     7.15
+    ],
+    [
+     7.050000000000001,
+     57.95666666666666,
+     7.15
+    ],
+    [
+     58.85,
+     57.95666666666666,
+     7.15
+    ]
+   ],
+   "distance": "WinChamfer",
+   "body": "FrontSheet",
+   "name": "WindowChamfer"
   }
  },
  {
@@ -2443,11 +2765,11 @@
  {
   "command": "solid.box",
   "params": {
-   "length": "UsbW",
+   "length": "UsbW - 2 * UsbR",
    "width": "UsbLen",
    "height": "XiaoT - McuPcbT",
    "corner": [
-    "UsbCX - UsbW / 2",
+    "UsbCX - UsbW / 2 + UsbR",
     "XiaoY - UsbOver",
     "McuFront - XiaoT"
    ],
@@ -2456,6 +2778,42 @@
     "FitMcu"
    ],
    "name": "FitMcuUsb"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX - UsbW / 2 + UsbR",
+    "XiaoY - UsbOver",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR",
+   "height": "UsbLen",
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUsbL"
+  }
+ },
+ {
+  "command": "solid.cylinder",
+  "params": {
+   "base": [
+    "UsbCX + UsbW / 2 - UsbR",
+    "XiaoY - UsbOver",
+    "UsbZ"
+   ],
+   "axis": "Y",
+   "radius": "UsbR",
+   "height": "UsbLen",
+   "operation": "join",
+   "targets": [
+    "FitMcu"
+   ],
+   "name": "FitMcuUsbR"
   }
  },
  {
@@ -2603,6 +2961,56 @@
   }
  },
  {
+  "command": "solid.chamfer",
+  "params": {
+   "edges": [
+    [
+     56.95000000000001,
+     14.700000000000001,
+     0
+    ],
+    [
+     60.95000000000001,
+     14.700000000000001,
+     0
+    ],
+    [
+     58.95000000000001,
+     9.3,
+     0
+    ],
+    [
+     56.35000000000001,
+     14.700000000000001,
+     0
+    ],
+    [
+     61.55000000000001,
+     14.700000000000001,
+     0
+    ],
+    [
+     58.95000000000001,
+     8.700000000000001,
+     0
+    ],
+    [
+     56.65000000000001,
+     18.1,
+     0
+    ],
+    [
+     61.25000000000001,
+     18.1,
+     0
+    ]
+   ],
+   "distance": "FlapChamfer",
+   "body": "Tray",
+   "name": "FlapChamfer"
+  }
+ },
+ {
   "command": "solid.fillet",
   "params": {
    "edges": [
@@ -2644,11 +3052,6 @@
     [
      65.9,
      48.595,
-     7.15
-    ],
-    [
-     62.07500000000001,
-     0,
      7.15
     ]
    ],

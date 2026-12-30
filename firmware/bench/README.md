@@ -37,7 +37,7 @@ TX, RX, 1 … 7 upward; the column against the side wall reads 5V, GND, 3V3, 13 
 | MPU INT | **10** | (if the MPU lies the other way round, swap SCL and INT in `settings.h` instead of crossing the wires) |
 | Free | TX, RX (a serial port for debugging), 11, 12, 13 | |
 | MPU VCC / GND | battery + / − leads, at the battery (not the board) | the MPU board has its own 3.3 V regulator (Erik's beep test, 2026-12-19), so it runs from the battery; no wire passes the flap |
-| 3V3 / GND | **3V3** / **GND** | wall-side column, near the USB-C (unused in the case) |
+| 3V3 / GND | **3V3** / **GND** | wall-side column, near the USB-C. On the built magnet 3V3 feeds the adapter and the MPU (Erik, 2026-12-26); run it straight left to the ribbon's area, not up behind the panel |
 | Battery + / − | **B+ / B−** pads | on the underside, by the USB-C (below the panel) |
 
 Erik's board (GY-521 style) has one row: VCC, GND, SCL, SDA, XDA, XCL, AD0, INT. XDA, XCL and AD0 stay
